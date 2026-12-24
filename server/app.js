@@ -74,11 +74,13 @@ export async function createManhuntServer(options = {}) {
       },
     }));
     // SPA fallback (everything that is not API/socket.io).
-    app.get(/^(?!\/api(?:\/|$)|\/socket\.io).*/, (req, res, next) => {
-      if (req.method !== 'GET') return next();
+    const spaFallback = (req, res, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
       res.setHeader('Cache-Control', 'no-cache');
       res.sendFile(path.join(config.distDir, 'index.html'));
-    });
+    };
+    app.get(/^(?!\/api(?:\/|$)|\/socket\.io).*/, spaFallback);
+    app.head(/^(?!\/api(?:\/|$)|\/socket\.io).*/, spaFallback);
   } else {
     app.get('/', (req, res) => {
       res.json({ name: 'Manhunt API', status: 'ok', webBuilt: false, hint: 'Lance `npm run build` pour compiler l’application web.' });
