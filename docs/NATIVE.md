@@ -7,19 +7,22 @@ Dernière mise à jour : 24 décembre 2026.
 | --- | --- |
 | App ID | `app.manhunt.game` |
 | Nom affiché | Manhunt |
-| Version | `1.0.0` (versionCode `1`) |
+| Version | `1.0.1` (versionCode `2`, build iOS `2`) |
 | Capacitor | `9.2.1` (CLI, core, android, ios) |
 | WebView / contenu embarqué | `dist/` copié dans l'app, servi en `https://localhost` (Android) / `capacitor://localhost` (iOS) |
-| APK release | `release/Manhunt-Android-v1.0.0.apk` (signé, **frontend réel embarqué**, 6 665 856 octets, SHA-256 `99fe7d48bbe6148f918fc300a926d603d50c45752cf2fe3719cd701fd041b9e3`, testé sur émulateur Android 15) |
-| IPA non signé | `release/Manhunt-iOS-unsigned.ipa` (3 341 181 octets, SHA-256 `c942d80e…5346948`) — construit avec succès par GitHub Actions macOS (run #51649494132, 2 min 18 s) |
+| APK release | `release/Manhunt-Android-v1.0.1.apk` (signé, **frontend réel embarqué**, 6 665 148 octets, SHA-256 `2d0f6508c7848c74c75e36be9d4778b58d5c4c8d9c6ac32e93ec41e072c20185`, testé sur téléphone réel Xiaomi 14 Ultra Android 17 + émulateur Android 15) |
+| IPA non signé | `release/Manhunt-iOS-unsigned.ipa` (3 340 452 octets, SHA-256 `b1b783d03368ce06cba89681ca35767be900884bc73131a490be187c04510147`) — construit avec succès par GitHub Actions macOS (run #51662719662, 3 min 17 s) |
 | Déploiement en ligne | `https://manhunt.hdbento.com` — LXC 122 `192.168.1.69:3000` derrière Nginx Proxy Manager (VPS OVH) + DNS Cloudflare — voir `docs/DEPLOYMENT.md` |
 | Projet iOS | `ios/App/App.xcodeproj` (SPM, sans Podfile) + workflow `.github/workflows/ios-unsigned-ipa.yml` |
 
-> ✅ **APK final** : `release/Manhunt-Android-v1.0.0.apk` embarque le frontend web réel
-> (React/Vite compilé, `assets/public/assets/index-*.js`, ~6,4 Mo : tuiles Esri, avatars/Gravatar, formulaires compatibles gestionnaires de mots de passe). Il a été reconstruit avec
-> `bash scripts/build-android.sh`, vérifié par `apksigner` / `aapt2`, puis **testé sur un émulateur
-> Android 15 (Pixel 7) via WebView DevTools** : configuration du serveur, inscription, géolocalisation
-> native Capacitor, salon, ping, taunt, chat, duo GPS et reprise de partie après redémarrage à froid.
+> ✅ **APK final v1.0.1** : `release/Manhunt-Android-v1.0.1.apk` embarque le frontend web réel
+> (React/Vite compilé, `assets/public/assets/index-DdpzgFII.js`, ~6,4 Mo : tuiles Esri, avatars/Gravatar, formulaires compatibles gestionnaires de mots de passe). Il a été reconstruit avec
+> `bash scripts/build-android.sh`, vérifié par `apksigner` / `aapt2`, puis **testé sur un téléphone
+> physique Xiaomi 14 Ultra (Android 17 / HyperOS, 1440×3200)** via adb : splash natif centré non
+> étiré, démarrage sans clavier, première configuration serveur + persistance, connexion au serveur
+> de production et zones sûres — ainsi que sur **émulateur Android 15 (Pixel 7) via WebView
+> DevTools** (configuration serveur, inscription, géolocalisation native Capacitor, salon, ping,
+> taunt, chat, duo GPS, reprise de partie après redémarrage à froid).
 > Voir `docs/TEST-REPORT.md` § Android natif. Pour toute modification du frontend, relance
 > `bash scripts/build-android.sh` (voir §3.5).
 
@@ -43,8 +46,10 @@ Dernière mise à jour : 24 décembre 2026.
     `NSAllowsArbitraryLoadsInWebContent` et `NSAllowsLocalNetworking` à `true`.
 - En production, servez le serveur en **HTTPS/WSS** (voir §5).
 
-`capacitor.config.ts` définit aussi le fond `#090b0f`, le splash screen (`launchShowDuration: 1200`,
-`androidSplashResourceName: "splash"`, `CENTER_CROP`) et la barre d'état sombre (`StatusBar.style: "DARK"`).
+`capacitor.config.ts` définit aussi le fond `#090b0f`, le splash de lancement **géré nativement**
+(`launchShowDuration: 0` neutralise le plugin `@capacitor/splash-screen` : sur Android le splash
+est piloté par `MainActivity` via l'API SplashScreen Android 12+ / `core-splashscreen`, sur iOS par
+`LaunchScreen.storyboard`) et la barre d'état sombre (`StatusBar.style: "DARK"`).
 
 > **Note d'intégration backend** : côté navigateur, l'origine de l'app native est
 > `https://localhost` (Android) et `capacitor://localhost` (iOS). Si le serveur applique une
@@ -106,9 +111,22 @@ Le script réécrit les assets Android (`android/app/src/main/res/...`) et iOS
     `app.manhunt.game.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` (sans effet visible pour l'utilisateur).
 - `res/values/styles.xml` : thèmes sombres (`Theme.AppCompat.NoActionBar`, fond `#090b0f`, barres
   système sombres, `windowLightStatusBar=false`) ; thème de lancement `Theme.SplashScreen` avec
-  `windowSplashScreenBackground=#090b0f`, icône adaptative et `postSplashScreenTheme`.
+  `windowSplashScreenBackground=#090b0f`, `windowSplashScreenAnimatedIcon=@mipmap/ic_launcher_foreground`
+  et `postSplashScreenTheme`. **Pas de `android:background=@drawable/splash`** : ce bitmap carré étiré
+  plein écran était la cause du splash déformé sur les écrans 20:9 (v1.0.0 → corrigé v1.0.1).
+- `app/src/main/java/app/manhunt/game/MainActivity.java` :
+  - `SplashScreen.installSplashScreen(this)` **avant `super.onCreate()`** (obligatoire pour l'API
+    Android 12+ et la compatibilité `< 12` via `androidx.core:core-splashscreen`) ;
+  - `setKeepOnScreenCondition` : le splash reste affiché jusqu'au premier rendu de la WebView
+    (`WebViewListener.onPageCommitVisible`) **et** au moins 500 ms (masque le chargement des polices),
+    avec un filet de sécurité à 1 800 ms ;
+  - le plugin `@capacitor/splash-screen` est neutralisé (`launchShowDuration: 0`) et le
+    `SplashScreen.hide()` JS supprimé : sur Android 12+, son `installSplashScreen()` appelé après
+    `super.onCreate()` et le retrait hors thread UI de son `OnPreDrawListener` pouvaient **figer
+    définitivement le rendu de la WebView** (splash bloqué au démarrage, clavier visible par-dessus) ;
+  - permissions durcies caméra/micro/localisation (voir §3.2).
 - `res/values/colors.xml`, `res/values/ic_launcher_background.xml` : palette Manhunt.
-- `android/app/build.gradle` : `applicationId "app.manhunt.game"`, `versionName "1.0.0"`,
+- `android/app/build.gradle` : `applicationId "app.manhunt.game"`, `versionName "1.0.1"` (`versionCode 2`),
   `signingConfigs.release` alimenté par `android/keystore.properties`, `buildTypes.release`
   signé, R8 activé (`minifyEnabled true`), ressources non réduites (`shrinkResources false`).
 - `android/variables.gradle` (généré par Capacitor 9.2.1) : `minSdkVersion 26`, `compileSdkVersion 37`,
@@ -152,7 +170,7 @@ n'est pas demandée au démarrage (aucun plugin de notifications locales install
 
 ### 3.3 Installer l'APK sur Android
 
-1. Récupérer `release/Manhunt-Android-v1.0.0.apk` (Android 8.0 / API 26 minimum).
+1. Récupérer `release/Manhunt-Android-v1.0.1.apk` (Android 8.0 / API 26 minimum).
 2. Le copier sur le téléphone (câble USB, Drive, courriel…) ou le servir localement.
 3. Ouvrir le fichier ; Android demande d'autoriser les **sources inconnues** pour l'application
    utilisée (Fichiers, Chrome…) : *Paramètres → Applications → Accès spéciaux → Installer des
@@ -199,7 +217,7 @@ Environnement de cette machine (déjà installé) :
 ```bash
 cd /opt/stacks/manhunt
 source android/local.env        # ou exporter ANDROID_HOME / JAVA_HOME (le script les détecte aussi)
-bash scripts/build-android.sh   # npm run build -> npx cap sync android -> ./gradlew assembleRelease -> release/Manhunt-Android-v1.0.0.apk + apksigner verify
+bash scripts/build-android.sh   # npm run build -> npx cap sync android -> ./gradlew assembleRelease -> release/Manhunt-Android-v1.0.1.apk + apksigner verify
 ```
 
 Options : `--skip-web` (réutilise `dist/` tel quel), `--skip-sync` (ne relance pas `cap sync`).
@@ -213,8 +231,8 @@ source android/local.env
 npm run build
 npx cap sync android
 (cd android && ./gradlew assembleRelease)
-cp android/app/build/outputs/apk/release/app-release.apk release/Manhunt-Android-v1.0.0.apk
-/opt/android-sdk/build-tools/37.0.0/apksigner verify --verbose --print-certs release/Manhunt-Android-v1.0.0.apk
+cp android/app/build/outputs/apk/release/app-release.apk release/Manhunt-Android-v1.0.1.apk
+/opt/android-sdk/build-tools/37.0.0/apksigner verify --verbose --print-certs release/Manhunt-Android-v1.0.1.apk
 ```
 
 `npm run build` exécute `tsc -p tsconfig.json --noEmit && vite build` et produit `dist/` (Vite y
@@ -257,6 +275,10 @@ jour qui s'installe par-dessus l'application existante.
 | `keystore.properties est introuvable` | Copier `android/keystore.properties.example` → `android/keystore.properties` et renseigner le keystore. |
 | `Platform 37 introuvable` | `sdkmanager "platforms;android-37.0" "build-tools;37.0.0"` (le script tente l'installation automatique si `sdkmanager` est présent). |
 | App sans réseau vers le serveur LAN | Pare-feu/port 3000, IP du serveur, Wi-Fi isolation ; le trafic HTTP clair est déjà autorisé côté app. |
+| Splash étiré ou écran figé au démarrage (v1.0.0) | Corrigé en v1.0.1 : suppression de `android:background=@drawable/splash` du thème de lancement et neutralisation du plugin `@capacitor/splash-screen` (`launchShowDuration: 0`) au profit de l'API SplashScreen dans `MainActivity`. |
+| Clavier ouvert automatiquement au lancement (v1.0.0) | Corrigé en v1.0.1 : `autoFocus` retiré du champ « Adresse du serveur » de `ServerSetupScreen` ; le clavier ne s'ouvre plus qu'au tap sur un champ. |
+| Capture d'écran noire sur Xiaomi/HyperOS quand un mot de passe est saisi | Comportement du clavier sécurisé MIUI (`com.miui.securityinputmethod`) qui bloque les captures tant qu'un champ mot de passe est focalisé ; ce n'est pas un bug de l'app (l'affichage reste normal à l'écran, vérifié via `uiautomator`). |
+| Écran de connexion sous la barre d'état sur Android 15+ / PWA iPhone | Corrigé en v1.0.1 : padding `var(--safe-top/bottom)` sur les écrans auth/setup et support des variables `--safe-area-inset-*` de Capacitor SystemBars. |
 | Caméra/micro bloqués | Réinitialiser les autorisations dans Paramètres Android → Manhunt → Autorisations (un refus « Ne plus demander » ne réaffiche pas la boîte de dialogue). |
 
 ---
@@ -440,7 +462,7 @@ enchaîne `npm run build`, `npx cap sync ios`, `pod install` si Podfile, `xcodeb
 - `android/` — projet Capacitor 9 complet, avec en plus :
   - `AndroidManifest.xml`, `MainActivity.java`, `res/values/{colors,styles,ic_launcher_background}.xml`,
     `res/mipmap-*/ic_launcher*.png`, `res/drawable*/splash.png` (régénérés)
-  - `app/build.gradle` (signature release, version 1.0.0), `gradle.properties` (`-Xmx3g`)
+  - `app/build.gradle` (signature release, version 1.0.1), `gradle.properties` (`-Xmx3g`)
   - `manhunt-release.keystore`, `keystore.properties`, `keystore.properties.example`,
     `local.properties`, `local.env`, `.gitignore` (secrets ignorés)
 - `ios/` — projet Capacitor 9 complet (SPM), avec en plus :
@@ -454,7 +476,7 @@ enchaîne `npm run build`, `npx cap sync ios`, `pod install` si Podfile, `xcodeb
 - `scripts/build-android.sh`
 - `scripts/package-ios-unsigned.sh`
 - `.github/workflows/ios-unsigned-ipa.yml`
-- `release/Manhunt-Android-v1.0.0.apk` (APK release signé, frontend réel embarqué)
+- `release/Manhunt-Android-v1.0.1.apk` (APK release signé, frontend réel embarqué) et `release/Manhunt-iOS-unsigned.ipa`
 - `docs/NATIVE.md` (ce document), `docs/NATIVE-BUILD-LOG.md` (journal des commandes et résultats)
 
 Le frontend (`src/`, `public/` hors icônes), le backend (`server/`) et la configuration de test
@@ -465,11 +487,11 @@ Le frontend (`src/`, `public/` hors icônes), le backend (`server/`) et la confi
 
 ## 7. Vérifications effectuées et limites
 
-- `apksigner verify --verbose --print-certs release/Manhunt-Android-v1.0.0.apk` : **Verifies**,
+- `apksigner verify --verbose --print-certs release/Manhunt-Android-v1.0.1.apk` : **Verifies**,
   schéma v2, 1 signataire, `CN=Manhunt, OU=Manhunt Game, O=Manhunt, L=Paris, ST=Ile-de-France, C=FR`,
   RSA 2048, SHA-256 `361828df…80e3`.
 - `aapt2 dump badging` / `apkanalyzer manifest print` / `apkanalyzer manifest permissions` :
-  package `app.manhunt.game`, versionName `1.0.0`, versionCode `1`, minSdk 26, targetSdk 37,
+  package `app.manhunt.game`, versionName `1.0.1`, versionCode `2`, minSdk 26, targetSdk 37,
   libellé `Manhunt`, activité `app.manhunt.game.MainActivity`, permissions attendues,
   `usesCleartextTraffic=true`, `networkSecurityConfig`, `allowBackup=false`.
 - `unzip -l` : `assets/public/index.html`, `assets/capacitor.plugins.json` (6 plugins),
@@ -480,6 +502,7 @@ Le frontend (`src/`, `public/` hors icônes), le backend (`server/`) et la confi
 - `zipalign -c -P 16 4` : OK (alignement 4 octets / pages 16 Ko) ; `unzip -t` : aucune erreur.
 - `dex` (R8) : `app.manhunt.game.MainActivity` et les surcharges
   `onPermissionRequest` / `onGeolocationPermissionsShowPrompt` sont présentes dans le dex.
+- **Téléphone réel Xiaomi 14 Ultra (Android 17 / HyperOS, 1440×3200, WebView 159)** : APK release v1.0.1 installé via adb, tests avant/après correctif (splash natif centré non étiré, clavier fermé au démarrage, première configuration serveur, persistance, connexion production, zones sûres) — voir `docs/TEST-REPORT.md` §4.2.
 - **Émulateur Android 15 (Pixel 7, KVM)** : APK release installé et testé via WebView DevTools (voir `docs/TEST-REPORT.md` §4.2) — configuration serveur, inscription, géolocalisation native, salon, ping, taunt, chat, duo GPS, reprise après redémarrage à froid.
-- **Compilation iOS réelle** : le workflow GitHub Actions `iOS unsigned IPA` a tourné avec succès sur `macos-latest` (2 min 31 s) et produit `Manhunt-iOS-unsigned.ipa` (binaire `App`, `Info.plist`, `public/assets/index-*.js` identique au build web courant) — artefact téléchargé dans `release/Manhunt-iOS-unsigned.ipa`.
-- **Reste à valider sur appareils physiques** : capteurs/GPS/caméra réels, signature de l'IPA avec un Apple ID gratuit via AltStore/SideStore (renouvellement 7 jours), test iPhone physique.
+- **Compilation iOS réelle** : le workflow GitHub Actions `iOS unsigned IPA` a tourné avec succès sur `macos-latest` (run #51662719662, 3 min 17 s) et produit `Manhunt-iOS-unsigned.ipa` (binaire `App`, `Info.plist` version 1.0.1/build 2, `public/assets/index-DdpzgFII.js` identique au build web courant) — artefact téléchargé dans `release/Manhunt-iOS-unsigned.ipa`.
+- **Reste à valider sur appareils physiques** : capteurs/GPS/caméra réels en partie (le démarrage, l'UI et la connexion serveur sont validés sur Android physique), signature de l'IPA avec un Apple ID gratuit via AltStore/SideStore (renouvellement 7 jours), test iPhone physique.

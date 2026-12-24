@@ -48,7 +48,7 @@ Légende : ✅ implémenté et testé automatiquement · 🟡 implémenté, vér
 | **Mode GPS simulé** | Pour tester seul ou faire une démo : clic sur la carte pour déplacer son personnage, sans capteur GPS. |
 | **Modes de jeu** | Cachette initiale (0–600 s), durée limite (0–180 min), équipes, revanche, 32 joueurs max, 1 GM max. |
 | **PWA installable** | Manifest, icônes 192/512/maskable/apple-touch, service worker, bannière d'installation (Chromium) et guide Safari. |
-| **Applications natives** | APK Android signé (icônes adaptatives, splash, permissions durcies caméra/micro/localisation, HTTPS local, clair autorisé pour serveur LAN), projet Xcode/SPM iOS, workflow IPA non signé. |
+| **Applications natives** | APK Android signé (icônes adaptatives, **splash natif Android 12+ centré non étiré** via `SplashScreen` API dans `MainActivity`, **démarrage sans clavier automatique**, zones sûres sur les écrans auth/setup, permissions durcies caméra/micro/localisation, HTTPS local, clair autorisé pour serveur LAN), projet Xcode/SPM iOS (LaunchScreen natif), workflow IPA non signé. |
 | **Auto-hébergement** | `.env.example`, `Dockerfile`, `docker-compose.yml`, `Caddyfile.example`, `.github/workflows/ios-unsigned-ipa.yml`. |
 | **Résilience** | Reconnexion automatique, reprise de partie après rechargement/redémarrage de l'app ou du serveur, ErrorBoundary anti-écran blanc, filets de sécurité sur les uploads (`octet-stream` → type déduit de l'extension). |
 

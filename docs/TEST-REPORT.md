@@ -1,7 +1,7 @@
-# Rapport de tests & de validation — Manhunt 1.0.0
+# Rapport de tests & de validation — Manhunt 1.0.1
 
-Date d'exécution : **24 décembre 2026**  
-Environnement : Debian 13 (x86_64), Node.js 24.24.0, Chromium (Playwright 1.66.1), WebKit Playwright 27.2, JDK 21, Android SDK 37, émulateur Android 15 (API 35, Pixel 7, KVM).
+Date d'exécution : **24 décembre 2026** (validation initiale v1.0.0 + correctifs mobiles v1.0.1)  
+Environnement : Debian 13 (x86_64), Node.js 24.24.0, Chromium (Playwright 1.66.1), WebKit Playwright 27.2, JDK 21, Android SDK 37, émulateur Android 15 (API 35, Pixel 7, KVM) ; **téléphone réel Xiaomi 14 Ultra** (`23116PN5BC`, Android 17 / HyperOS, 1440×3200, densité 560, WebView 159.0.8154.107) connecté en **adb** au PC `theo-pc` ; serveur Proxmox `rz5-1` (192.168.1.50) et LXC 122 `manhunt` accédés via **Proton Pass CLI** (`pass-cli`).
 
 ## 1. Synthèse
 
@@ -10,10 +10,12 @@ Environnement : Debian 13 (x86_64), Node.js 24.24.0, Chromium (Playwright 1.66.1
 | Tests serveur (`npm run test:server`) | **41 tests** d'intégration Node : API REST, Socket.IO, GameManager, médias chiffrés, persistance, **profils/Gravatar/avatars PNG-GIF-JPEG-WebP, socket frais** | ✅ **41 / 41** |
 | Playwright Chromium (`playwright test --project=chromium`) | 3 scénarios fonctionnels (social, partie complète, PWA hors-ligne) + **14 tailles d'écran** | ✅ **17 / 17** |
 | Playwright WebKit Safari (`playwright test --project=webkit-ios`) | 3 iPhone (SE, 14 Pro, 15 Pro Max) : auth, accueil, salon, partie active, fin, historique | ✅ **3 / 3** |
-| **Smoke test production** `https://manhunt.hdbento.com` | Inscription, upload avatar, salon, 16 tuiles Esri, WSS, ping, taunt, danger/reprise | ✅ **0 erreur / 0 réponse ≥ 400** |
-| Total Playwright | 20 tests | ✅ **20 / 20** en 4,0 min |
-| Android natif (APK release) | Build, signature, contenu, installation, parcours complet + smoke final (avatar blob, tuiles Esri) sur émulateur Android 15 via WebView DevTools | ✅ validé |
-| iOS | Workflow GitHub Actions macOS : **compilation réussie**, IPA non signé `release/Manhunt-iOS-unsigned.ipa` ; tests UI WebKit/Safari | ✅ compilé par la CI (signature Apple ID gratuit/AltStore restant à faire côté iPhone) |
+| **Smoke test production v1.0.1** `https://manhunt.hdbento.com` | Chromium mobile 393×852 + WebKit iPhone 390×844 : version 1.0.1, SW `manhunt-v1.0.1` actif, aucun champ focus au chargement, APK v1.0.1 téléchargeable, 0 erreur | ✅ **0 erreur / 0 réponse ≥ 400** |
+| **Smoke test production v1.0.0** (campagne initiale) | Inscription, upload avatar, salon, 16 tuiles Esri, WSS, ping, taunt, danger/reprise | ✅ **0 erreur / 0 réponse ≥ 400** |
+| Total Playwright | 20 tests | ✅ **20 / 20** en 3,9 min |
+| **Android natif — téléphone réel** Xiaomi 14 Ultra (Android 17 / HyperOS) | APK release **v1.0.1** via adb : splash natif centré non étiré, démarrage sans clavier, 1re configuration serveur sans clavier, persistance, erreur de connexion via production, zones sûres | ✅ validé (avant/après capturé) |
+| Android natif (émulateur Android 15) | Build, signature, contenu, installation, parcours complet + smoke final (avatar blob, tuiles Esri) via WebView DevTools | ✅ validé |
+| iOS | Workflow GitHub Actions macOS run #51662719662 : **compilation réussie**, IPA non signé `release/Manhunt-iOS-unsigned.ipa` (v1.0.1, build 2) ; tests UI WebKit/Safari | ✅ compilé par la CI (signature Apple ID gratuit/AltStore restant à faire côté iPhone) |
 | Build web / TypeScript | `tsc --noEmit` + `vite build` | ✅ 0 erreur |
 
 ---
@@ -27,7 +29,7 @@ Commande : `npm run test:server` (`node --test server/tests/*.test.js`).
 ℹ suites 0
 ℹ pass 41
 ℹ fail 0
-ℹ duration_ms 6270.672389
+ℹ duration_ms 6254.20015
 ```
 
 Fichiers :
@@ -50,24 +52,24 @@ Commande : `npm run test:e2e` (le serveur de test est lancé sur le port 3100 av
 Extrait de la sortie finale :
 
 ```
-✓ 1  [chromium] 01-auth-social.spec.ts › auth UI, profil, mode nuit, amis, groupes et chat de groupe (7.5s)
-✓ 2  [chromium] 02-game-flow.spec.ts › partie complète : salon, réglages, duo GPS, vocal, ping photo, chat, taunt, vidéo chiffrée, danger+caméra GM, boosts, tag contesté, fin, historique (48.9s)
-✓ 3  [chromium] 03-pwa-offline.spec.ts › PWA hors-ligne : service worker, shell en cache, dernier état de partie, reconnexion et tuiles de carte en cache (7.5s)
-✓ 4  [chromium] Desktop 1440×900 — auth, accueil, salon, partie active, fin de partie (9.9s)
+✓ 1  [chromium] 01-auth-social.spec.ts › auth UI, profil, mode nuit, amis, groupes et chat de groupe (8.4s)
+✓ 2  [chromium] 02-game-flow.spec.ts › partie complète : salon, réglages, duo GPS, vocal, ping photo, chat, taunt, vidéo chiffrée, danger+caméra GM, boosts, tag contesté, fin, historique (49.0s)
+✓ 3  [chromium] 03-pwa-offline.spec.ts › PWA hors-ligne : service worker, shell en cache, dernier état de partie, reconnexion et tuiles de carte en cache (7.7s)
+✓ 4  [chromium] Desktop 1440×900 — auth, accueil, salon, partie active, fin de partie (10.3s)
 ✓ 5  [chromium] Laptop 1280×720 (9.4s)
-✓ 6  [chromium] iPad 10.9" portrait — 820×1180 (11.0s)
+✓ 6  [chromium] iPad 10.9" portrait — 820×1180 (10.4s)
 ✓ 7  [chromium] iPad 10.9" landscape — 1180×820 (9.9s)
-✓ 8  [chromium] iPhone SE — 375×667 (9.8s)
-✓ 9  [chromium] iPhone 13 mini — 375×812 (10.0s)
-✓ 10 [chromium] iPhone 14 Pro — 393×852 (10.0s)
-✓ 11 [chromium] iPhone 15 Pro Max — 430×932 (10.2s)
-✓ 12 [chromium] Android compact — 360×740 (9.9s)
-✓ 13 [chromium] Pixel 7 — 412×915 (9.6s)
-✓ 14 [chromium] Galaxy Fold cover — 280×653 (9.6s)
-✓ 15 [chromium] Petit téléphone — 320×568 (9.5s)
-✓ 16 [chromium] iPhone 14 landscape — 844×390 (9.7s)
+✓ 8  [chromium] iPhone SE — 375×667 (9.6s)
+✓ 9  [chromium] iPhone 13 mini — 375×812 (9.7s)
+✓ 10 [chromium] iPhone 14 Pro — 393×852 (9.5s)
+✓ 11 [chromium] iPhone 15 Pro Max — 430×932 (9.9s)
+✓ 12 [chromium] Android compact — 360×740 (9.7s)
+✓ 13 [chromium] Pixel 7 — 412×915 (9.7s)
+✓ 14 [chromium] Galaxy Fold cover — 280×653 (9.5s)
+✓ 15 [chromium] Petit téléphone — 320×568 (9.4s)
+✓ 16 [chromium] iPhone 14 landscape — 844×390 (9.6s)
 ✓ 17 [chromium] Pixel 7 landscape — 915×412 (9.8s)
-✓ 18 [webkit-ios] WebKit Safari iphone-se-375x667 (10.9s)
+✓ 18 [webkit-ios] WebKit Safari iphone-se-375x667 (10.0s)
 ✓ 19 [webkit-ios] WebKit Safari iphone-14-pro-393x852 (10.5s)
 ✓ 20 [webkit-ios] WebKit Safari iphone-15-pro-max-430x932 (10.6s)
 
@@ -112,7 +114,7 @@ Captures associées : `docs/screenshots/desktop-*.jpg`, `mobile-*.jpg`.
 ### 3.2 Scénario 03 — PWA hors-ligne
 
 - Manifest `standalone`, 3 icônes + apple-touch-icon servis.
-- Service worker actif et contrôlant la page ; caches `manhunt-v1.0.0-shell` (7 entrées) et `manhunt-v1.0.0-tiles` (tuiles Esri mises en cache après chargement de la carte).
+- Service worker actif et contrôlant la page ; caches `manhunt-v1.0.1-shell` (7 entrées) et `manhunt-v1.0.1-tiles` (tuiles Esri mises en cache après chargement de la carte).
 - Passage hors-ligne (`context.setOffline(true)`) + rechargement : l'application se charge depuis le cache, la bannière « Hors-ligne — dernier état connu affiché » apparaît, le code du salon est restauré depuis le cache, la carte reste peinte avec les tuiles en cache, les actions sont désactivées.
 - Retour en ligne : reconnexion socket, bannières retirées, message de chat envoyé et reçu.
 - Capture : `docs/screenshots/mobile-offline.jpg`.
@@ -152,19 +154,42 @@ Les tuiles **Esri Dark Gray** sont nativement sombres (plus de filtre d'inversio
 
 ---
 
-## 4. Android natif — APK release testé sur émulateur
+## 4. Android natif — APK release v1.0.1 (téléphone réel + émulateur)
 
 ### 4.1 Build & vérifications statiques
 
 - Commande : `bash scripts/build-android.sh` → `npm run build` → `npx cap sync android` → `./gradlew assembleRelease` → `apksigner verify`.
-- Sortie : `BUILD SUCCESSFUL`, APK `release/Manhunt-Android-v1.0.0.apk`, **6 665 856 octets** (6,36 Mio / 6,4 Mo).
-- SHA-256 : `99fe7d48bbe6148f918fc300a926d603d50c45752cf2fe3719cd701fd041b9e3`.
-- Signature : `apksigner verify --verbose --print-certs` → **Verifies**, schéma v2, certificate DN `CN=Manhunt, OU=Manhunt Game, O=Manhunt, L=Paris, ST=Ile-de-France, C=FR`.
-- Manifest (`aapt2 dump badging`) : `package: name='app.manhunt.game' versionCode='1' versionName='1.0.0'`, `minSdkVersion 26`, `targetSdkVersion 37`, permissions `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `VIBRATE`, `POST_NOTIFICATIONS`.
-- Contenu web : `assets/public/index.html`, `assets/public/assets/index-B502VB-h.js` (SHA-256 `67da9e20…d41b7` identique au `dist/` et au bundle servi par `manhunt.hdbento.com`), `manifest.webmanifest`, `sw.js`, icônes.
+- Sortie : `BUILD SUCCESSFUL`, APK `release/Manhunt-Android-v1.0.1.apk`, **6 665 148 octets** (6,36 Mio / 6,4 Mo).
+- SHA-256 : `2d0f6508c7848c74c75e36be9d4778b58d5c4c8d9c6ac32e93ec41e072c20185`.
+- Signature : `apksigner verify --verbose --print-certs` → **Verifies**, schéma v2, certificate DN `CN=Manhunt, OU=Manhunt Game, O=Manhunt, L=Paris, ST=Ile-de-France, C=FR` (même keystore de démo, mise à jour par-dessus v1.0.0 avec conservation des données).
+- Manifest (`aapt2 dump badging`) : `package: name='app.manhunt.game' versionCode='2' versionName='1.0.1'`, `minSdkVersion 26`, `targetSdkVersion 37`, permissions `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `VIBRATE`, `POST_NOTIFICATIONS`.
+- Contenu web : `assets/public/index.html`, `assets/public/assets/index-DdpzgFII.js` (SHA-256 `2b4ac250cc4a09b9284a8e472d5ddd4da1dd03f79074b363b9925d8b478f0368`), `assets/public/assets/index-o5SxfY8a.css` (SHA-256 `3d869f2e5180bc1c763bd239cef128e20c4ce631cbe5ec2afc85d4dd63600ded`), `sw.js` (`manhunt-v1.0.1`) — identiques au `dist/`, à l'IPA et au bundle servi par `manhunt.hdbento.com`.
 - iOS : `npx cap sync ios` OK ; workflow `.github/workflows/ios-unsigned-ipa.yml` exécuté avec succès sur GitHub Actions macOS et artifact IPA téléchargé (voir §4.3).
 
-### 4.2 Test réel sur émulateur Android 15 (Pixel 7, API 35)
+### 4.2 Téléphone réel — Xiaomi 14 Ultra (Android 17 / HyperOS) : correctifs v1.0.1
+
+L'utilisateur a signalé sur son téléphone réel deux défauts au lancement de l'APK v1.0.0 :
+**le clavier s'ouvrait à chaque démarrage** et **l'écran de démarrage était étiré**. Reproduction et diagnostic via `adb` depuis le PC (`theo-pc`) :
+
+| Symptôme observé (v1.0.0) | Preuve | Cause racine | Correctif v1.0.1 |
+| --- | --- | --- | --- |
+| Splash affiché plein écran et **étiré verticalement** (cercle → ellipse) puis **figé** au-dessus de la WebView | `docs/screenshots/phone-v100-bug-splash-stretched.jpg` ; `adb screencap` montre le splash pendant > 1 min alors que l'arbre d'accessibilité (`uiautomator`) et la saisie clavier atteignent déjà l'écran de configuration serveur / connexion | 1) `android:background=@drawable/splash` dans `AppTheme.NoActionBarLaunch` : bitmap carré 1280×1920 étiré en `FILL` sur 1440×3200 ; 2) plugin `@capacitor/splash-screen` : `installSplashScreen()` appelé après `super.onCreate()`, et `SplashScreen.hide()` JS retirait son `OnPreDrawListener` **hors thread UI** (race connue #2627) → dessin de la WebView bloqué indéfiniment par le listener `onPreDraw → false` | Suppression de `android:background` ; thème `Theme.SplashScreen` avec icône adaptative centrée ; `SplashScreen.installSplashScreen(this)` **avant `super.onCreate()`** dans `MainActivity` + `setKeepOnScreenCondition` libéré sur `WebViewListener.onPageCommitVisible` (durée min 500 ms, max 1 800 ms) ; plugin neutralisé (`launchShowDuration: 0`) et `SplashScreen.hide()` JS retiré |
+| **Clavier ouvert à chaque démarrage** (clavier URL AZERTY par-dessus le splash) | `docs/screenshots/phone-v100-bug-keyboard.jpg` ; `dumpsys input_method` → `mInputShown=true` dès le lancement | `<input id="setup-server" autoFocus>` dans `ServerSetupScreen` (écran affiché tant que l'URL du serveur n'est pas mémorisée) ; l'URL n'avait jamais pu être enregistrée puisque le splash figé masquait l'écran | `autoFocus` retiré ; le clavier ne s'ouvre qu'au tap sur le champ |
+| Écran de connexion sous la barre d'état (logo MANHUNT chevauchant l'heure) et lien « Changer de serveur » sous la barre de navigation | captures v1.0.1 avant/après | `AuthScreen`/`ServerSetupScreen` n'appliquaient pas les zones sûres (`env(safe-area-inset-*)` = 0 dans la WebView edge-to-edge) | Padding `var(--safe-top/bottom/left/right)` sur `.auth-art`, `.auth-panel`, `.server-setup` + support des variables `--safe-area-inset-*` de Capacitor SystemBars |
+
+Vérifications effectuées sur le téléphone avec l'**APK release v1.0.1** (`adb install -r`, versionName `1.0.1`, versionCode `2`) :
+
+1. **Mise à jour par-dessus v1.0.0** (URL serveur déjà enregistrée dans `localStorage`) : lancement à froid → splash natif centré (icône œil/réticule sur fond sombre, proportions correctes, aucun étirement) puis écran **Connexion** entièrement rendu (polices Anton/Space Grotesk chargées, logo sous la barre d'état), `dumpsys input_method` → **`mInputShown=false`**. Captures : `phone-v101-splash.jpg`, `phone-v101-login.jpg`.
+2. **Premier lancement** (`pm clear app.manhunt.game` puis lancement) : écran **« Connecte ton serveur »** affiché sans clavier (`mInputShown=false`) — capture `phone-v101-setup.jpg`.
+3. **Tap sur le champ Adresse du serveur** → le clavier s'ouvre (`mInputShown=true`, comportement attendu) ; saisie de `https://manhunt.hdbento.com` + validation → passage à l'écran de connexion (`REPRENDS LA TRAQUE`), clavier refermé (`mInputShown=false`).
+4. **Redémarrage à froid** (`am force-stop` puis relance) : l'URL du serveur est conservée, l'écran **Connexion** s'affiche directement, clavier fermé (`mInputShown=false`).
+5. **Connexion au serveur de production** depuis le téléphone : identifiants erronés → message « Pseudo ou mot de passe incorrect. » (appel HTTPS réel à `https://manhunt.hdbento.com/api/auth/login`) ; la feuille de sauvegarde **Proton Pass** s'ouvre automatiquement à la soumission (compatibilité gestionnaires de mots de passe confirmée sur appareil réel).
+6. **Note HyperOS** : pendant qu'un champ mot de passe est focalisé, le clavier sécurisé MIUI (`com.miui.securityinputmethod`) bloque les captures d'écran (`adb screencap` renvoie un écran noir alors que l'application reste visible et interactive — vérifié par `uiautomator` et par le retour à la normale après fermeture du clavier). Ce n'est pas un défaut de l'app.
+7. Logs : `Starting BridgeActivity` → `onFirstWindowDrawn` → `StartingWindow exit animation finished` ~0,6 s après le lancement, 0 crash, 0 ANR.
+
+Captures avant/après : `docs/screenshots/phone-v100-bug-keyboard.jpg`, `phone-v100-bug-splash-stretched.jpg`, `phone-v101-splash.jpg`, `phone-v101-setup.jpg`, `phone-v101-login.jpg`.
+
+### 4.2 bis Test historique sur émulateur Android 15 (Pixel 7, API 35)
 
 APK release installé avec `adb install -r` sur un AVD `manhunt` (Android 15, google_apis x86_64, KVM). Permissions runtime accordées (`pm grant`), position de l'émulateur réglée sur Paris (`adb emu geo fix 2.3522 48.8566`). La WebView de l'APK release est pilotée via **WebView DevTools** (`adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>` + CDP). Deux campagnes ont été menées : le parcours complet initial, puis un **smoke final sur l'APK reconstruit** (nouveau frontend Esri/avatars/Gravatar).
 
@@ -221,17 +246,17 @@ Ce smoke a aussi mis au jour puis validé deux correctifs réels propres au coup
 
 Captures : `docs/screenshots/android-final-1-profile-avatar.jpg`, `android-final-2-lobby-esri-map.jpg`.
 
-> **Note sur l'émulateur headless** : avec le rendu logiciel SwiftShader, `adb screencap` ne compose pas correctement la surface WebView (l'écran de démarrage natif reste visible dans la capture alors que la WebView rend le jeu, comme le montrent les captures `Page.captureScreenshot` prises via DevTools). Le rendu applicatif est correct ; un test sur un appareil Android physique reste recommandé pour valider le compositeur GPU réel, les capteurs et la caméra.
+> **Correction (v1.0.1)** : l'écran de démarrage qui restait visible dans les captures `adb screencap` de l'émulateur n'était **pas** un artefact de composition SwiftShader — c'était le même bug que sur le téléphone réel (plugin `@capacitor/splash-screen` : `OnPreDrawListener` retiré hors thread UI / rendu WebView figé), corrigé en v1.0.1. Le parcours de jeu complet ci-dessus reste valide (la WebView était bien fonctionnelle via DevTools), et le téléphone réel a depuis validé le compositeur GPU et l'affichage (voir §4.2).
 
 ---
 
 ### 4.3 iOS — IPA non signé construit par GitHub Actions (macOS)
 
 - Workflow : `.github/workflows/ios-unsigned-ipa.yml` exécuté sur `macos-latest` via GitHub Actions (dépôt public `HdBento/manhunt`).
-- Dernier run : **#51649494132**, statut **success**, durée **2 min 18 s** (commit `5b689a1`).
+- Dernier run : **#51662719662**, statut **success**, durée **3 min 17 s** (commit `ac806ec`, v1.0.1 ; run précédent v1.0.0 : #51649494132, 2 min 18 s).
 - Étapes : Node 24 → `npm ci` → `npm run build` → `npx cap sync ios` → `scripts/package-ios-unsigned.sh` (`xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO …` + packaging `Payload/App.app`) → upload artifact.
-- Artefact téléchargé : `release/Manhunt-iOS-unsigned.ipa` — **3 341 181 octets**, SHA-256 `c942d80efc896877d64c725668f2dc08ed7288b79b847d38eab1f65655346948`.
-- Contenu vérifié : `Payload/App.app/App` (binaire 2 228 064 octets), `Info.plist` (4 095 octets), `public/index.html`, `public/assets/index-B502VB-h.js` (SHA-256 `67da9e20…d41b7` **identique** au `dist/` local et au bundle servi sur `https://manhunt.hdbento.com`).
+- Artefact téléchargé : `release/Manhunt-iOS-unsigned.ipa` — **3 340 452 octets**, SHA-256 `b1b783d03368ce06cba89681ca35767be900884bc73131a490be187c04510147`.
+- Contenu vérifié : `Payload/App.app/App` (binaire 2 228 064 octets), `Info.plist` (4 097 octets, `CFBundleShortVersionString=1.0.1`, `CFBundleVersion=2`, `CFBundleIdentifier=app.manhunt.game`), `public/index.html`, `public/assets/index-DdpzgFII.js` (SHA-256 `2b4ac250…f0368` **identique** au `dist/`, à l'APK v1.0.1 et au bundle servi sur `https://manhunt.hdbento.com`), `public/assets/index-o5SxfY8a.css`, `public/sw.js` (`manhunt-v1.0.1`).
 - Installation : AltStore / SideStore avec un Apple ID gratuit (re-signature tous les 7 jours) ou Xcode sur Mac ; procédure dans `docs/NATIVE.md`.
 
 ---
@@ -241,7 +266,7 @@ Captures : `docs/screenshots/android-final-1-profile-avatar.jpg`, `android-final
 | Élément | Raison | Ce qui a été fait à la place |
 | --- | --- | --- |
 | Test sur iPhone physique / signature Apple ID | Pas d'iPhone ni de compte Apple ID dans cet environnement | **IPA non signé compilé avec succès par GitHub Actions macOS** (§4.3), installable via AltStore/SideStore ; parcours UI complet testé dans **WebKit/Safari** sur 3 tailles d'iPhone + PWA ; étapes de signature gratuite documentées dans `docs/NATIVE.md` |
-| Test sur Android physique | Pas d'appareil | Émulateur Android 15 avec APK release + WebView DevTools (géoloc native, UI, sockets, redémarrage à froid) |
+| Partie complète terrain sur Android physique (GPS/caméra réels) | Pas de partie extérieure filmée lors de cette session | **Démarrage, UI, splash, clavier, zones sûres, première configuration et connexion au serveur de production validés sur téléphone réel Xiaomi 14 Ultra** (§4.2) ; parcours de jeu complet (géoloc native, salon, ping, taunt, chat, duo, reprise, tuiles Esri, avatar blob) validé sur émulateur Android 15 + tests UI Chromium/WebKit |
 | Build de l'image Docker | Non exécuté ici | `Dockerfile` / `docker-compose.yml` fournis et relus ; le serveur tourne en production sur le LXC 122 (systemd) derrière NPM |
 | Caméra/micro réels | Matériel absent | Périphériques factices Chromium (`--use-fake-device-for-media-stream`) : MediaRecorder, upload, flux GM, WebRTC vocal validés de bout en bout |
 
@@ -249,6 +274,6 @@ Captures : `docs/screenshots/android-final-1-profile-avatar.jpg`, `android-final
 
 ## 6. Captures & rapports
 
-- **136 captures** dans `docs/screenshots/` : matrice complète (14 viewports × auth/home/lobby/active-hider/active-gm/ended), scénarios fonctionnels desktop/mobile, WebKit iPhone, Android natif.
+- **141 captures** dans `docs/screenshots/` : matrice complète (14 viewports × auth/home/lobby/active-hider/active-gm/ended), scénarios fonctionnels desktop/mobile, WebKit iPhone, Android natif, et téléphone réel Xiaomi 14 Ultra (`phone-v100-bug-*`, `phone-v101-*`).
 - Rapport HTML Playwright : `playwright-report/index.html` (dernière exécution).
 - Traces Playwright des échecs : `test-results/` (vide lors de la dernière exécution réussie).

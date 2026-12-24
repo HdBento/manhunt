@@ -1,5 +1,7 @@
 # Journal de build natif — Manhunt
 
+> **Note** : ce journal documente le build initial **v1.0.0**. Depuis la **v1.0.1** (correctifs mobiles : splash natif Android 12+ sans `android:background=@drawable/splash`, plugin `@capacitor/splash-screen` neutralisé, `SplashScreen` géré dans `MainActivity` avant `super.onCreate()`, plus d'`autoFocus` au démarrage, zones sûres), voir `docs/NATIVE.md` et `docs/TEST-REPORT.md` §4.2. Les extraits ci-dessous mentionnant `android:background=@drawable/splash` ou la version 1.0.0 sont historiques.
+
 Machine : Linux Debian 13 (trixie), 12 cœurs, 24 Go RAM, Node v24.24.0, npm 11.21.3.
 Date : 24 décembre 2026. Toutes les commandes ci-dessous ont été exécutées dans `/opt/stacks/manhunt`.
 

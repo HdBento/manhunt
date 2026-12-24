@@ -3,7 +3,7 @@
 **Le cache-cache grandeur nature, transformé en jeu tactique temps réel.**  
 Web app PWA installable, APK Android signé et IPA iOS non signé (sideloadable sans compte développeur à 99 $) — un seul serveur Node.js auto-hébergé pour toute la partie.
 
-**🌍 En ligne : [https://manhunt.hdbento.com](https://manhunt.hdbento.com)** · **GitHub : [HdBento/manhunt](https://github.com/HdBento/manhunt)** · **APK : [Manhunt-Android-v1.0.0.apk](release/Manhunt-Android-v1.0.0.apk)** · **IPA non signé : [Manhunt-iOS-unsigned.ipa](release/Manhunt-iOS-unsigned.ipa)**
+**🌍 En ligne : [https://manhunt.hdbento.com](https://manhunt.hdbento.com)** · **GitHub : [HdBento/manhunt](https://github.com/HdBento/manhunt)** · **APK : [Manhunt-Android-v1.0.1.apk](release/Manhunt-Android-v1.0.1.apk)** · **IPA non signé : [Manhunt-iOS-unsigned.ipa](release/Manhunt-iOS-unsigned.ipa)**
 
 <p align="center">
   <img src="docs/screenshots/matrix-iphone-se-375x667-active-hider.jpg" width="260" alt="Manhunt mobile — partie en cours" />
@@ -65,14 +65,16 @@ Toutes les fonctionnalités demandées sont implémentées et couvertes par des 
 | Plateforme | Livrable | Statut |
 | --- | --- | --- |
 | 🌐 **Web / PWA** | **[https://manhunt.hdbento.com](https://manhunt.hdbento.com)** — installable (manifest + service worker), fonctionne hors-ligne | ✅ Testée Chromium (14 tailles d'écran) + WebKit/Safari (3 iPhone) + smoke test sur le domaine public |
-| 🤖 **Android** | [`release/Manhunt-Android-v1.0.0.apk`](release/Manhunt-Android-v1.0.0.apk) — **6,4 Mo**, package `app.manhunt.game`, signé (v2), minSdk 26, targetSdk 37 | ✅ Compilé, vérifié `apksigner`/`aapt2`, **testé sur émulateur Android 15** ; téléchargeable sur `https://manhunt.hdbento.com/downloads/Manhunt-Android-v1.0.0.apk` |
-| 🍎 **iPhone** | **PWA** (recommandé : Safari → Partager → Sur l'écran d'accueil) **ou** [`release/Manhunt-iOS-unsigned.ipa`](release/Manhunt-iOS-unsigned.ipa) — **IPA non signé** construit avec succès par GitHub Actions macOS, à installer avec **AltStore/SideStore** et un Apple ID gratuit | ✅ Workflow iOS **vert** (run #51649494132, 2 min 18 s), binaire `App` + assets web (bundle identique au `dist/`) vérifiés ; tests UI via **WebKit/Safari** ; signature gratuite/AltStore à faire côté iPhone |
+| 🤖 **Android** | [`release/Manhunt-Android-v1.0.1.apk`](release/Manhunt-Android-v1.0.1.apk) — **6,4 Mo**, package `app.manhunt.game`, version **1.0.1** (versionCode 2), signé (v2), minSdk 26, targetSdk 37 | ✅ Compilé, vérifié `apksigner`/`aapt2`, **testé sur téléphone réel Xiaomi 14 Ultra (Android 17 / HyperOS)** + émulateur Android 15 ; téléchargeable sur `https://manhunt.hdbento.com/downloads/Manhunt-Android-v1.0.1.apk` |
+| 🍎 **iPhone** | **PWA** (recommandé : Safari → Partager → Sur l'écran d'accueil) **ou** [`release/Manhunt-iOS-unsigned.ipa`](release/Manhunt-iOS-unsigned.ipa) — **IPA non signé** construit avec succès par GitHub Actions macOS, à installer avec **AltStore/SideStore** et un Apple ID gratuit | ✅ Workflow iOS **vert** (run #51662719662, 3 min 17 s), binaire `App` + assets web (bundle identique au `dist/`) vérifiés ; tests UI via **WebKit/Safari** ; signature gratuite/AltStore à faire côté iPhone |
 | 🖥️ **Serveur** | Node.js 24 + Express 5 + Socket.IO 4 + SQLite (better-sqlite3) — en ligne sur `manhunt.hdbento.com` | ✅ **41 tests d'intégration** |
 
-**APK Android** : téléchargeable depuis l'app (Profil → Application → APK) ou sur `https://manhunt.hdbento.com/downloads/Manhunt-Android-v1.0.0.apk`.  
-SHA-256 (APK) : `99fe7d48bbe6148f918fc300a926d603d50c45752cf2fe3719cd701fd041b9e3` (6 665 856 octets).  
-SHA-256 (IPA non signé) : `c942d80efc896877d64c725668f2dc08ed7288b79b847d38eab1f65655346948` (3 341 181 octets) — reconstruit automatiquement à chaque push touchant le frontend (dernier run GitHub Actions #51649494132, 2 min 18 s).
+**APK Android** : téléchargeable depuis l'app (Profil → Application → APK) ou sur `https://manhunt.hdbento.com/downloads/Manhunt-Android-v1.0.1.apk`.  
+SHA-256 (APK v1.0.1) : `2d0f6508c7848c74c75e36be9d4778b58d5c4c8d9c6ac32e93ec41e072c20185` (6 665 148 octets).  
+SHA-256 (IPA non signé) : `b1b783d03368ce06cba89681ca35767be900884bc73131a490be187c04510147` (3 340 452 octets) — reconstruit automatiquement à chaque push touchant le frontend (dernier run GitHub Actions #51662719662, 3 min 17 s).
 
+> **Nouveautés v1.0.1** : splash natif Android 12+ centré et non étiré (fini le bitmap plein écran déformé et l'écran figé au démarrage), plus de clavier ouvert automatiquement au lancement, zones sûres (encoche/barre d'état) respectées sur les écrans Connexion/Inscription/Configuration serveur.
+>
 > Au premier lancement de l'app native, saisis l'adresse du serveur : `https://manhunt.hdbento.com` (ou `http://192.168.1.20:3000` sur le même Wi-Fi). L'app embarque tout le jeu et se connecte ensuite à ce serveur.
 
 Guide natif complet (permissions, signature, sideload iOS sans 99 $, AltStore, workflow) : [`docs/NATIVE.md`](docs/NATIVE.md).
@@ -187,7 +189,7 @@ Détails d'exploitation (secrets, sauvegardes, logs, dépannage) : [`docs/DEPLOY
 Arborescence :
 
 ```
-server/              API, Socket.IO, GameManager, tests d'intégration (37)
+server/              API, Socket.IO, GameManager, tests d'intégration (41)
 src/                 Frontend React/TypeScript
   screens/           Auth, Accueil (Jouer/Amis/Groupes/Historique/Profil), Partie
   game/              Panneaux de jeu, réglages, chat, GM, vocal, modales, contexte
@@ -198,7 +200,7 @@ public/              manifest PWA, service worker, icônes, favicon
 tests/e2e/           Tests Playwright (fonctionnel, PWA, matrice visuelle, WebKit iOS)
 android/ ios/        Projets Capacitor 9 (APK signé + projet Xcode/SPM)
 resources/           Icônes et splashes sources
-release/             Manhunt-Android-v1.0.0.apk
+release/             Manhunt-Android-v1.0.1.apk (v1.0.0 conservé pour les anciens liens), Manhunt-iOS-unsigned.ipa
 docs/                FEATURES.md, TEST-REPORT.md, NATIVE.md, captures (screenshots/)
 ```
 
@@ -226,9 +228,11 @@ Dernière exécution complète (24 décembre 2026) :
 | `npm run test:server` — **41 tests** d'intégration (auth, amis, groupes, lobby, vie privée, pings, médias chiffrés, boosts, tags, danger, règles, duo GPS, vocal, flux, historique, persistance, **profils/Gravatar/avatars PNG-GIF-JPEG-WebP, socket frais**) | ✅ **41 / 41** |
 | `npm run test:e2e` — Playwright Chromium : 3 scénarios fonctionnels (dont **mots de passe + avatars + Gravatar**) + **14 tailles d'écran** (auth, accueil, salon, partie active, fin de partie) | ✅ **17 / 17** |
 | Playwright **WebKit (Safari)** : 3 iPhone (SE, 14 Pro, 15 Pro Max) — auth, accueil, salon, partie active, fin, historique | ✅ **3 / 3** |
-| **Smoke test production** sur `https://manhunt.hdbento.com` : inscription, upload avatar, salon, tuiles Esri (16 chargées, 0 erreur), WebSocket WSS, ping, taunt, pause danger | ✅ **0 erreur console / 0 réponse ≥ 400** |
+| **Smoke test production v1.0.1** sur `https://manhunt.hdbento.com` (Chromium mobile + WebKit iPhone) : version 1.0.1, service worker `manhunt-v1.0.1`, aucun champ focus au chargement, APK v1.0.1 servi, 0 erreur | ✅ **0 erreur console / 0 réponse ≥ 400** |
+| **Smoke test production** (v1.0.0) sur `https://manhunt.hdbento.com` : inscription, upload avatar, salon, tuiles Esri (16 chargées, 0 erreur), WebSocket WSS, ping, taunt, pause danger | ✅ **0 erreur console / 0 réponse ≥ 400** |
+| **Android natif — téléphone réel** Xiaomi 14 Ultra (Android 17 / HyperOS, 1440×3200) : APK release v1.0.1 — splash natif centré non étiré (500 ms min), démarrage sans clavier, première config serveur sans clavier puis persistance, erreur de connexion via production, safe-area | ✅ **validé via adb** (captures avant/après dans `docs/screenshots/phone-*`) |
 | Android natif — émulateur Android 15 (Pixel 7), APK release installé : parcours complet (serveur, inscription, géoloc native, salon, ping, taunt, chat, duo, reprise à froid) **puis smoke final** (setup serveur, inscription, upload avatar PNG en blob, salon, **12 tuiles Esri / 0 bloquée**) | ✅ **validé via WebView DevTools** |
-| Build Android release + CI iOS | ✅ APK signé v2 reconstruit (hash ci-dessus) ; workflow GitHub Actions **iOS unsigned IPA : succès** |
+| Build Android release + CI iOS | ✅ APK signé v2 v1.0.1 reconstruit (hash ci-dessus) ; workflow GitHub Actions **iOS unsigned IPA : succès** |
 
 Rapport détaillé (méthodologie, matrice des 14 viewports, logs, captures, limites) : [`docs/TEST-REPORT.md`](docs/TEST-REPORT.md).  
 Rapport HTML Playwright : `playwright-report/index.html` (régénéré à chaque exécution).
@@ -242,14 +246,14 @@ Rapport HTML Playwright : `playwright-report/index.html` (régénéré à chaque
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — infrastructure en ligne (Cloudflare, NPM, LXC 122, WireGuard), mises à jour, sauvegardes.
 - [`docs/NATIVE.md`](docs/NATIVE.md) — build Android/iOS, signature, sideload iOS sans compte payant, dépannage.
 - [`docs/NATIVE-BUILD-LOG.md`](docs/NATIVE-BUILD-LOG.md) — journal de construction natif.
-- [`docs/screenshots/`](docs/screenshots/) — 136 captures (matrice complète, scénarios, Android natif, WebKit, production).
+- [`docs/screenshots/`](docs/screenshots/) — 141 captures (matrice complète, scénarios, Android natif, WebKit, production, téléphone réel avant/après correctif).
 
 ---
 
 ## Limites connues
 
 - **iOS** : l'IPA **non signé** est désormais construit automatiquement par GitHub Actions macOS ([`release/Manhunt-iOS-unsigned.ipa`](release/Manhunt-iOS-unsigned.ipa)) ; il reste à le **signer avec ton Apple ID gratuit** via AltStore/SideStore (renouvellement 7 jours) ou Xcode. Pour la majorité des utilisateurs iPhone, la **PWA** reste la voie recommandée (plein écran, hors-ligne, caméra, micro, aucune expiration).
-- **Android** : testé sur émulateur (API 35) via WebView DevTools ; un test sur appareil physique réel reste recommandé (capteurs, GPS réel, caméra). L'émulateur headless sans accélération GPU affiche un artefact de composition (la capture `adb screencap` montre l'écran de démarrage alors que la WebView rend correctement le jeu, comme prouvé par les captures DevTools).
+- **Android** : l'APK release v1.0.1 a été validé sur un **téléphone physique Xiaomi 14 Ultra** (Android 17 / HyperOS, 1440×3200) via adb : démarrage, splash natif non étiré, absence de clavier automatique, configuration serveur, persistance et connexion au serveur de production ; le parcours de jeu complet (géoloc native, salon, ping, taunt, chat, duo, reprise à froid, tuiles Esri, avatar blob) avait été validé sur émulateur Android 15 via WebView DevTools. Les capteurs physiques restants (GPS/caméra en jeu réel) restent à confirmer lors d'une partie grandeur nature. L'ancien « artefact de composition » observé sur émulateur (`adb screencap` montrant l'écran de démarrage) était en réalité le bug du splash Capacitor figé, corrigé en v1.0.1 (splash entièrement géré par `MainActivity` via l'API Android 12+).
 - **Cloudflare** : la zone `hdbento.com` est en mode SSL **Flexible** (choix existant de la zone). Pour éviter une boucle de redirection avec NPM (qui force HTTPS), l'enregistrement `manhunt.hdbento.com` est en **DNS only** : Cloudflare gère le DNS, NPM sert le TLS wildcard. Passer la zone en **Full (strict)** permettrait d'activer le proxy Cloudflare (orange) sans boucle.
 - **Altitude / hauteur** : dépend de l'altitude GPS fournie par le téléphone (souvent absente en intérieur) ; la règle de hauteur max est donc indicative et configurable.
 - **Flux vidéo GM** : clips autonomes d'environ 2,2 s (quasi-live), pas un flux WebRTC continu ; le son est coupé par défaut côté GM (bouton pour l'activer) pour respecter les politiques d'autoplay.

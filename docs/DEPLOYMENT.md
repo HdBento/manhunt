@@ -24,7 +24,7 @@ Proxmox LXC 122 « manhunt » — 192.168.1.69 (Debian 13, unprivileged, 2 vCPU 
    │  systemd : manhunt.service (utilisateur manhunt, Node 24, port 3000)
    │  /opt/manhunt/data : SQLite + uploads chiffrés + avatars
    ▼
-https://manhunt.hdbento.com  →  PWA + API + Socket.IO + /downloads/Manhunt-Android-v1.0.0.apk
+https://manhunt.hdbento.com  →  PWA + API + Socket.IO + /downloads/Manhunt-Android-v1.0.1.apk (v1.0.0 conservé)
 ```
 
 ## 2. DNS Cloudflare
@@ -100,19 +100,22 @@ pct enter 122
 
 ```bash
 curl -s https://manhunt.hdbento.com/api/health
-# {"ok":true,"name":"manhunt","version":"1.0.0","time":...}
+# {"ok":true,"name":"manhunt","version":"1.0.1","time":...}
 
 curl -sI https://manhunt.hdbento.com/ | head
 # HTTP/2 200 · content-type: text/html · cache-control: no-cache · strict-transport-security...
 
-curl -sI https://manhunt.hdbento.com/downloads/Manhunt-Android-v1.0.0.apk
-# 200 · content-type: application/vnd.android.package-archive · content-length: 6665476
+curl -sI https://manhunt.hdbento.com/downloads/Manhunt-Android-v1.0.1.apk
+# 200 · content-type: application/vnd.android.package-archive · content-length: 6665148
+# (Manhunt-Android-v1.0.0.apk reste aussi servi : content-length 6665856)
 
 curl -s "https://manhunt.hdbento.com/socket.io/?EIO=4&transport=polling"
 # 0{"sid":"...","upgrades":["websocket"],...}
 ```
 
 Un smoke test navigateur complet (Chromium) a validé sur le domaine public : inscription, import d'avatar PNG, création de salon, **16 tuiles Esri chargées**, connexion WSS d'un troisième joueur, ping manuel reçu par le GM, taunt, pause danger et reprise — **0 erreur console, 0 réponse ≥ 400** (captures `docs/screenshots/production-domain-*.jpg`).
+
+**Déploiement v1.0.1 (24/12/2026, commit `ac806ec`)** : `git pull`, `npm ci`, `npm run build`, redémarrage `manhunt.service`, APK `Manhunt-Android-v1.0.1.apk` copié dans `/opt/manhunt/release/` (SHA-256 `2d0f6508…0185`). Smoke test v1.0.1 sur le domaine public (Playwright Chromium mobile 393×852 + WebKit iPhone 390×844) : HTTP 200, titre « Manhunt — Traque urbaine », aucun champ focalisé (`document.activeElement = BODY`), service worker actif `manhunt-v1.0.1` (cache `manhunt-v1.0.1-shell`), `/api/health` → `1.0.1`, APK v1.0.1 → 200 / 6 665 148 octets, **0 erreur console / 0 réponse ≥ 400**.
 
 ## 6. Dépannage
 
