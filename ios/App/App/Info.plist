@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>fr</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+	</array>
+	<key>CFBundleDisplayName</key>
+	<string>Manhunt</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+
+	<!-- Apparence sombre par défaut -->
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<true/>
+
+	<!-- Autorisations d'accès (textes affichés à l'utilisateur, en français) -->
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Manhunt utilise votre position pour afficher votre équipe sur la carte, calculer les distances de traque et envoyer vos balises de jeu en temps réel. Vos coordonnées ne sont partagées qu'avec les joueurs de votre partie.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Manhunt peut utiliser votre position en arrière-plan pour maintenir la carte et les balises de jeu à jour lorsque vous passez dans une autre application pendant une partie. Vous pouvez refuser cette autorisation : le jeu fonctionnera tant que l'application reste ouverte.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Manhunt utilise la caméra pour les preuves photo de capture et les appels vidéo entre joueurs. Les images ne sont envoyées qu'au serveur de votre partie.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Manhunt utilise le microphone pour la messagerie vocale et les appels audio/vidéo entre joueurs pendant la partie.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Manhunt accède à vos photos pour vous permettre de joindre une image (avatar, preuve de capture) à la partie.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Manhunt peut enregistrer les captures d'écran et preuves de capture dans votre photothèque.</string>
+
+	<!-- Réseau : serveur de jeu auto-hébergé, y compris en HTTP/WS sur le réseau local -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<true/>
+		<key>NSAllowsArbitraryLoadsInWebContent</key>
+		<true/>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Manhunt se connecte au serveur de jeu hébergé sur votre réseau local (Wi-Fi) pour la partie en cours.</string>
+
+	<!-- Scène et écran de lancement -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+	</dict>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIRequiredDeviceCapabilities</key>
+	<array>
+		<string>arm64</string>
+	</array>
+
+	<!-- Orientations : portrait + paysage (iPhone), toutes orientations (iPad) -->
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+</dict>
+</plist>

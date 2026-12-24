@@ -1,0 +1,12 @@
+node_modules
+dist
+data
+android
+ios
+docs/screenshots
+test-results
+playwright-report
+.git
+.env
+*.log
+resources

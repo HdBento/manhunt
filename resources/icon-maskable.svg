@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  
+  <defs>
+    <radialGradient id="mbgGlow" cx="50%" cy="46%" r="62%">
+      <stop offset="0" stop-color="#112530"/>
+      <stop offset="0.5" stop-color="#0b131b"/>
+      <stop offset="1" stop-color="#090b0f"/>
+    </radialGradient>
+    <radialGradient id="msweep" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="330">
+      <stop offset="0.08" stop-color="#35e0ff" stop-opacity="0.46"/>
+      <stop offset="0.6" stop-color="#35e0ff" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#35e0ff" stop-opacity="0.02"/>
+    </radialGradient>
+    <linearGradient id="mbar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ff5a1f"/>
+      <stop offset="1" stop-color="#35e0ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="#090b0f"/>
+  <rect width="1024" height="1024" fill="url(#mbgGlow)" opacity="0.9"/>
+  <g transform="translate(512 512) scale(0.8)">
+  <g>
+    
+    <!-- balayage radar (quadrant supérieur droit) -->
+    <path d="M 0 0 L 108.8 -298.9 A 318 318 0 0 1 311.0 -66.1 Z" fill="url(#msweep)"/>
+    <line x1="26" y1="-5.6" x2="314" y2="-67.2" stroke="#35e0ff" stroke-opacity="0.92" stroke-width="6" stroke-linecap="round"/>
+    <!-- échos radar -->
+    <circle cx="214" cy="-156" r="24" fill="#35e0ff" fill-opacity="0.16"/>
+    <circle cx="214" cy="-156" r="8.5" fill="#35e0ff"/>
+    
+    <circle cx="-196" cy="-190" r="33" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-opacity="0.8"/>
+    <circle cx="-196" cy="-190" r="13" fill="#ff5a1f"/>
+
+    <!-- œil -->
+    <path d="M -256 0 C -168 -152 168 -152 256 0 C 168 152 -168 152 -256 0 Z"
+          fill="#0a1118" stroke="#35e0ff" stroke-width="26" stroke-linejoin="round"/>
+    <circle r="88" fill="none" stroke="#ff5a1f" stroke-width="24"/>
+    <circle r="42" fill="#ff5a1f"/>
+    <circle cx="-15" cy="-15" r="9" fill="#35e0ff"/>
+
+    <!-- anneau réticule segmenté (4 ouvertures cardinales) -->
+    <circle r="340" fill="none" stroke="#ff5a1f" stroke-width="30"
+            pathLength="1920" stroke-dasharray="420 60" stroke-dashoffset="450"/>
+
+    <!-- branches du réticule -->
+    <g stroke="#35e0ff" stroke-width="18" stroke-linecap="round">
+      <line x1="0" y1="-294" x2="0" y2="-396"/>
+      <line x1="0" y1="294" x2="0" y2="396"/>
+      <line x1="294" y1="0" x2="396" y2="0"/>
+      <line x1="-294" y1="0" x2="-396" y2="0"/>
+    </g>
+  </g></g>
+</svg>

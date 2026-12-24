@@ -1,0 +1,81 @@
+name: iOS unsigned IPA
+
+# Compile l'application iOS SANS signature (aucun compte Apple Developer payant requis)
+# sur un runner macOS hébergé par GitHub, puis publie un IPA sideloadable en artefact.
+# Installation : AltStore / SideStore avec un Apple ID gratuit (re-signature tous les 7 jours)
+# ou Xcode sur Mac. Voir docs/NATIVE.md.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - 'src/**'
+      - 'web/**'
+      - 'index.html'
+      - 'public/**'
+      - 'vite.config.*'
+      - 'tsconfig.json'
+      - 'capacitor.config.ts'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'ios/**'
+      - 'scripts/package-ios-unsigned.sh'
+      - 'resources/**'
+      - '.github/workflows/ios-unsigned-ipa.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-unsigned-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-ios-unsigned:
+    name: Build iOS unsigned + IPA
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web app
+        run: npm run build
+
+      - name: Sync Capacitor iOS (copie dist/ -> ios/App/App/public + Package.swift)
+        run: npx cap sync ios
+
+      - name: Install CocoaPods dependencies (uniquement si Podfile présent)
+        if: ${{ hashFiles('ios/App/Podfile') != '' }}
+        run: |
+          cd ios/App
+          pod install
+
+      - name: Build unsigned iOS app + package IPA
+        run: bash scripts/package-ios-unsigned.sh --skip-sync --skip-pod-install
+
+      - name: Verify IPA artifact
+        run: |
+          ls -lh release/Manhunt-iOS-unsigned.ipa
+          unzip -l release/Manhunt-iOS-unsigned.ipa | grep -E "Payload/App\.app/(Info\.plist|App$|public/index\.html)" || true
+
+      - name: Upload unsigned IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: Manhunt-iOS-unsigned-ipa
+          path: release/Manhunt-iOS-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 14

@@ -1,0 +1,6 @@
+# HTTPS automatique (Let's Encrypt) — remplace le domaine par le tien.
+# Lance Caddy devant Manhunt (port 3000) : caméra/micro, PWA et service worker exigent HTTPS.
+manhunt.mondomaine.fr {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}

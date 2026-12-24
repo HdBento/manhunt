@@ -1,0 +1,22 @@
+services:
+  manhunt:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      DATA_DIR: /data
+      JWT_SECRET: ${JWT_SECRET:?Définis JWT_SECRET dans .env}
+      MEDIA_ENCRYPTION_KEY: ${MEDIA_ENCRYPTION_KEY:?Définis MEDIA_ENCRYPTION_KEY dans .env}
+      MEDIA_MAX_MB: ${MEDIA_MAX_MB:-80}
+      TURN_URL: ${TURN_URL:-}
+      TURN_USERNAME: ${TURN_USERNAME:-}
+      TURN_CREDENTIAL: ${TURN_CREDENTIAL:-}
+      PUBLIC_URL: ${PUBLIC_URL:-}
+    volumes:
+      - manhunt-data:/data
+
+volumes:
+  manhunt-data:
