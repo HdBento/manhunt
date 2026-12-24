@@ -7,27 +7,27 @@ Environnement : Debian 13 (x86_64), Node.js 24.24.0, Chromium (Playwright 1.66.1
 
 | Suite | Périmètre | Résultat |
 | --- | --- | --- |
-| Tests serveur (`npm run test:server`) | **40 tests** d'intégration Node : API REST, Socket.IO, GameManager, médias chiffrés, persistance, **profils/Gravatar/avatars PNG-GIF-JPEG-WebP** | ✅ **40 / 40** |
+| Tests serveur (`npm run test:server`) | **41 tests** d'intégration Node : API REST, Socket.IO, GameManager, médias chiffrés, persistance, **profils/Gravatar/avatars PNG-GIF-JPEG-WebP, socket frais** | ✅ **41 / 41** |
 | Playwright Chromium (`playwright test --project=chromium`) | 3 scénarios fonctionnels (social, partie complète, PWA hors-ligne) + **14 tailles d'écran** | ✅ **17 / 17** |
 | Playwright WebKit Safari (`playwright test --project=webkit-ios`) | 3 iPhone (SE, 14 Pro, 15 Pro Max) : auth, accueil, salon, partie active, fin, historique | ✅ **3 / 3** |
-| **Smoke test production** `https://manhunt.hdbento.com` | Inscription, upload avatar, salon, tuiles Esri, WSS, ping, taunt, danger/reprise | ✅ **0 erreur** |
+| **Smoke test production** `https://manhunt.hdbento.com` | Inscription, upload avatar, salon, 16 tuiles Esri, WSS, ping, taunt, danger/reprise | ✅ **0 erreur / 0 réponse ≥ 400** |
 | Total Playwright | 20 tests | ✅ **20 / 20** en 4,0 min |
-| Android natif (APK release) | Build, signature, contenu, installation et parcours réel sur émulateur Android 15 via WebView DevTools | ✅ validé |
+| Android natif (APK release) | Build, signature, contenu, installation, parcours complet + smoke final (avatar blob, tuiles Esri) sur émulateur Android 15 via WebView DevTools | ✅ validé |
 | iOS | Workflow GitHub Actions macOS : **compilation réussie**, IPA non signé `release/Manhunt-iOS-unsigned.ipa` ; tests UI WebKit/Safari | ✅ compilé par la CI (signature Apple ID gratuit/AltStore restant à faire côté iPhone) |
 | Build web / TypeScript | `tsc --noEmit` + `vite build` | ✅ 0 erreur |
 
 ---
 
-## 2. Tests d'intégration serveur — 40 / 40
+## 2. Tests d'intégration serveur — 41 / 41
 
 Commande : `npm run test:server` (`node --test server/tests/*.test.js`).
 
 ```
-ℹ tests 40
+ℹ tests 41
 ℹ suites 0
-ℹ pass 40
+ℹ pass 41
 ℹ fail 0
-ℹ duration_ms 6206.70245
+ℹ duration_ms 6270.672389
 ```
 
 Fichiers :
@@ -71,7 +71,7 @@ Extrait de la sortie finale :
 ✓ 19 [webkit-ios] WebKit Safari iphone-14-pro-393x852 (10.5s)
 ✓ 20 [webkit-ios] WebKit Safari iphone-15-pro-max-430x932 (10.6s)
 
-20 passed (4.0m)
+20 passed (3.9m)
 ```
 
 ### 3.1 Scénario 02 — partie complète (Chromium, 3 joueurs réels)
@@ -157,16 +157,16 @@ Les tuiles **Esri Dark Gray** sont nativement sombres (plus de filtre d'inversio
 ### 4.1 Build & vérifications statiques
 
 - Commande : `bash scripts/build-android.sh` → `npm run build` → `npx cap sync android` → `./gradlew assembleRelease` → `apksigner verify`.
-- Sortie : `BUILD SUCCESSFUL`, APK `release/Manhunt-Android-v1.0.0.apk`, **6 663 520 octets** (6,35 Mio / 6,4 Mo).
-- SHA-256 : `2d929b82f4d72ecd4c05c4fc8133e8106dd9458fdb72d68bb805b4a1dc1bb1f2`.
+- Sortie : `BUILD SUCCESSFUL`, APK `release/Manhunt-Android-v1.0.0.apk`, **6 665 856 octets** (6,36 Mio / 6,4 Mo).
+- SHA-256 : `99fe7d48bbe6148f918fc300a926d603d50c45752cf2fe3719cd701fd041b9e3`.
 - Signature : `apksigner verify --verbose --print-certs` → **Verifies**, schéma v2, certificate DN `CN=Manhunt, OU=Manhunt Game, O=Manhunt, L=Paris, ST=Ile-de-France, C=FR`.
 - Manifest (`aapt2 dump badging`) : `package: name='app.manhunt.game' versionCode='1' versionName='1.0.0'`, `minSdkVersion 26`, `targetSdkVersion 37`, permissions `INTERNET`, `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, `RECORD_AUDIO`, `MODIFY_AUDIO_SETTINGS`, `VIBRATE`, `POST_NOTIFICATIONS`.
-- Contenu web : `assets/public/index.html`, `assets/public/assets/index-BKKQX9DN.js` (SHA-256 identique au `dist/` courant : `e44cdba6…ddddc7c`), `manifest.webmanifest`, `sw.js`, icônes.
-- iOS : `npx cap sync ios` OK, `App/App/public/assets/index-BKKQX9DN.js` identique au build courant ; workflow `.github/workflows/ios-unsigned-ipa.yml` et script `scripts/package-ios-unsigned.sh` validés (YAML, `bash -n`, plist/XML, assets, SPM).
+- Contenu web : `assets/public/index.html`, `assets/public/assets/index-B502VB-h.js` (SHA-256 `67da9e20…d41b7` identique au `dist/` et au bundle servi par `manhunt.hdbento.com`), `manifest.webmanifest`, `sw.js`, icônes.
+- iOS : `npx cap sync ios` OK ; workflow `.github/workflows/ios-unsigned-ipa.yml` exécuté avec succès sur GitHub Actions macOS et artifact IPA téléchargé (voir §4.3).
 
 ### 4.2 Test réel sur émulateur Android 15 (Pixel 7, API 35)
 
-APK final installé avec `adb install -r` sur un AVD `manhunt` (Android 15, google_apis x86_64, KVM). Permissions runtime accordées (`pm grant`), position de l'émulateur réglée sur Paris (`adb emu geo fix 2.3522 48.8566`). La WebView de l'APK release est pilotée via **WebView DevTools** (`adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>` + CDP).
+APK release installé avec `adb install -r` sur un AVD `manhunt` (Android 15, google_apis x86_64, KVM). Permissions runtime accordées (`pm grant`), position de l'émulateur réglée sur Paris (`adb emu geo fix 2.3522 48.8566`). La WebView de l'APK release est pilotée via **WebView DevTools** (`adb forward tcp:9222 localabstract:webview_devtools_remote_<pid>` + CDP). Deux campagnes ont été menées : le parcours complet initial, puis un **smoke final sur l'APK reconstruit** (nouveau frontend Esri/avatars/Gravatar).
 
 Résultat de l'exécution (script de validation natif) :
 
@@ -202,7 +202,37 @@ Ce qui est démontré :
 
 Captures WebView natives : `docs/screenshots/android-native-1-setup.jpg` … `android-native-7-cold-restart.jpg`.
 
+**Smoke final sur l'APK reconstruit** (`99fe7d48…b9e3`, 6 665 856 octets, bundle `index-B502VB-h.js`) :
+
+```json
+{
+  "serverSetup": "ok",
+  "register": "ok",
+  "avatarUpload": { "src": "blob:https://localhost/…", "naturalWidth": 192, "lobbyAvatarSource": "uploaded" },
+  "lobbyCode": "A5BZ93",
+  "map": { "loaded": 12, "esri": 12, "openstreetmap": 0, "sample": "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/14/5636/8298" }
+}
+```
+
+Ce smoke a aussi mis au jour puis validé deux correctifs réels propres au couple **WebView native + serveur LAN HTTP** :
+1. **Mixed content `<img>`** : `http://10.0.2.2:3000/api/avatars/...` était bloqué comme image mixte depuis `https://localhost` alors que `fetch()` fonctionnait → `useAssetUrl` charge les médias du serveur HTTP en `blob:` sur natif (avatars, photos de ping, historique).
+2. **Profil obsolète au `game:join`** : le socket ouvert avant l'upload d'avatar réinjectait l'ancien profil → `freshUser()` relit la ligne utilisateur en base à chaque `game:join` (test serveur dédié).
+3. **Remount du lobby** : `PlayerRow` était défini à l'intérieur de `LobbyPanel` et se remontait à chaque tick, annulant le chargement des avatars ; extrait en composant de premier niveau.
+
+Captures : `docs/screenshots/android-final-1-profile-avatar.jpg`, `android-final-2-lobby-esri-map.jpg`.
+
 > **Note sur l'émulateur headless** : avec le rendu logiciel SwiftShader, `adb screencap` ne compose pas correctement la surface WebView (l'écran de démarrage natif reste visible dans la capture alors que la WebView rend le jeu, comme le montrent les captures `Page.captureScreenshot` prises via DevTools). Le rendu applicatif est correct ; un test sur un appareil Android physique reste recommandé pour valider le compositeur GPU réel, les capteurs et la caméra.
+
+---
+
+### 4.3 iOS — IPA non signé construit par GitHub Actions (macOS)
+
+- Workflow : `.github/workflows/ios-unsigned-ipa.yml` exécuté sur `macos-latest` via GitHub Actions (dépôt public `HdBento/manhunt`).
+- Dernier run : **#51649494132**, statut **success**, durée **2 min 18 s** (commit `5b689a1`).
+- Étapes : Node 24 → `npm ci` → `npm run build` → `npx cap sync ios` → `scripts/package-ios-unsigned.sh` (`xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos CODE_SIGNING_ALLOWED=NO …` + packaging `Payload/App.app`) → upload artifact.
+- Artefact téléchargé : `release/Manhunt-iOS-unsigned.ipa` — **3 341 181 octets**, SHA-256 `c942d80efc896877d64c725668f2dc08ed7288b79b847d38eab1f65655346948`.
+- Contenu vérifié : `Payload/App.app/App` (binaire 2 228 064 octets), `Info.plist` (4 095 octets), `public/index.html`, `public/assets/index-B502VB-h.js` (SHA-256 `67da9e20…d41b7` **identique** au `dist/` local et au bundle servi sur `https://manhunt.hdbento.com`).
+- Installation : AltStore / SideStore avec un Apple ID gratuit (re-signature tous les 7 jours) ou Xcode sur Mac ; procédure dans `docs/NATIVE.md`.
 
 ---
 
@@ -210,16 +240,15 @@ Captures WebView natives : `docs/screenshots/android-native-1-setup.jpg` … `an
 
 | Élément | Raison | Ce qui a été fait à la place |
 | --- | --- | --- |
-| Compilation Xcode / IPA iOS | Linux (pas de macOS/Xcode) | Projet Xcode/SPM généré et synchronisé, Info.plist/AppIcon/Splash validés, workflow GitHub Actions macOS prêt à l'emploi, packaging IPA testé en simulation |
-| Test sur iPhone physique | Pas d'appareil | Parcours UI complet testé dans **WebKit/Safari** sur 3 tailles d'iPhone (moteur de rendu Safari) + PWA |
+| Test sur iPhone physique / signature Apple ID | Pas d'iPhone ni de compte Apple ID dans cet environnement | **IPA non signé compilé avec succès par GitHub Actions macOS** (§4.3), installable via AltStore/SideStore ; parcours UI complet testé dans **WebKit/Safari** sur 3 tailles d'iPhone + PWA ; étapes de signature gratuite documentées dans `docs/NATIVE.md` |
 | Test sur Android physique | Pas d'appareil | Émulateur Android 15 avec APK release + WebView DevTools (géoloc native, UI, sockets, redémarrage à froid) |
-| Build de l'image Docker | Non exécuté ici | `Dockerfile` / `docker-compose.yml` fournis et relus ; le serveur tourne en production locale via `npm start` |
+| Build de l'image Docker | Non exécuté ici | `Dockerfile` / `docker-compose.yml` fournis et relus ; le serveur tourne en production sur le LXC 122 (systemd) derrière NPM |
 | Caméra/micro réels | Matériel absent | Périphériques factices Chromium (`--use-fake-device-for-media-stream`) : MediaRecorder, upload, flux GM, WebRTC vocal validés de bout en bout |
 
 ---
 
 ## 6. Captures & rapports
 
-- **132 captures** dans `docs/screenshots/` : matrice complète (14 viewports × auth/home/lobby/active-hider/active-gm/ended), scénarios fonctionnels desktop/mobile, WebKit iPhone, Android natif.
+- **136 captures** dans `docs/screenshots/` : matrice complète (14 viewports × auth/home/lobby/active-hider/active-gm/ended), scénarios fonctionnels desktop/mobile, WebKit iPhone, Android natif.
 - Rapport HTML Playwright : `playwright-report/index.html` (dernière exécution).
 - Traces Playwright des échecs : `test-results/` (vide lors de la dernière exécution réussie).

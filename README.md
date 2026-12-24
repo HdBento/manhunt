@@ -66,12 +66,12 @@ Toutes les fonctionnalités demandées sont implémentées et couvertes par des 
 | --- | --- | --- |
 | 🌐 **Web / PWA** | **[https://manhunt.hdbento.com](https://manhunt.hdbento.com)** — installable (manifest + service worker), fonctionne hors-ligne | ✅ Testée Chromium (14 tailles d'écran) + WebKit/Safari (3 iPhone) + smoke test sur le domaine public |
 | 🤖 **Android** | [`release/Manhunt-Android-v1.0.0.apk`](release/Manhunt-Android-v1.0.0.apk) — **6,4 Mo**, package `app.manhunt.game`, signé (v2), minSdk 26, targetSdk 37 | ✅ Compilé, vérifié `apksigner`/`aapt2`, **testé sur émulateur Android 15** ; téléchargeable sur `https://manhunt.hdbento.com/downloads/Manhunt-Android-v1.0.0.apk` |
-| 🍎 **iPhone** | **PWA** (recommandé : Safari → Partager → Sur l'écran d'accueil) **ou** [`release/Manhunt-iOS-unsigned.ipa`](release/Manhunt-iOS-unsigned.ipa) — **IPA non signé** construit avec succès par GitHub Actions macOS, à installer avec **AltStore/SideStore** et un Apple ID gratuit | ✅ Workflow iOS **vert** (2 min 31 s), binaire `App` + assets web vérifiés ; tests UI via **WebKit/Safari** ; signature gratuite/AltStore à faire côté iPhone |
-| 🖥️ **Serveur** | Node.js 24 + Express 5 + Socket.IO 4 + SQLite (better-sqlite3) — en ligne sur `manhunt.hdbento.com` | ✅ **40 tests d'intégration** |
+| 🍎 **iPhone** | **PWA** (recommandé : Safari → Partager → Sur l'écran d'accueil) **ou** [`release/Manhunt-iOS-unsigned.ipa`](release/Manhunt-iOS-unsigned.ipa) — **IPA non signé** construit avec succès par GitHub Actions macOS, à installer avec **AltStore/SideStore** et un Apple ID gratuit | ✅ Workflow iOS **vert** (run #51649494132, 2 min 18 s), binaire `App` + assets web (bundle identique au `dist/`) vérifiés ; tests UI via **WebKit/Safari** ; signature gratuite/AltStore à faire côté iPhone |
+| 🖥️ **Serveur** | Node.js 24 + Express 5 + Socket.IO 4 + SQLite (better-sqlite3) — en ligne sur `manhunt.hdbento.com` | ✅ **41 tests d'intégration** |
 
 **APK Android** : téléchargeable depuis l'app (Profil → Application → APK) ou sur `https://manhunt.hdbento.com/downloads/Manhunt-Android-v1.0.0.apk`.  
-SHA-256 (APK) : `4afe653ecd9726036d96213ff074433f608485a188e650613f9269f4ff0ccc87` (6 665 476 octets).  
-SHA-256 (IPA non signé) : `41e48de2db98b9e60fd434b110e9d778937d1bd8ccd849bc0b108548733554cc` (3 340 786 octets) — reconstruit automatiquement à chaque push touchant le frontend.
+SHA-256 (APK) : `99fe7d48bbe6148f918fc300a926d603d50c45752cf2fe3719cd701fd041b9e3` (6 665 856 octets).  
+SHA-256 (IPA non signé) : `c942d80efc896877d64c725668f2dc08ed7288b79b847d38eab1f65655346948` (3 341 181 octets) — reconstruit automatiquement à chaque push touchant le frontend (dernier run GitHub Actions #51649494132, 2 min 18 s).
 
 > Au premier lancement de l'app native, saisis l'adresse du serveur : `https://manhunt.hdbento.com` (ou `http://192.168.1.20:3000` sur le même Wi-Fi). L'app embarque tout le jeu et se connecte ensuite à ce serveur.
 
@@ -108,7 +108,7 @@ npm start                     # http://localhost:3000
 | `npm run dev` | Serveur + frontend Vite en développement |
 | `npm run build` | Type-check TypeScript + build web dans `dist/` |
 | `npm start` | Serveur de production (sert `dist/`, l'API, Socket.IO et `/downloads`) |
-| `npm run test:server` | 40 tests d'intégration backend (Node test runner) |
+| `npm run test:server` | 41 tests d'intégration backend (Node test runner) |
 | `npm run test:e2e` | 20 tests Playwright (Chromium + WebKit iPhone) |
 | `npm run test` | Tests serveur + E2E |
 | `npm run android:apk` | Build web + sync Capacitor + APK release signé + vérification |
@@ -223,11 +223,11 @@ Dernière exécution complète (24 décembre 2026) :
 
 | Suite | Résultat |
 | --- | --- |
-| `npm run test:server` — **40 tests** d'intégration (auth, amis, groupes, lobby, vie privée, pings, médias chiffrés, boosts, tags, danger, règles, duo GPS, vocal, flux, historique, persistance, **profils/Gravatar/avatars PNG-GIF-JPEG-WebP**) | ✅ **40 / 40** |
+| `npm run test:server` — **41 tests** d'intégration (auth, amis, groupes, lobby, vie privée, pings, médias chiffrés, boosts, tags, danger, règles, duo GPS, vocal, flux, historique, persistance, **profils/Gravatar/avatars PNG-GIF-JPEG-WebP, socket frais**) | ✅ **41 / 41** |
 | `npm run test:e2e` — Playwright Chromium : 3 scénarios fonctionnels (dont **mots de passe + avatars + Gravatar**) + **14 tailles d'écran** (auth, accueil, salon, partie active, fin de partie) | ✅ **17 / 17** |
 | Playwright **WebKit (Safari)** : 3 iPhone (SE, 14 Pro, 15 Pro Max) — auth, accueil, salon, partie active, fin, historique | ✅ **3 / 3** |
 | **Smoke test production** sur `https://manhunt.hdbento.com` : inscription, upload avatar, salon, tuiles Esri (16 chargées, 0 erreur), WebSocket WSS, ping, taunt, pause danger | ✅ **0 erreur console / 0 réponse ≥ 400** |
-| Android natif — émulateur Android 15 (Pixel 7), APK release installé : serveur, inscription, géolocalisation native, salon, ping, taunt, chat, duo, reprise après redémarrage à froid | ✅ **validé via WebView DevTools** |
+| Android natif — émulateur Android 15 (Pixel 7), APK release installé : parcours complet (serveur, inscription, géoloc native, salon, ping, taunt, chat, duo, reprise à froid) **puis smoke final** (setup serveur, inscription, upload avatar PNG en blob, salon, **12 tuiles Esri / 0 bloquée**) | ✅ **validé via WebView DevTools** |
 | Build Android release + CI iOS | ✅ APK signé v2 reconstruit (hash ci-dessus) ; workflow GitHub Actions **iOS unsigned IPA : succès** |
 
 Rapport détaillé (méthodologie, matrice des 14 viewports, logs, captures, limites) : [`docs/TEST-REPORT.md`](docs/TEST-REPORT.md).  
@@ -242,7 +242,7 @@ Rapport HTML Playwright : `playwright-report/index.html` (régénéré à chaque
 - [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) — infrastructure en ligne (Cloudflare, NPM, LXC 122, WireGuard), mises à jour, sauvegardes.
 - [`docs/NATIVE.md`](docs/NATIVE.md) — build Android/iOS, signature, sideload iOS sans compte payant, dépannage.
 - [`docs/NATIVE-BUILD-LOG.md`](docs/NATIVE-BUILD-LOG.md) — journal de construction natif.
-- [`docs/screenshots/`](docs/screenshots/) — 134 captures (matrice complète, scénarios, Android natif, WebKit, production).
+- [`docs/screenshots/`](docs/screenshots/) — 136 captures (matrice complète, scénarios, Android natif, WebKit, production).
 
 ---
 

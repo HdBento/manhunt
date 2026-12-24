@@ -10,8 +10,8 @@ Dernière mise à jour : 24 décembre 2026.
 | Version | `1.0.0` (versionCode `1`) |
 | Capacitor | `9.2.1` (CLI, core, android, ios) |
 | WebView / contenu embarqué | `dist/` copié dans l'app, servi en `https://localhost` (Android) / `capacitor://localhost` (iOS) |
-| APK release | `release/Manhunt-Android-v1.0.0.apk` (signé, **frontend réel embarqué**, 6 665 476 octets, SHA-256 `4afe653ecd9726036d96213ff074433f608485a188e650613f9269f4ff0ccc87`, testé sur émulateur Android 15) |
-| IPA non signé | `release/Manhunt-iOS-unsigned.ipa` (3 340 786 octets) — construit avec succès par GitHub Actions macOS (run #51640862589, 2 min 31 s) |
+| APK release | `release/Manhunt-Android-v1.0.0.apk` (signé, **frontend réel embarqué**, 6 665 856 octets, SHA-256 `99fe7d48bbe6148f918fc300a926d603d50c45752cf2fe3719cd701fd041b9e3`, testé sur émulateur Android 15) |
+| IPA non signé | `release/Manhunt-iOS-unsigned.ipa` (3 341 181 octets, SHA-256 `c942d80e…5346948`) — construit avec succès par GitHub Actions macOS (run #51649494132, 2 min 18 s) |
 | Déploiement en ligne | `https://manhunt.hdbento.com` — LXC 122 `192.168.1.69:3000` derrière Nginx Proxy Manager (VPS OVH) + DNS Cloudflare — voir `docs/DEPLOYMENT.md` |
 | Projet iOS | `ios/App/App.xcodeproj` (SPM, sans Podfile) + workflow `.github/workflows/ios-unsigned-ipa.yml` |
 
