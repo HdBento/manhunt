@@ -16,19 +16,63 @@ test('auth UI, profil, mode nuit, amis, groupes et chat de groupe', async ({ bro
 
   const suffix = Math.random().toString(36).slice(2, 7);
   const aliceUsername = `alice${suffix}`;
+  const aliceEmail = `${aliceUsername}@example.com`;
+  const gravatarPng = fs.readFileSync(path.join(ROOT, 'public/icons/icon-192.png'));
+  // Simulate a Gravatar existing for Alice's email so the <img> Gravatar path is exercised.
+  await alice.route('https://www.gravatar.com/avatar/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: gravatarPng }));
+
   await alice.goto(`${BASE_URL}/`);
   await expect(alice.getByRole('heading', { level: 1 })).toContainText('DISPARAIS');
+
+  // ── Password-manager friendly markup: dedicated login/register forms with name, autocomplete, method & action ──
+  const loginForm = alice.locator('[data-testid="login-form"]');
+  await expect(loginForm).toHaveAttribute('method', 'post');
+  await expect(loginForm).toHaveAttribute('action', '/api/auth/login');
+  await expect(alice.locator('#auth-username')).toHaveAttribute('name', 'username');
+  await expect(alice.locator('#auth-username')).toHaveAttribute('autocomplete', 'username');
+  await expect(alice.locator('#auth-password')).toHaveAttribute('name', 'password');
+  await expect(alice.locator('#auth-password')).toHaveAttribute('autocomplete', 'current-password');
+  await expect(alice.locator('[data-testid="register-form"]')).toHaveCount(0);
+
   await alice.getByRole('tab', { name: 'Créer un compte' }).click();
+  const registerForm = alice.locator('[data-testid="register-form"]');
+  await expect(registerForm).toHaveAttribute('method', 'post');
+  await expect(registerForm).toHaveAttribute('action', '/api/auth/register');
+  await expect(alice.locator('#auth-email')).toHaveAttribute('name', 'email');
+  await expect(alice.locator('#auth-email')).toHaveAttribute('autocomplete', 'email');
+  await expect(alice.locator('#auth-password')).toHaveAttribute('autocomplete', 'new-password');
+  await expect(alice.locator('[data-testid="login-form"]')).toHaveCount(0);
+
   await alice.locator('#auth-username').fill(aliceUsername);
+  await alice.locator('#auth-email').fill(aliceEmail);
   await alice.locator('#auth-display').fill('Alice');
   await alice.locator('#auth-password').fill('manhunt123');
   await alice.locator('button[type=submit]').click();
   await expect(alice.locator('[data-testid="open-create-game"]')).toBeVisible({ timeout: 12_000 });
   await expect(alice.locator('.side-user strong')).toHaveText('Alice');
+  // Gravatar is used as fallback when no picture has been uploaded.
+  await expect(alice.locator('.side-user .avatar')).toHaveAttribute('data-avatar-source', 'gravatar');
+  await expect(alice.locator('.side-user .avatar img')).toHaveAttribute('src', /gravatar\.com\/avatar\/[0-9a-f]{64}/);
 
-  // ── Profile edit + night mode ──
+  // ── Profile edit, avatar (GIF + PNG upload, delete → Gravatar → basic), email, night mode ──
   await alice.locator('[data-testid="side-nav-profile"]').click();
   await expect(alice.getByRole('heading', { name: 'Profil & réglages' })).toBeVisible();
+  await expect(alice.locator('[data-testid="profile-email-input"]')).toHaveValue(aliceEmail);
+  await expect(alice.locator('.profile-panel .avatar[data-avatar-source="gravatar"] img')).toBeVisible();
+  await expect(alice.locator('.profile-panel')).toContainText('Gravatar');
+
+  // Animated GIF upload (magic-byte validated server-side, stored as-is).
+  const gifBytes = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+  await alice.locator('[data-testid="avatar-file-input"]').setInputFiles({ name: 'anim.gif', mimeType: 'image/gif', buffer: gifBytes });
+  await expect(alice.locator('.profile-panel .avatar[data-avatar-source="uploaded"] img')).toBeVisible({ timeout: 10_000 });
+  await expect(alice.locator('.side-user .avatar')).toHaveAttribute('data-avatar-source', 'uploaded');
+  await expect.poll(async () => alice.locator('.profile-panel .avatar[data-avatar-source="uploaded"] img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+
+  // PNG upload replaces the GIF with a crisp 192px icon.
+  await alice.locator('[data-testid="avatar-file-input"]').setInputFiles(path.join(ROOT, 'public/icons/icon-192.png'));
+  await expect.poll(async () => alice.locator('.profile-panel .avatar[data-avatar-source="uploaded"] img').evaluate((img: HTMLImageElement) => img.naturalWidth), { timeout: 10_000 }).toBe(192);
+  await expect(alice.locator('.profile-panel .avatar[data-avatar-source="uploaded"] img')).toHaveAttribute('src', /\/api\/avatars\//);
+
   await alice.locator('[data-testid="profile-display-input"]').fill('Alice la Nuit');
   await alice.locator('[data-testid="profile-save"]').click();
   await expect(alice.locator('.side-user strong')).toHaveText('Alice la Nuit');
@@ -48,6 +92,8 @@ test('auth UI, profil, mode nuit, amis, groupes et chat de groupe', async ({ bro
   await alice.locator('button[type=submit]').click();
   await expect(alice.locator('[data-testid="open-create-game"]')).toBeVisible({ timeout: 12_000 });
   await expect(alice.locator('.side-user strong')).toHaveText('Alice la Nuit');
+  await expect(alice.locator('.side-user .avatar')).toHaveAttribute('data-avatar-source', 'uploaded');
+  await expect(alice.locator('#login-form')).toHaveCount(0);
 
   // ── Bob on a mobile-sized viewport ──
   const bobUser = await apiUser('bob', 'Bob');
@@ -65,7 +111,10 @@ test('auth UI, profil, mode nuit, amis, groupes et chat de groupe', async ({ bro
   await expect(bob.page.locator('.request-row').first()).toBeVisible({ timeout: 8000 });
   await bob.page.locator('.request-row button').first().click();
   await expect(bob.page.locator('.friend-card')).toContainText('Alice la Nuit', { timeout: 8000 });
+  await expect(bob.page.locator('.friend-card .avatar[data-avatar-source="uploaded"] img')).toBeVisible({ timeout: 8000 });
   await expect(alice.locator('.friend-card')).toContainText('Bob', { timeout: 8000 });
+  // Bob has no email/avatar: basic PFP shown on Alice's friend card.
+  await expect(alice.locator('.friend-card .avatar[data-avatar-source="basic"]')).toHaveCount(1);
   await alice.screenshot({ path: path.join(ROOT, 'docs/screenshots/desktop-friends.jpg'), type: 'jpeg', quality: 80 });
   await bob.page.screenshot({ path: path.join(ROOT, 'docs/screenshots/mobile-friends.jpg'), type: 'jpeg', quality: 80 });
 
@@ -108,6 +157,20 @@ test('auth UI, profil, mode nuit, amis, groupes et chat de groupe', async ({ bro
   await bob.page.locator('[data-testid="bottom-nav-profile"]').click();
   await expect(bob.page.getByRole('heading', { name: 'Profil & réglages' })).toBeVisible();
   await expect(bob.page.locator('.install-row')).toContainText('Installer Manhunt');
+
+  // ── Avatar deletion → Gravatar fallback → broken Gravatar → basic PFP ──
+  await alice.locator('[data-testid="side-nav-profile"]').click();
+  await alice.locator('[data-testid="avatar-remove-btn"]').click();
+  await expect(alice.locator('.profile-panel .avatar[data-avatar-source="gravatar"] img')).toBeVisible({ timeout: 8000 });
+  await expect(alice.locator('.profile-panel .avatar[data-avatar-source="gravatar"] img')).toHaveAttribute('src', /gravatar\.com\/avatar\/[0-9a-f]{64}/);
+  // Simulate a Gravatar 404 (invalid image bytes) and remount the profile: fallback to the basic emoji/color PFP.
+  await alice.unroute('https://www.gravatar.com/avatar/**');
+  await alice.route('https://www.gravatar.com/avatar/**', (route) => route.fulfill({ status: 200, contentType: 'image/png', body: Buffer.from('not-an-image') }));
+  await alice.locator('[data-testid="side-nav-play"]').click();
+  await expect(alice.locator('[data-testid="open-create-game"]')).toBeVisible();
+  await alice.locator('[data-testid="side-nav-profile"]').click();
+  await expect(alice.locator('.profile-panel .avatar[data-avatar-source="basic"]')).toBeVisible({ timeout: 10_000 });
+  await expect(alice.locator('.profile-panel .avatar img')).toHaveCount(0);
 
   await expectNoPageErrors(aliceErrors, 'Alice');
   await expectNoPageErrors(bob.errors, 'Bob');

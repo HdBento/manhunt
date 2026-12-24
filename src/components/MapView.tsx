@@ -1,10 +1,12 @@
 import { useEffect, useRef } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { DARK_TILES, TILE_ATTRIBUTION, el } from './TrailMap';
+import { DARK_TILES, TILE_ATTRIBUTION, TILE_MAX_NATIVE_ZOOM, el } from './TrailMap';
 import type { Boost, GameState, GeoFix, Ping, Player, Role } from '../lib/types';
 import { formatDistance } from '../lib/format';
 import { haversineMeters } from '../lib/geo';
+import { serverAssetUrl } from '../lib/api';
+import { gravatarUrl } from '../lib/avatar';
 
 export type PickMode = 'hub' | 'meeting' | 'sim' | null;
 
@@ -25,7 +27,15 @@ function roleClass(role: Role): string {
 function makePlayerEl(p: Player, meId: string, opts: { self?: boolean; sim?: boolean; heading?: number | null } = {}): HTMLElement {
   const root = el('div', `mp role-${roleClass(p.role)} ${opts.self ? 'self' : ''} ${opts.sim ? 'sim' : ''} ${p.connected === false && !opts.self ? 'off' : ''}`);
   const pin = el('div', 'mp-pin');
-  pin.append(el('span', 'mp-emoji', p.emoji));
+  const avatarSrc = p.avatarUrl ? serverAssetUrl(p.avatarUrl) : p.gravatarHash ? gravatarUrl(p.gravatarHash, 96) : null;
+  if (avatarSrc) {
+    const img = el('img', 'mp-emoji-img');
+    img.src = avatarSrc; img.alt = ''; img.draggable = false;
+    img.onerror = () => { img.replaceWith(el('span', 'mp-emoji', p.emoji)); };
+    pin.append(img);
+  } else {
+    pin.append(el('span', 'mp-emoji', p.emoji));
+  }
   if (opts.self && opts.heading != null) {
     const h = el('span', 'mp-head');
     h.style.transform = `rotate(${opts.heading}deg)`;
@@ -74,7 +84,7 @@ export default function MapView({ state, myFix, pickMode = null, onPick, onPingC
       zoomSnap: 0.5,
       wheelPxPerZoomLevel: 100,
     }).setView([state.settings.hub.lat, state.settings.hub.lng], 15);
-    L.tileLayer(DARK_TILES, { attribution: TILE_ATTRIBUTION, maxZoom: 19, crossOrigin: true }).addTo(map);
+    L.tileLayer(DARK_TILES, { attribution: TILE_ATTRIBUTION, maxNativeZoom: TILE_MAX_NATIVE_ZOOM, maxZoom: 19, crossOrigin: true, updateWhenZooming: false }).addTo(map);
     L.control.zoom({ position: 'bottomright' }).addTo(map);
     map.on('click', (e: L.LeafletMouseEvent) => {
       if (pickRef.current && onPickRef.current) onPickRef.current(e.latlng.lat, e.latlng.lng);

@@ -10,9 +10,10 @@ interface AuthState {
   stats: { gamesPlayed: number } | null;
   busy: boolean;
   login: (username: string, password: string) => Promise<void>;
-  register: (username: string, displayName: string, password: string) => Promise<void>;
+  register: (username: string, displayName: string, password: string, email?: string) => Promise<void>;
   loadMe: () => Promise<void>;
-  updateProfile: (patch: { displayName?: string; emoji?: string; color?: string }) => Promise<void>;
+  updateProfile: (patch: { displayName?: string; emoji?: string; color?: string; email?: string }) => Promise<void>;
+  setUser: (user: User) => void;
   logout: () => void;
 }
 
@@ -35,10 +36,10 @@ export const useAuth = create<AuthState>()(
           throw err;
         }
       },
-      async register(username, displayName, password) {
+      async register(username, displayName, password, email) {
         set({ busy: true });
         try {
-          const data = await api<{ token: string; user: User }>('/api/auth/register', { method: 'POST', body: { username, displayName, password }, token: null });
+          const data = await api<{ token: string; user: User }>('/api/auth/register', { method: 'POST', body: { username, displayName, password, email: email || undefined }, token: null });
           setApiToken(data.token);
           resetSocket();
           set({ token: data.token, user: data.user, busy: false });
@@ -60,6 +61,7 @@ export const useAuth = create<AuthState>()(
         const data = await api<{ user: User }>('/api/auth/me', { method: 'PATCH', body: patch });
         set({ user: data.user });
       },
+      setUser(user) { set({ user }); },
       logout() {
         resetSocket();
         setApiToken(null);

@@ -1,5 +1,6 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
+import crypto from 'node:crypto';
 
 export const AVATAR_COLORS = ['#ff5a1f', '#35e0ff', '#b7f34a', '#ffca3a', '#ff5d8f', '#a78bfa', '#4ade80', '#fb923c'];
 export const AVATAR_EMOJIS = ['🎯', '🦊', '🐺', '👻', '🥷', '🦉', '🐍', '🔥', '🌙', '⚡', '🕵️', '🐙', '🦇', '🎭', '🧭', '💀'];
@@ -20,7 +21,28 @@ export function verifyToken(token, secret) {
   return jwt.verify(token, secret);
 }
 
-export function publicUser(row) {
+export function gravatarHashForEmail(email) {
+  if (!email) return null;
+  return crypto.createHash('sha256').update(String(email).trim().toLowerCase()).digest('hex');
+}
+
+/** Returns normalized lowercase email, null when empty, or throws on invalid input. */
+export function normalizeEmail(input) {
+  if (input === undefined || input === null) return null;
+  const email = String(input).trim().toLowerCase();
+  if (!email) return null;
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+    const err = new Error('Adresse e-mail invalide.'); err.code = 'INVALID_EMAIL'; throw err;
+  }
+  return email;
+}
+
+export function avatarUrlForRow(row) {
+  if (!row || !row.avatar_file) return null;
+  return `/api/avatars/${row.id}?v=${row.avatar_updated_at || 0}`;
+}
+
+export function publicUser(row, { includeEmail = false } = {}) {
   if (!row) return null;
   return {
     id: row.id,
@@ -29,6 +51,9 @@ export function publicUser(row) {
     emoji: row.emoji,
     color: row.color,
     createdAt: row.created_at,
+    avatarUrl: avatarUrlForRow(row),
+    gravatarHash: row.gravatar_hash || null,
+    ...(includeEmail ? { email: row.email || null } : {}),
   };
 }
 

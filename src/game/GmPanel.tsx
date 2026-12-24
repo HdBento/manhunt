@@ -41,7 +41,7 @@ function LiveStreamTile({ streamKey, stream, muted, onToggleMute }: { streamKey:
         <span className={`pill ${isLive ? 'danger live' : ''} stream-badge`}>{stream.kind === 'emergency' ? '🆘 Urgence' : 'Direct GM'}</span>
       </div>
       <div className="stream-foot">
-        <Avatar emoji={stream.fromEmoji} color={stream.fromColor} size="sm" />
+        <Avatar emoji={stream.fromEmoji} color={stream.fromColor} size="sm" avatarUrl={stream.fromAvatarUrl} gravatarHash={stream.fromGravatarHash} />
         <div className="grow"><strong className="small truncate">{stream.fromName}</strong><div className="tiny muted">{isLive ? 'En direct' : formatRelative(stream.lastAt, now)}</div></div>
         <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} onClick={onToggleMute} aria-label={muted ? 'Activer le son du flux' : 'Couper le son du flux'}>{muted ? <VolumeX size={16} /> : <Volume2 size={16} />}</button>
       </div>
@@ -147,7 +147,7 @@ export function GmPanel() {
               <div className="col gap-6">
                 {hiders.map((h) => (
                   <div className="row between gap-8" key={h.id}>
-                    <div className="row gap-8 grow"><Avatar emoji={h.emoji} color={h.color} size="sm" online={h.connected} showPresence /><div className="grow"><strong className="small truncate">{h.displayName}</strong><div className="tiny muted">{h.outsideArea ? 'hors zone' : h.camping?.flagged ? 'a campé' : h.connected ? 'en jeu' : 'déconnecté'}</div></div></div>
+                    <div className="row gap-8 grow"><Avatar emoji={h.emoji} color={h.color} size="sm" online={h.connected} showPresence avatarUrl={h.avatarUrl} gravatarHash={h.gravatarHash} /><div className="grow"><strong className="small truncate">{h.displayName}</strong><div className="tiny muted">{h.outsideArea ? 'hors zone' : h.camping?.flagged ? 'a campé' : h.connected ? 'en jeu' : 'déconnecté'}</div></div></div>
                     <button type="button" className="btn btn-sm btn-ghost" onClick={() => run(`fp-${h.id}`, () => act('ping:force', { targetUserId: h.id }), `Ping forcé sur ${h.displayName}.`)} disabled={!online}><Eye size={14} /> Ping</button>
                   </div>
                 ))}

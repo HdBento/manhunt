@@ -8,12 +8,12 @@ import {
   uuid, now, cleanText, escapeLike, isFiniteNumber,
 } from './utils.js';
 import {
-  hashPassword, verifyPassword, signToken, publicUser, AVATAR_COLORS, AVATAR_EMOJIS,
+  hashPassword, verifyPassword, signToken, publicUser, gravatarHashForEmail, normalizeEmail, AVATAR_COLORS, AVATAR_EMOJIS,
 } from './auth.js';
 import { isOnline } from './presence.js';
 import { GameError, CHANNELS } from './gameConstants.js';
 
-const USER_COLS = 'id, username, display_name, emoji, color, created_at';
+const USER_COLS = 'id, username, display_name, emoji, color, created_at, email, gravatar_hash, avatar_file, avatar_mime, avatar_updated_at';
 const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,20}$/;
 
 export function createApiRouter({ db, manager, config, authRequired, notifyUser }) {
@@ -60,6 +60,8 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
     if (password.length < 6 || password.length > 120) {
       return fail(res, 400, 'Mot de passe : 6 caractères minimum.');
     }
+    let email = null;
+    try { email = normalizeEmail(body.email); } catch (err) { return fail(res, 400, err.message); }
     if (findUserByUsername.get(username)) {
       return fail(res, 409, 'Ce pseudo est déjà pris. Choisis-en un autre.');
     }
@@ -67,10 +69,10 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
     const ts = now();
     const emoji = AVATAR_EMOJIS[Math.floor(Math.random() * AVATAR_EMOJIS.length)];
     const color = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
-    db.prepare(`INSERT INTO users (id, username, display_name, password_hash, emoji, color, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`)
-      .run(id, username, displayName, hashPassword(password), emoji, color, ts);
+    db.prepare(`INSERT INTO users (id, username, display_name, password_hash, emoji, color, created_at, email, gravatar_hash) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(id, username, displayName, hashPassword(password), emoji, color, ts, email, gravatarHashForEmail(email));
     const user = findUserById.get(id);
-    res.status(201).json({ token: signToken(id, config.jwtSecret), user: publicUser(user) });
+    res.status(201).json({ token: signToken(id, config.jwtSecret), user: publicUser(user, { includeEmail: true }) });
   });
 
   router.post('/auth/login', authLimiter, (req, res) => {
@@ -80,7 +82,7 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
     if (!user || !verifyPassword(password, user.password_hash)) {
       return fail(res, 401, 'Pseudo ou mot de passe incorrect.');
     }
-    res.json({ token: signToken(user.id, config.jwtSecret), user: publicUser(user) });
+    res.json({ token: signToken(user.id, config.jwtSecret), user: publicUser(user, { includeEmail: true }) });
   });
 
   router.get('/auth/me', authRequired, (req, res) => {
@@ -89,7 +91,7 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
         return manager.listHistoryForUser(req.user.id).length;
       } catch { return 0; }
     })();
-    res.json({ user: { ...publicUser(req.user), online: true }, stats: { gamesPlayed } });
+    res.json({ user: { ...publicUser(req.user, { includeEmail: true }), online: true }, stats: { gamesPlayed } });
   });
 
   router.patch('/auth/me', authRequired, (req, res) => {
@@ -107,10 +109,88 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
       if (!AVATAR_COLORS.includes(body.color)) return fail(res, 400, 'Couleur invalide.');
       color = body.color;
     }
-    db.prepare('UPDATE users SET display_name = ?, emoji = ?, color = ? WHERE id = ?').run(displayName, emoji, color, current.id);
+    let email = current.email || null;
+    if (body.email !== undefined) {
+      try { email = normalizeEmail(body.email); } catch (err) { return fail(res, 400, err.message); }
+    }
+    db.prepare('UPDATE users SET display_name = ?, emoji = ?, color = ?, email = ?, gravatar_hash = ? WHERE id = ?')
+      .run(displayName, emoji, color, email, gravatarHashForEmail(email), current.id);
     const updated = findUserById.get(current.id);
     manager.refreshUserProfile(updated);
-    res.json({ user: publicUser(updated) });
+    res.json({ user: publicUser(updated, { includeEmail: true }) });
+  });
+
+  // ───────────────────────────── Profile pictures (PNG / GIF / JPEG / WebP) ─────────────────────────────
+
+  const AVATAR_MAX_BYTES = 5 * 1024 * 1024;
+  const avatarUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: AVATAR_MAX_BYTES, files: 1 } });
+
+  function detectAvatarImage(buf) {
+    if (!Buffer.isBuffer(buf) || buf.length < 12) return null;
+    if (buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47 && buf[4] === 0x0d && buf[5] === 0x0a && buf[6] === 0x1a && buf[7] === 0x0a) return { mime: 'image/png', ext: 'png' };
+    const head6 = buf.subarray(0, 6).toString('ascii');
+    if (head6 === 'GIF87a' || head6 === 'GIF89a') return { mime: 'image/gif', ext: 'gif' };
+    if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return { mime: 'image/jpeg', ext: 'jpg' };
+    if (buf.subarray(0, 4).toString('ascii') === 'RIFF' && buf.subarray(8, 12).toString('ascii') === 'WEBP') return { mime: 'image/webp', ext: 'webp' };
+    return null;
+  }
+
+  function removeAvatarFile(filename) {
+    if (!filename) return;
+    try { fs.unlinkSync(path.join(config.avatarsDir, path.basename(filename))); } catch { /* ignore */ }
+  }
+
+  // Public, cache-busted avatar endpoint (used by <img> in the app).
+  router.get('/avatars/:userId', (req, res) => {
+    const user = findUserById.get(req.params.userId);
+    if (!user || !user.avatar_file) return fail(res, 404, 'Avatar introuvable.');
+    const filePath = path.join(config.avatarsDir, path.basename(user.avatar_file));
+    if (!fs.existsSync(filePath)) return fail(res, 404, 'Avatar introuvable.');
+    try {
+      const data = fs.readFileSync(filePath);
+      res.setHeader('Content-Type', user.avatar_mime || 'application/octet-stream');
+      res.setHeader('Content-Length', data.length);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.send(data);
+    } catch { fail(res, 500, 'Lecture de l’avatar impossible.'); }
+  });
+
+  router.post('/auth/avatar', authRequired, (req, res, next) => {
+    avatarUpload.single('file')(req, res, (err) => {
+      if (err) {
+        if (err.code === 'LIMIT_FILE_SIZE') return fail(res, 413, 'Image trop lourde (5 Mo maximum).');
+        return fail(res, 400, 'Upload d’image invalide.');
+      }
+      next();
+    });
+  }, (req, res) => {
+    try {
+      if (!req.file?.buffer?.length) return fail(res, 400, 'Aucune image reçue.');
+      const detected = detectAvatarImage(req.file.buffer);
+      if (!detected) return fail(res, 415, 'Format d’image non pris en charge. Utilise PNG, GIF (animé accepté), JPEG ou WebP.');
+      const id = req.user.id;
+      const old = findUserById.get(id);
+      const filename = `${id}-${Date.now()}.${detected.ext}`;
+      fs.writeFileSync(path.join(config.avatarsDir, filename), req.file.buffer, { mode: 0o644 });
+      db.prepare('UPDATE users SET avatar_file = ?, avatar_mime = ?, avatar_updated_at = ? WHERE id = ?').run(filename, detected.mime, now(), id);
+      if (old?.avatar_file && old.avatar_file !== filename) removeAvatarFile(old.avatar_file);
+      const updated = findUserById.get(id);
+      manager.refreshUserProfile(updated);
+      res.status(201).json({ user: publicUser(updated, { includeEmail: true }) });
+    } catch (err) {
+      console.error('[avatar upload]', err);
+      fail(res, 500, 'Enregistrement de l’avatar impossible.');
+    }
+  });
+
+  router.delete('/auth/avatar', authRequired, (req, res) => {
+    const current = findUserById.get(req.user.id);
+    removeAvatarFile(current?.avatar_file);
+    db.prepare('UPDATE users SET avatar_file = NULL, avatar_mime = NULL, avatar_updated_at = ? WHERE id = ?').run(now(), req.user.id);
+    const updated = findUserById.get(req.user.id);
+    manager.refreshUserProfile(updated);
+    res.json({ user: publicUser(updated, { includeEmail: true }) });
   });
 
   // ───────────────────────────── Users / friends ─────────────────────────────
@@ -139,7 +219,7 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
     const me = req.user.id;
     const rows = db.prepare(`
       SELECT f.status, f.requester_id, f.addressee_id, f.created_at AS friendship_created_at,
-        u.id, u.username, u.display_name, u.emoji, u.color, u.created_at
+        u.id, u.username, u.display_name, u.emoji, u.color, u.created_at, u.email, u.gravatar_hash, u.avatar_file, u.avatar_mime, u.avatar_updated_at
       FROM friendships f
       JOIN users u ON u.id = CASE WHEN f.requester_id = ? THEN f.addressee_id ELSE f.requester_id END
       WHERE f.requester_id = ? OR f.addressee_id = ?
@@ -219,24 +299,27 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
 
   function groupMessages(groupId, limit = 80) {
     const rows = db.prepare(`
-      SELECT m.id, m.group_id, m.user_id, m.text, m.created_at, u.display_name, u.emoji, u.color
+      SELECT m.id, m.group_id, m.user_id, m.text, m.created_at, u.id AS uid, u.display_name, u.emoji, u.color,
+        u.avatar_file, u.avatar_updated_at, u.gravatar_hash
       FROM group_messages m JOIN users u ON u.id = m.user_id
       WHERE m.group_id = ? ORDER BY m.created_at DESC, m.rowid DESC LIMIT ?
     `).all(groupId, limit).reverse();
     return rows.map((r) => ({
       id: r.id, groupId: r.group_id, userId: r.user_id, displayName: r.display_name,
       emoji: r.emoji, color: r.color, text: r.text, createdAt: r.created_at,
+      avatarUrl: r.avatar_file ? `/api/avatars/${r.user_id}?v=${r.avatar_updated_at || 0}` : null,
+      gravatarHash: r.gravatar_hash || null,
     }));
   }
 
   function groupPayload(group, viewerId) {
     const memberRows = db.prepare(`
-      SELECT u.id, u.username, u.display_name, u.emoji, u.color, u.created_at, gm.joined_at
+      SELECT u.id, u.username, u.display_name, u.emoji, u.color, u.created_at, u.email, u.gravatar_hash, u.avatar_file, u.avatar_mime, u.avatar_updated_at, gm.joined_at
       FROM group_members gm JOIN users u ON u.id = gm.user_id
       WHERE gm.group_id = ? ORDER BY gm.joined_at ASC
     `).all(group.id);
     const last = db.prepare(`
-      SELECT m.id, m.text, m.user_id, m.created_at, u.display_name, u.emoji
+      SELECT m.id, m.text, m.user_id, m.created_at, u.display_name, u.emoji, u.avatar_file, u.avatar_updated_at, u.gravatar_hash
       FROM group_messages m JOIN users u ON u.id = m.user_id
       WHERE m.group_id = ? ORDER BY m.created_at DESC, m.rowid DESC LIMIT 1
     `).get(group.id);
@@ -247,6 +330,8 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
       lastMessage: last ? {
         id: last.id, text: last.text, userId: last.user_id, createdAt: last.created_at,
         displayName: last.display_name, emoji: last.emoji,
+        avatarUrl: last.avatar_file ? `/api/avatars/${last.user_id}?v=${last.avatar_updated_at || 0}` : null,
+        gravatarHash: last.gravatar_hash || null,
       } : null,
     };
   }
@@ -368,9 +453,11 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
     const id = uuid();
     const ts = now();
     db.prepare('INSERT INTO group_messages (id, group_id, user_id, text, created_at) VALUES (?, ?, ?, ?, ?)').run(id, group.id, req.user.id, text, ts);
+    const selfPublic = publicUser(req.user);
     const message = {
       id, groupId: group.id, userId: req.user.id, displayName: req.user.display_name,
       emoji: req.user.emoji, color: req.user.color, text, createdAt: ts,
+      avatarUrl: selfPublic.avatarUrl, gravatarHash: selfPublic.gravatarHash,
     };
     notifyGroupMembers(group.id, 'group:message', { groupId: group.id, message }, req.user.id);
     res.status(201).json({ message });

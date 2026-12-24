@@ -42,10 +42,10 @@ html[data-theme='night'] .game-right { background: rgba(7, 4, 3, 0.5); }
 
 /* ───────────────────────── Leaflet overrides ───────────────────────── */
 .leaflet-container { background: #070b10; font-family: var(--font-ui); }
-/* Filter each tile directly (not the transformed pane): works in Chromium, Safari/WebKit and Android WebView.
-   Leaflet's own `.leaflet-tile { filter: inherit }` rule is loaded after ours, hence !important. */
-.leaflet-container .leaflet-tile-pane .leaflet-tile { filter: invert(0.92) hue-rotate(185deg) brightness(0.88) contrast(0.88) saturate(0.5) sepia(0.1) !important; }
-html[data-theme='night'] .leaflet-container .leaflet-tile-pane .leaflet-tile { filter: invert(0.92) hue-rotate(160deg) brightness(0.72) contrast(0.96) saturate(0.62) sepia(0.5) !important; }
+/* Esri World Dark Gray Canvas is already dark: only a light tone adjustment keeps it consistent with the UI.
+   Filter each tile directly (Leaflet's own `.leaflet-tile { filter: inherit }` is loaded after our CSS, hence !important). */
+.leaflet-container .leaflet-tile-pane .leaflet-tile { filter: brightness(0.9) contrast(1.02) saturate(0.85) !important; }
+html[data-theme='night'] .leaflet-container .leaflet-tile-pane .leaflet-tile { filter: brightness(0.76) contrast(1.02) saturate(0.95) sepia(0.38) hue-rotate(-18deg) !important; }
 .leaflet-control-attribution { background: rgba(8, 11, 16, 0.72) !important; color: #93a0b1 !important; font-size: 9px !important; padding: 1px 5px !important; border-radius: 6px 0 0 0; backdrop-filter: blur(6px); }
 .leaflet-control-attribution a { color: #c0c9d6 !important; }
 .leaflet-bar { border: 1px solid var(--line-strong) !important; border-radius: 11px !important; overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45) !important; }
@@ -89,6 +89,7 @@ html[data-theme='night'] .leaflet-container .leaflet-tile-pane .leaflet-tile { f
 .mp-pin { position: relative; width: 34px; height: 34px; border-radius: 12px; display: flex; align-items: center; justify-content: center; background: #10151d; border: 2px solid var(--rc); box-shadow: 0 0 0 4px rgba(0, 0, 0, 0.25), 0 6px 16px rgba(0, 0, 0, 0.55); }
 .mp-pin::after { content: ''; position: absolute; left: 50%; bottom: -7px; width: 10px; height: 10px; background: #10151d; border-right: 2px solid var(--rc); border-bottom: 2px solid var(--rc); transform: translateX(-50%) rotate(45deg); border-radius: 0 0 3px 0; }
 .mp-emoji { font-size: 17px; line-height: 1; }
+.mp-emoji-img { width: 100%; height: 100%; object-fit: cover; border-radius: 9px; display: block; }
 .mp.self .mp-pin { border-color: #fff; box-shadow: 0 0 0 4px rgba(53, 224, 255, 0.28), 0 0 22px rgba(53, 224, 255, 0.6); }
 .mp.self .mp-pin::after { border-color: #fff; }
 .mp.sim .mp-pin { border-style: dashed; }

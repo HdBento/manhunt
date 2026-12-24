@@ -139,7 +139,7 @@ export function FriendsPanel({ data, loading, reload }: FriendsPanelProps) {
             )}
             {!searching && results.map((u) => (
               <div className="search-row" key={u.id}>
-                <Avatar emoji={u.emoji} color={u.color} online={u.online} showPresence />
+                <Avatar emoji={u.emoji} color={u.color} online={u.online} showPresence avatarUrl={u.avatarUrl} gravatarHash={u.gravatarHash} />
                 <div className="grow">
                   <strong className="truncate">{u.displayName}</strong>
                   <div className="tiny muted">@{u.username} · {u.online ? 'en ligne' : 'hors ligne'}</div>
@@ -167,7 +167,7 @@ export function FriendsPanel({ data, loading, reload }: FriendsPanelProps) {
             <div className="friend-list">
               {friends.map((f) => (
                 <div className="friend-card card tight" key={f.id}>
-                  <Avatar emoji={f.emoji} color={f.color} online={f.online} showPresence />
+                  <Avatar emoji={f.emoji} color={f.color} online={f.online} showPresence avatarUrl={f.avatarUrl} gravatarHash={f.gravatarHash} />
                   <div className="grow">
                     <strong className="truncate">{f.displayName}</strong>
                     <div className="tiny muted truncate">@{f.username} · <span className={f.online ? 'lime' : ''}>{f.online ? 'En ligne' : 'Hors ligne'}</span></div>
@@ -192,7 +192,7 @@ export function FriendsPanel({ data, loading, reload }: FriendsPanelProps) {
             {incoming.length === 0 && outgoing.length === 0 && <p className="small muted">Aucune demande en attente.</p>}
             {incoming.map((f) => (
               <div className="request-row" key={f.id}>
-                <Avatar emoji={f.emoji} color={f.color} size="sm" online={f.online} showPresence />
+                <Avatar emoji={f.emoji} color={f.color} size="sm" online={f.online} showPresence avatarUrl={f.avatarUrl} gravatarHash={f.gravatarHash} />
                 <div className="grow"><strong className="small truncate">{f.displayName}</strong><div className="tiny muted">@{f.username} veut t’ajouter</div></div>
                 <button type="button" className="btn btn-sm btn-lime" onClick={() => respond(f.id, true)} disabled={busyId === f.id} aria-label={`Accepter ${f.displayName}`}><Check size={15} /></button>
                 <button type="button" className="btn btn-sm btn-ghost" onClick={() => respond(f.id, false)} disabled={busyId === f.id} aria-label={`Refuser ${f.displayName}`}><X size={15} /></button>
@@ -201,7 +201,7 @@ export function FriendsPanel({ data, loading, reload }: FriendsPanelProps) {
             {incoming.length > 0 && outgoing.length > 0 && <div className="divider" style={{ margin: '6px 0' }} />}
             {outgoing.map((f) => (
               <div className="request-row" key={f.id}>
-                <Avatar emoji={f.emoji} color={f.color} size="sm" />
+                <Avatar emoji={f.emoji} color={f.color} size="sm" avatarUrl={f.avatarUrl} gravatarHash={f.gravatarHash} />
                 <div className="grow"><strong className="small truncate">{f.displayName}</strong><div className="tiny muted">@{f.username} · en attente</div></div>
                 <button type="button" className="icon-btn" title="Annuler la demande" onClick={() => removeFriend(f.id)} disabled={busyId === f.id}><X size={16} /></button>
               </div>

@@ -395,7 +395,7 @@ export function VoiceModal({ open, onClose }: { open: boolean; onClose: () => vo
                 const st = isMe ? null : peerStates[m.id];
                 return (
                   <div className="voice-member-row" key={m.id} data-testid="voice-member">
-                    <Avatar emoji={m.emoji || '🎙️'} color={m.color} size="sm" />
+                    <Avatar emoji={m.emoji || '🎙️'} color={m.color} size="sm" avatarUrl={m.avatarUrl} gravatarHash={m.gravatarHash} />
                     <div className="grow">
                       <div className="row gap-6 wrap"><strong className="small">{m.displayName}</strong>{isMe && <span className="pill cyan" style={{ padding: '1px 6px' }}>Toi</span>}{m.role && <RoleBadge role={m.role} />}</div>
                       <div className="tiny muted">{isMe ? (joined ? (muted ? 'micro coupé' : 'micro ouvert') : 'pas dans le vocal') : st === 'connected' ? 'connecté · audio en direct' : st === 'failed' ? 'connexion échouée' : joined ? 'connexion en cours…' : 'dans le vocal'}</div>

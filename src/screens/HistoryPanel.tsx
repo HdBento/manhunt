@@ -63,7 +63,7 @@ export function HistoryPanel() {
                 </div>
                 <div className="row between mt-12">
                   <div className="avatar-stack">
-                    {g.players.slice(0, 6).map((p) => <Avatar key={p.id} emoji={p.emoji} color={p.color} size="sm" />)}
+                    {g.players.slice(0, 6).map((p) => <Avatar key={p.id} emoji={p.emoji} color={p.color} size="sm" avatarUrl={p.avatarUrl} gravatarHash={p.gravatarHash} />)}
                     {g.players.length > 6 && <span className="more">+{g.players.length - 6}</span>}
                   </div>
                   <div className="row gap-8">
@@ -107,7 +107,7 @@ function HistoryDetail({ game }: { game: HistoryGame }) {
         {game.players.map((p) => (
           <div key={p.id} className="trail-legend-row">
             <span className="trail-swatch" style={{ background: p.color }} />
-            <Avatar emoji={p.emoji} color={p.color} size="sm" />
+            <Avatar emoji={p.emoji} color={p.color} size="sm" avatarUrl={p.avatarUrl} gravatarHash={p.gravatarHash} />
             <div className="grow">
               <strong className="small">{p.displayName}</strong>
               <div className="tiny muted"><RoleBadge role={p.startingRole} /> {p.role !== p.startingRole ? <span className="faint">→ {p.role === 'seeker' ? 'chasseur' : p.role === 'gm' ? 'GM' : 'cacheur'}</span> : null}</div>

@@ -39,7 +39,7 @@ export function PlayersPanel() {
     const converted = p.role !== p.startingRole;
     return (
       <div className={`player-card ${me ? 'me' : ''}`} data-testid={`player-card-${p.username}`}>
-        <Avatar emoji={p.emoji} color={p.color} size="sm" online={p.connected} showPresence />
+        <Avatar emoji={p.emoji} color={p.color} size="sm" online={p.connected} showPresence avatarUrl={p.avatarUrl} gravatarHash={p.gravatarHash} />
         <div className="grow">
           <div className="row gap-6 wrap">
             <strong className="small truncate">{p.displayName}</strong>
@@ -169,7 +169,7 @@ export function EndedSummary() {
         <div className="end-player-list">
           {players.map((p) => (
             <div className="end-player-row" key={p.id}>
-              <Avatar emoji={p.emoji} color={p.color} size="sm" online={p.connected} showPresence />
+              <Avatar emoji={p.emoji} color={p.color} size="sm" online={p.connected} showPresence avatarUrl={p.avatarUrl} gravatarHash={p.gravatarHash} />
               <div className="grow">
                 <div className="row gap-6 wrap"><strong className="small">{p.displayName}</strong><RoleBadge role={p.startingRole} />{p.role !== p.startingRole && <span className="pill amber" style={{ padding: '1px 6px' }}>→ {p.role === 'seeker' ? 'chasseur' : 'GM'}</span>}</div>
                 <div className="player-stats mono tiny muted mt-4">

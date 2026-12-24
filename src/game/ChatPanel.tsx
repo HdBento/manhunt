@@ -105,7 +105,7 @@ export function ChatPanel({ gameId, channels, socket, myId, online, initialChann
             const mine = m.userId === myId;
             return (
               <div key={m.id} className={`chat-msg ${mine ? 'mine' : ''}`} data-testid="chat-message">
-                {!mine && <Avatar emoji={m.emoji || '💬'} color={m.color} size="sm" />}
+                {!mine && <Avatar emoji={m.emoji || '💬'} color={m.color} size="sm" avatarUrl={m.avatarUrl} gravatarHash={m.gravatarHash} />}
                 <div className="chat-bubble">
                   <div className="chat-meta">
                     {!mine && <strong className="small">{m.displayName}</strong>}

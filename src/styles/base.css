@@ -307,7 +307,10 @@ input[type='range']:disabled { opacity: 0.4; cursor: not-allowed; }
 .avatar.sm { width: 32px; height: 32px; font-size: 0.95rem; border-radius: 10px; }
 .avatar.lg { width: 56px; height: 56px; font-size: 1.65rem; border-radius: 17px; }
 .avatar.xl { width: 76px; height: 76px; font-size: 2.2rem; border-radius: 22px; }
-.avatar .presence { position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--surface); background: var(--faint); }
+.avatar.has-img { padding: 0; background: var(--surface-3); }
+.avatar-img-wrap { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; display: block; }
+.avatar-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: inherit; }
+.avatar .presence { position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--surface); background: var(--faint); z-index: 2; }
 .avatar .presence.online { background: var(--lime); }
 .avatar-stack { display: flex; align-items: center; }
 .avatar-stack .avatar { margin-left: -8px; border-color: var(--surface); box-shadow: 0 0 0 1px var(--line); }

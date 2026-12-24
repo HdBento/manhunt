@@ -3,6 +3,8 @@ import { createPortal } from 'react-dom';
 import { AlertOctagon, AlertTriangle, Check, CheckCircle2, Copy, Info, X } from 'lucide-react';
 import { useToast } from '../store/toast';
 import { ROLE_LABELS, type Role } from '../lib/types';
+import { serverAssetUrl } from '../lib/api';
+import { gravatarUrl } from '../lib/avatar';
 
 export function BrandMark({ size = 36 }: { size?: number }) {
   return (
@@ -29,11 +31,31 @@ export function Logo({ compact = false }: { compact?: boolean }) {
   );
 }
 
-export function Avatar({ emoji, color, size = 'md', online, showPresence = false, className = '' }: { emoji: string; color?: string; size?: 'sm' | 'md' | 'lg' | 'xl'; online?: boolean; showPresence?: boolean; className?: string }) {
+export function Avatar({
+  emoji, color, size = 'md', online, showPresence = false, className = '', avatarUrl, gravatarHash,
+}: {
+  emoji: string; color?: string; size?: 'sm' | 'md' | 'lg' | 'xl'; online?: boolean; showPresence?: boolean; className?: string;
+  avatarUrl?: string | null; gravatarHash?: string | null;
+}) {
   const sizeClass = size === 'md' ? '' : size;
+  const uploaded = avatarUrl ? serverAssetUrl(avatarUrl) : null;
+  const gravatar = gravatarHash ? gravatarUrl(gravatarHash, size === 'xl' ? 240 : size === 'lg' ? 160 : 128) : null;
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  useEffect(() => { setFailedSrc(null); }, [uploaded, gravatar]);
+  // Priority: uploaded image (PNG/GIF/JPEG/WebP) → Gravatar (if the email has one) → basic emoji/color PFP.
+  const candidates = [uploaded, gravatar].filter(Boolean) as string[];
+  const src = candidates.find((c) => c !== failedSrc) || null;
+  const style = color ? { borderColor: `${color}88`, background: `${color}1c`, boxShadow: `inset 0 0 18px ${color}18` } : undefined;
+  const source = !src ? 'basic' : (uploaded && src === uploaded ? 'uploaded' : 'gravatar');
   return (
-    <span className={`avatar ${sizeClass} ${className}`} style={color ? { borderColor: `${color}88`, background: `${color}1c`, boxShadow: `inset 0 0 18px ${color}18` } : undefined}>
-      <span aria-hidden="true">{emoji}</span>
+    <span className={`avatar ${sizeClass} ${src ? 'has-img' : ''} ${className}`} style={style} data-avatar-source={source}>
+      {src ? (
+        <span className="avatar-img-wrap">
+          <img src={src} alt="" loading="lazy" draggable={false} onError={() => setFailedSrc(src)} />
+        </span>
+      ) : (
+        <span aria-hidden="true">{emoji}</span>
+      )}
       {showPresence && <span className={`presence ${online ? 'online' : ''}`} />}
     </span>
   );

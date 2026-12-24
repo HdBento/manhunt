@@ -122,7 +122,7 @@ function DuoCard() {
       {partner ? (
         <div className="col gap-8">
           <div className="duo-partner-row">
-            <Avatar emoji={partner.emoji} color={state.players.find((p) => p.id === partner.id)?.color} size="sm" />
+            <Avatar emoji={partner.emoji} color={state.players.find((p) => p.id === partner.id)?.color} size="sm" avatarUrl={state.players.find((p) => p.id === partner.id)?.avatarUrl} gravatarHash={state.players.find((p) => p.id === partner.id)?.gravatarHash} />
             <div className="grow"><strong className="small">Duo avec {partner.displayName}</strong><div className="tiny muted">{fused?.active ? `Fusion active · ±${Math.round(fused.accuracy ?? 0)} m (2 téléphones à ${fused.distanceMeters ?? 0} m)` : fused?.distanceMeters != null ? `Téléphones à ${fused.distanceMeters} m — rapprochez-vous à moins de 40 m` : 'En attente de vos positions GPS…'}</div></div>
             <span className={`pill ${fused?.active ? 'lime' : 'amber'}`}>{fused?.active ? 'Fusion' : 'Veille'}</span>
           </div>
@@ -345,7 +345,7 @@ export function ActionPanel() {
                 const dist = me.lat != null && h.lat != null ? haversineMeters(me.lat, me.lng!, h.lat, h.lng!) : null;
                 return (
                   <div className="tag-target-row" key={h.id}>
-                    <Avatar emoji={h.emoji} color={h.color} size="sm" online={h.connected} showPresence />
+                    <Avatar emoji={h.emoji} color={h.color} size="sm" online={h.connected} showPresence avatarUrl={h.avatarUrl} gravatarHash={h.gravatarHash} />
                     <div className="grow"><strong className="small truncate">{h.displayName}</strong><div className="tiny muted">{dist != null ? `à ${formatDistance(dist)}` : 'position inconnue'}</div></div>
                     <button type="button" className="btn btn-sm btn-outline-orange" onClick={() => setTagTarget(h)} disabled={phase !== 'active' || !online} data-testid={`tag-btn-${h.username}`}>Touché !</button>
                   </div>

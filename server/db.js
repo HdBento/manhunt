@@ -13,7 +13,12 @@ CREATE TABLE IF NOT EXISTS users (
   password_hash TEXT NOT NULL,
   emoji TEXT NOT NULL DEFAULT '🎯',
   color TEXT NOT NULL DEFAULT '#ff5a1f',
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  email TEXT,
+  gravatar_hash TEXT,
+  avatar_file TEXT,
+  avatar_mime TEXT,
+  avatar_updated_at INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS friendships (
@@ -96,5 +101,13 @@ export function openDatabase(dbPath) {
   fs.mkdirSync(path.dirname(dbPath), { recursive: true });
   const db = new Database(dbPath);
   db.exec(SCHEMA);
+  // Lightweight migrations for databases created before profile images / Gravatar support.
+  const userCols = new Set(db.prepare('PRAGMA table_info(users)').all().map((c) => c.name));
+  const migrations = [
+    ['email', 'TEXT'], ['gravatar_hash', 'TEXT'], ['avatar_file', 'TEXT'], ['avatar_mime', 'TEXT'], ['avatar_updated_at', 'INTEGER'],
+  ];
+  for (const [name, type] of migrations) {
+    if (!userCols.has(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+  }
   return db;
 }

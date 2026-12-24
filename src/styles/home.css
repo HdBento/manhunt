@@ -284,3 +284,5 @@ html[data-theme='night'] .sidebar { background: rgba(6, 3, 2, 0.6); }
   .bottom-nav-item { font-size: 0.6rem; }
   .panel-head .pill { display: none; }
 }
+
+.avatar-upload-box { padding: 11px 12px; border-radius: 12px; background: var(--bg-deep); border: 1px solid var(--line); }

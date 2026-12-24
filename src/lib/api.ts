@@ -1,5 +1,5 @@
 import { Capacitor } from '@capacitor/core';
-import type { IceConfig, MediaMeta } from './types';
+import type { IceConfig, MediaMeta, User } from './types';
 
 const TOKEN_KEY = 'mh_token';
 const SERVER_KEY = 'mh_server_url';
@@ -61,6 +61,13 @@ export function setServerUrl(input: string): string {
 
 export function clearServerUrl() {
   try { localStorage.removeItem(SERVER_KEY); } catch { /* ignore */ }
+}
+
+/** Resolve a server-relative asset path (e.g. /api/avatars/...) against the configured server URL. */
+export function serverAssetUrl(pathOrUrl?: string | null): string {
+  if (!pathOrUrl) return '';
+  if (/^(https?:|blob:|data:)/i.test(pathOrUrl)) return pathOrUrl;
+  return `${getServerUrl()}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
 }
 
 export function mediaUrl(mediaId: string): string {
@@ -134,4 +141,17 @@ export function shareBaseUrl(): string {
 
 export function joinShareLink(code: string): string {
   return `${shareBaseUrl()}/?join=${encodeURIComponent(code)}`;
+}
+
+export async function uploadAvatar(file: File | Blob, filename?: string): Promise<User> {
+  const form = new FormData();
+  const name = filename || ('avatar-' + Date.now() + '.png');
+  form.append('file', file, name);
+  const data = await api<{ user: User }>('/api/auth/avatar', { method: 'POST', form });
+  return data.user;
+}
+
+export async function deleteAvatar(): Promise<User> {
+  const data = await api<{ user: User }>('/api/auth/avatar', { method: 'DELETE' });
+  return data.user;
 }

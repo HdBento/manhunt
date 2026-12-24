@@ -69,7 +69,7 @@ export function LobbyPanel() {
     const isMe = p.id === me.id;
     return (
       <div className={`lobby-player ${isMe ? 'me' : ''}`} data-testid={`lobby-player-${p.username}`}>
-        <Avatar emoji={p.emoji} color={p.color} size="sm" online={p.connected} showPresence />
+        <Avatar emoji={p.emoji} color={p.color} size="sm" online={p.connected} showPresence avatarUrl={p.avatarUrl} gravatarHash={p.gravatarHash} />
         <div className="grow">
           <div className="row gap-6 wrap">
             <strong className="small truncate">{p.displayName}</strong>

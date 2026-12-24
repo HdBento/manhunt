@@ -205,6 +205,8 @@ export class GameManager {
       displayName: user.display_name ?? user.displayName ?? user.username,
       emoji: user.emoji || '🎯',
       color: user.color || '#ff5a1f',
+      avatarUrl: user.avatar_file ? `/api/avatars/${user.id}?v=${user.avatar_updated_at || 0}` : null,
+      gravatarHash: user.gravatar_hash || null,
       role,
       startingRole: role,
       joinedAt: now,
@@ -316,6 +318,8 @@ export class GameManager {
       player.displayName = user.display_name || user.displayName || player.displayName;
       player.emoji = user.emoji || player.emoji;
       player.color = user.color || player.color;
+      player.avatarUrl = user.avatar_file ? `/api/avatars/${user.id}?v=${user.avatar_updated_at || 0}` : null;
+      player.gravatarHash = user.gravatar_hash || null;
     }
 
     this.attachSocket(game, user.id, socketId);
@@ -508,6 +512,8 @@ export class GameManager {
       p.displayName = userRow.display_name;
       p.emoji = userRow.emoji;
       p.color = userRow.color;
+      p.avatarUrl = userRow.avatar_file ? `/api/avatars/${userRow.id}?v=${userRow.avatar_updated_at || 0}` : null;
+      p.gravatarHash = userRow.gravatar_hash || null;
       this.scheduleBroadcast(game);
       game._dirty = true;
     }
@@ -1659,6 +1665,7 @@ export class GameManager {
   summarizeForHistory(game, viewerId) {
     const players = Object.values(game.players).map((p) => ({
       id: p.id, displayName: p.displayName, username: p.username, emoji: p.emoji, color: p.color,
+      avatarUrl: p.avatarUrl || null, gravatarHash: p.gravatarHash || null,
       role: p.role, startingRole: p.startingRole,
       trail: p.trail || [], trailDistanceMeters: Math.round(p.trailDistanceMeters || 0),
       stats: { pingsSent: p.pingsSent || 0, tagsMade: p.tagsMade || 0, boostsCollected: p.boostsCollected || 0 },
@@ -1732,6 +1739,7 @@ export class GameManager {
     const msg = {
       id: uuid(), gameId: game.id, channel, userId,
       displayName: player.displayName, emoji: player.emoji, color: player.color, role: player.role,
+      avatarUrl: player.avatarUrl || null, gravatarHash: player.gravatarHash || null,
       text: clean, createdAt: now,
     };
     this.db.prepare(`INSERT INTO game_messages (id, game_id, channel, user_id, display_name, role, text, created_at)
@@ -1758,6 +1766,7 @@ export class GameManager {
         id: r.id, gameId: r.game_id, channel: r.channel, userId: r.user_id,
         displayName: r.display_name, role: r.role, text: r.text, createdAt: r.created_at,
         emoji: p?.emoji || '💬', color: p?.color || '#ff5a1f',
+        avatarUrl: p?.avatarUrl || null, gravatarHash: p?.gravatarHash || null,
       };
     });
   }
@@ -1784,10 +1793,11 @@ export class GameManager {
     game.voiceMembers.add(userId);
     const members = [...game.voiceMembers].filter((id) => game.players[id]).map((id) => ({
       id, displayName: game.players[id].displayName, emoji: game.players[id].emoji, color: game.players[id].color, role: game.players[id].role,
+      avatarUrl: game.players[id].avatarUrl || null, gravatarHash: game.players[id].gravatarHash || null,
     }));
     this.emitToGame(game.id, 'voice:peer-joined', { userId, displayName: player.displayName, emoji: player.emoji });
     this.emitToGame(game.id, 'voice:update', { members });
-    return { peers: peers.map((id) => ({ id, displayName: game.players[id].displayName, emoji: game.players[id].emoji })), members };
+    return { peers: peers.map((id) => ({ id, displayName: game.players[id].displayName, emoji: game.players[id].emoji, avatarUrl: game.players[id].avatarUrl || null, gravatarHash: game.players[id].gravatarHash || null })), members };
   }
 
   voiceLeave(game, userId) {
@@ -1802,6 +1812,7 @@ export class GameManager {
   voiceMembers(game) {
     return [...(game.voiceMembers || [])].filter((id) => game.players[id]).map((id) => ({
       id, displayName: game.players[id].displayName, emoji: game.players[id].emoji, color: game.players[id].color, role: game.players[id].role,
+      avatarUrl: game.players[id].avatarUrl || null, gravatarHash: game.players[id].gravatarHash || null,
     }));
   }
 
@@ -1826,6 +1837,7 @@ export class GameManager {
     if (typeof payload.streamId !== 'string' || payload.streamId.length > 80) throw new GameError('Flux invalide.');
     const outgoing = {
       fromUserId, fromName: player.displayName, fromEmoji: player.emoji, fromColor: player.color,
+      fromAvatarUrl: player.avatarUrl || null, fromGravatarHash: player.gravatarHash || null,
       streamId: payload.streamId, kind,
     };
     if (event === 'stream:chunk') {
@@ -1877,6 +1889,7 @@ export class GameManager {
     const base = {
       id: target.id, username: target.username, displayName: target.displayName,
       emoji: target.emoji, color: target.color,
+      avatarUrl: target.avatarUrl || null, gravatarHash: target.gravatarHash || null,
       role: target.role, startingRole: target.startingRole,
       connected: !!target.connected,
       isHost: target.id === game.hostUserId,

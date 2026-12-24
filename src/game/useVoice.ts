@@ -10,6 +10,8 @@ export interface VoiceMember {
   emoji: string;
   color?: string;
   role?: Role;
+  avatarUrl?: string | null;
+  gravatarHash?: string | null;
 }
 
 export type PeerState = 'connecting' | 'connected' | 'failed';

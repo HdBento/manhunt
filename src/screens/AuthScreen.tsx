@@ -136,6 +136,7 @@ export function AuthScreen({ inviteCode }: { inviteCode?: string | null }) {
   const [mode, setMode] = useState<'login' | 'register'>(inviteCode ? 'register' : 'login');
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -153,7 +154,7 @@ export function AuthScreen({ inviteCode }: { inviteCode?: string | null }) {
     if (!u || !password) { setError('Remplis ton pseudo et ton mot de passe.'); return; }
     try {
       if (mode === 'login') await login(u, password);
-      else await register(u, displayName.trim() || u, password);
+      else await register(u, displayName.trim() || u, password, email.trim() || undefined);
     } catch (err: any) {
       setError(err?.message || 'Connexion impossible.');
     }
@@ -248,36 +249,70 @@ export function AuthScreen({ inviteCode }: { inviteCode?: string | null }) {
             />
           </div>
 
-          <form onSubmit={submit} className="col gap-12 mt-16" noValidate>
-            <div className="field">
-              <label htmlFor="auth-username">Pseudo</label>
-              <div className="input-wrap">
-                <UserIcon size={17} />
-                <input id="auth-username" className="input" value={username} onChange={(e) => { setUsername(e.target.value); setError(null); }} placeholder="ex. shadow_fox" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" maxLength={20} />
+          {mode === 'login' ? (
+            /* Separate, semantically-correct login form so password managers (Bitwarden, 1Password, Chrome, iCloud Keychain) detect and save credentials. */
+            <form key="login" id="login-form" name="login" method="post" action="/api/auth/login" autoComplete="on" onSubmit={submit} className="col gap-12 mt-16" data-testid="login-form">
+              <input type="hidden" name="action" value="login" />
+              <div className="field">
+                <label htmlFor="auth-username">Pseudo</label>
+                <div className="input-wrap">
+                  <UserIcon size={17} />
+                  <input id="auth-username" name="username" className="input" value={username} onChange={(e) => { setUsername(e.target.value); setError(null); }} placeholder="ex. shadow_fox" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" inputMode="text" maxLength={20} />
+                </div>
               </div>
-            </div>
-            {mode === 'register' && (
+              <div className="field">
+                <label htmlFor="auth-password">Mot de passe</label>
+                <div className="input-wrap">
+                  <Lock size={17} />
+                  <input id="auth-password" name="password" className="input" style={{ paddingRight: 46 }} type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} placeholder="Ton mot de passe" autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+                  <button type="button" className="icon-btn input-action" style={{ width: 36, height: 36 }} onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} tabIndex={-1}>
+                    {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  </button>
+                </div>
+              </div>
+              {error && <div className="form-error" role="alert">{error}</div>}
+              <button type="submit" className="btn btn-primary btn-lg btn-cut btn-block mt-4" disabled={busy}>
+                {busy ? <span className="spinner light" /> : <LogIn size={19} />}
+                Entrer dans la traque
+              </button>
+            </form>
+          ) : (
+            <form key="register" id="register-form" name="register" method="post" action="/api/auth/register" autoComplete="on" onSubmit={submit} className="col gap-12 mt-16" data-testid="register-form">
+              <input type="hidden" name="action" value="register" />
+              <div className="field">
+                <label htmlFor="auth-username">Pseudo</label>
+                <div className="input-wrap">
+                  <UserIcon size={17} />
+                  <input id="auth-username" name="username" className="input" value={username} onChange={(e) => { setUsername(e.target.value); setError(null); }} placeholder="ex. shadow_fox" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="username" inputMode="text" maxLength={20} />
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor="auth-email">E-mail <span className="faint">(optionnel · pour Gravatar)</span></label>
+                <input id="auth-email" name="email" type="email" className="input" value={email} onChange={(e) => { setEmail(e.target.value); setError(null); }} placeholder="toi@exemple.fr" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="email" inputMode="email" maxLength={254} />
+                <span className="field-hint">Jamais affiché publiquement. Sert uniquement à récupérer ta photo Gravatar ou à créer ton compte plus tard.</span>
+              </div>
               <div className="field">
                 <label htmlFor="auth-display">Nom affiché <span className="faint">(optionnel)</span></label>
-                <input id="auth-display" className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="ex. Maya" maxLength={24} autoComplete="nickname" />
+                <input id="auth-display" name="nickname" className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="ex. Maya" maxLength={24} autoComplete="nickname" />
               </div>
-            )}
-            <div className="field">
-              <label htmlFor="auth-password">Mot de passe</label>
-              <div className="input-wrap">
-                <Lock size={17} />
-                <input id="auth-password" className="input" style={{ paddingRight: 46 }} type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} placeholder={mode === 'register' ? '6 caractères minimum' : 'Ton mot de passe'} autoComplete={mode === 'register' ? 'new-password' : 'current-password'} />
-                <button type="button" className="icon-btn input-action" style={{ width: 36, height: 36 }} onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}>
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                </button>
+              <div className="field">
+                <label htmlFor="auth-password">Mot de passe</label>
+                <div className="input-wrap">
+                  <Lock size={17} />
+                  <input id="auth-password" name="password" className="input" style={{ paddingRight: 46 }} type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => { setPassword(e.target.value); setError(null); }} placeholder="6 caractères minimum" autoComplete="new-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+                  <button type="button" className="icon-btn input-action" style={{ width: 36, height: 36 }} onClick={() => setShowPassword((v) => !v)} aria-label={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} tabIndex={-1}>
+                    {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                  </button>
+                </div>
+                <span className="field-hint">Ton gestionnaire de mots de passe peut enregistrer ces identifiants (formulaire dédié).</span>
               </div>
-            </div>
-            {error && <div className="form-error" role="alert">{error}</div>}
-            <button type="submit" className="btn btn-primary btn-lg btn-cut btn-block mt-4" disabled={busy}>
-              {busy ? <span className="spinner light" /> : mode === 'login' ? <LogIn size={19} /> : <UserPlus size={19} />}
-              {mode === 'login' ? 'Entrer dans la traque' : 'Créer mon profil'}
-            </button>
-          </form>
+              {error && <div className="form-error" role="alert">{error}</div>}
+              <button type="submit" className="btn btn-primary btn-lg btn-cut btn-block mt-4" disabled={busy}>
+                {busy ? <span className="spinner light" /> : <UserPlus size={19} />}
+                Créer mon profil
+              </button>
+            </form>
+          )}
 
           <div className="auth-trust">
             <span><span className="dot online" /> Temps réel</span>

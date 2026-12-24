@@ -385,6 +385,7 @@ export default function GameScreen({ gameId, initialState, onExit }: GameScreenP
         }
         next[key] = {
           fromUserId: p.fromUserId, fromName: p.fromName || 'Joueur', fromEmoji: p.fromEmoji || '🎥', fromColor: p.fromColor || '#ff5a1f',
+          fromAvatarUrl: p.fromAvatarUrl || null, fromGravatarHash: p.fromGravatarHash || null,
           streamId: p.streamId, kind: p.kind === 'emergency' ? 'emergency' : 'live', mime: p.mime || 'video/webm',
           lastSeq: seq, lastAt: p.ts || Date.now(), active: true,
         };

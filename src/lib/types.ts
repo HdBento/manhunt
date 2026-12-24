@@ -14,6 +14,9 @@ export interface User {
   color: string;
   createdAt?: number;
   online?: boolean;
+  email?: string | null;
+  avatarUrl?: string | null;
+  gravatarHash?: string | null;
 }
 
 export interface FriendEntry extends User {
@@ -43,6 +46,8 @@ export interface GroupMessage {
   displayName: string;
   emoji: string;
   color?: string;
+  avatarUrl?: string | null;
+  gravatarHash?: string | null;
   text: string;
   createdAt: number;
 }
@@ -101,6 +106,8 @@ export interface Player {
   displayName: string;
   emoji: string;
   color: string;
+  avatarUrl?: string | null;
+  gravatarHash?: string | null;
   role: Role;
   startingRole: Role;
   connected: boolean;
@@ -257,6 +264,8 @@ export interface ChatMessage {
   displayName: string;
   emoji?: string;
   color?: string;
+  avatarUrl?: string | null;
+  gravatarHash?: string | null;
   role: Role;
   text: string;
   createdAt: number;
@@ -281,6 +290,8 @@ export interface HistoryPlayer {
   username: string;
   emoji: string;
   color: string;
+  avatarUrl?: string | null;
+  gravatarHash?: string | null;
   role: Role;
   startingRole: Role;
   trail: TrailPoint[];
@@ -409,6 +420,8 @@ export interface IncomingStream {
   fromName: string;
   fromEmoji: string;
   fromColor: string;
+  fromAvatarUrl?: string | null;
+  fromGravatarHash?: string | null;
   streamId: string;
   kind: StreamKind;
   mime: string;

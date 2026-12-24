@@ -3,8 +3,10 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import type { HistoryGame, HistoryPlayer } from '../lib/types';
 
-export const DARK_TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-export const TILE_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a> contributors';
+// Esri World Dark Gray Canvas — keyless, production-friendly dark raster basemap (replaces OSM volunteer tiles).
+export const DARK_TILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+export const TILE_ATTRIBUTION = 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ';
+export const TILE_MAX_NATIVE_ZOOM = 16;
 
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -26,7 +28,7 @@ export default function TrailMap({ game }: { game: HistoryGame }) {
       scrollWheelZoom: false,
       dragging: true,
     });
-    L.tileLayer(DARK_TILES, { attribution: TILE_ATTRIBUTION, maxZoom: 19, crossOrigin: true }).addTo(map);
+    L.tileLayer(DARK_TILES, { attribution: TILE_ATTRIBUTION, maxNativeZoom: TILE_MAX_NATIVE_ZOOM, maxZoom: 19, crossOrigin: true, updateWhenZooming: false }).addTo(map);
     const areaCircle = L.circle([area.centerLat, area.centerLng], {
       radius: area.radiusMeters, color: '#35e0ff', weight: 1.5, opacity: 0.75, dashArray: '5 7', fillColor: '#35e0ff', fillOpacity: 0.05, interactive: false,
     }).addTo(map);

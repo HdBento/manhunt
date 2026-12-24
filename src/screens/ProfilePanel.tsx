@@ -1,10 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
-  Apple, Check, Download, Gamepad2, Info, LogOut, Moon, Server, Smartphone, Save, Sun, Vibrate, Volume2, WifiOff,
+  Apple, Check, Download, Gamepad2, ImagePlus, Info, LogOut, Moon, Server, Smartphone, Save, Sun, Trash2, Vibrate, Volume2, WifiOff,
 } from 'lucide-react';
 import { Avatar, Modal, Toggle } from '../components/ui';
 import { ServerSettingsModal } from './AuthScreen';
-import { isNativeApp, getServerUrl } from '../lib/api';
+import { deleteAvatar, getServerUrl, isNativeApp, uploadAvatar } from '../lib/api';
+import { AVATAR_ACCEPT, AVATAR_MAX_BYTES, isSupportedAvatarType } from '../lib/avatar';
 import { AVATAR_COLORS, AVATAR_EMOJIS } from '../lib/types';
 import { useAuth } from '../store/auth';
 import { usePrefs } from '../store/prefs';
@@ -20,14 +21,18 @@ export function ProfilePanel() {
   const user = useAuth((s) => s.user);
   const stats = useAuth((s) => s.stats);
   const updateProfile = useAuth((s) => s.updateProfile);
+  const setUser = useAuth((s) => s.setUser);
   const logout = useAuth((s) => s.logout);
   const prefs = usePrefs();
   const native = isNativeApp();
 
   const [displayName, setDisplayName] = useState(user?.displayName || '');
+  const [email, setEmail] = useState(user?.email || '');
   const [emoji, setEmoji] = useState(user?.emoji || '🎯');
   const [color, setColor] = useState(user?.color || '#ff5a1f');
   const [saving, setSaving] = useState(false);
+  const [avatarBusy, setAvatarBusy] = useState(false);
+  const avatarInputRef = useRef<HTMLInputElement | null>(null);
   const [serverOpen, setServerOpen] = useState(false);
   const [iosOpen, setIosOpen] = useState(false);
   const [installOpen, setInstallOpen] = useState(false);
@@ -40,6 +45,7 @@ export function ProfilePanel() {
   useEffect(() => {
     if (!user) return;
     setDisplayName(user.displayName);
+    setEmail(user.email || '');
     setEmoji(user.emoji);
     setColor(user.color);
   }, [user]);
@@ -55,13 +61,13 @@ export function ProfilePanel() {
     };
   }, []);
 
-  const dirty = !!user && (displayName.trim() !== user.displayName || emoji !== user.emoji || color !== user.color);
+  const dirty = !!user && (displayName.trim() !== user.displayName || (email.trim().toLowerCase()) !== (user.email || '') || emoji !== user.emoji || color !== user.color);
 
   async function save() {
     if (!displayName.trim()) { toast('Le nom affiché ne peut pas être vide.', 'warning'); return; }
     setSaving(true);
     try {
-      await updateProfile({ displayName: displayName.trim(), emoji, color });
+      await updateProfile({ displayName: displayName.trim(), emoji, color, email: email.trim() });
       toast('Profil mis à jour.', 'success');
     } catch (err: any) { toast(err?.message || 'Enregistrement impossible.', 'danger'); }
     finally { setSaving(false); }
@@ -79,6 +85,33 @@ export function ProfilePanel() {
       setInstallOpen(true);
     }
   }
+
+  async function onAvatarFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!isSupportedAvatarType(file)) { toast('Format non pris en charge : choisis un PNG, un GIF (animé accepté), un JPEG ou un WebP.', 'warning'); return; }
+    if (file.size > AVATAR_MAX_BYTES) { toast('Image trop lourde : 5 Mo maximum.', 'warning'); return; }
+    setAvatarBusy(true);
+    try {
+      const updated = await uploadAvatar(file, file.name);
+      setUser(updated);
+      toast(file.type === 'image/gif' ? 'Photo de profil mise à jour (GIF animé conservé).' : 'Photo de profil mise à jour.', 'success');
+    } catch (err: any) { toast(err?.message || 'Import de l’image impossible.', 'danger'); }
+    finally { setAvatarBusy(false); }
+  }
+
+  async function removeAvatar() {
+    setAvatarBusy(true);
+    try {
+      const updated = await deleteAvatar();
+      setUser(updated);
+      toast('Photo de profil retirée.', 'info');
+    } catch (err: any) { toast(err?.message || 'Suppression impossible.', 'danger'); }
+    finally { setAvatarBusy(false); }
+  }
+
+  const avatarSource = user?.avatarUrl ? 'uploaded' : user?.gravatarHash ? 'gravatar' : 'basic';
 
   function testSound(kind: 'ping' | 'taunt') {
     if (!prefs.sound) { toast('Active d’abord les sons.', 'info'); return; }
@@ -99,16 +132,39 @@ export function ProfilePanel() {
       <div className="profile-grid">
         <section className="card col gap-16">
           <div className="row gap-16">
-            <Avatar emoji={emoji} color={color} size="xl" online showPresence />
+            <Avatar emoji={emoji} color={color} size="xl" online showPresence avatarUrl={user?.avatarUrl} gravatarHash={user?.gravatarHash} />
             <div className="grow">
               <div className="eyebrow">// Identité</div>
               <h3 className="mt-4">{displayName || user?.displayName}</h3>
               <div className="small muted mono">@{user?.username}</div>
+              <div className="row gap-6 wrap mt-8">
+                <span className={`pill ${avatarSource === 'uploaded' ? 'cyan' : avatarSource === 'gravatar' ? 'lime' : ''}`}>
+                  {avatarSource === 'uploaded' ? 'Photo importée' : avatarSource === 'gravatar' ? 'Gravatar auto' : 'Avatar de base'}
+                </span>
+                {avatarSource === 'basic' && <span className="tiny muted">Ajoute un e-mail ou importe une image</span>}
+              </div>
             </div>
+          </div>
+          <div className="avatar-upload-box">
+            <div className="row gap-8 wrap">
+              <button type="button" className="btn btn-sm btn-outline-cyan" onClick={() => avatarInputRef.current?.click()} disabled={avatarBusy} data-testid="avatar-upload-btn">
+                {avatarBusy ? <span className="spinner" /> : <ImagePlus size={15} />} {user?.avatarUrl ? 'Changer la photo' : 'Importer une photo'}
+              </button>
+              {user?.avatarUrl && (
+                <button type="button" className="btn btn-sm btn-ghost" onClick={removeAvatar} disabled={avatarBusy} data-testid="avatar-remove-btn"><Trash2 size={14} /> Retirer</button>
+              )}
+              <input ref={avatarInputRef} type="file" accept={AVATAR_ACCEPT} className="sr-only" onChange={onAvatarFile} data-testid="avatar-file-input" />
+            </div>
+            <div className="tiny muted mt-8">PNG, <strong>GIF animé</strong>, JPEG ou WebP · 5 Mo max. Priorité : photo importée → Gravatar (si ton e-mail en a un) → avatar de base.</div>
           </div>
           <div className="field">
             <label htmlFor="profile-display">Nom affiché</label>
-            <input id="profile-display" className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={24} data-testid="profile-display-input" />
+            <input id="profile-display" className="input" name="nickname" autoComplete="nickname" value={displayName} onChange={(e) => setDisplayName(e.target.value)} maxLength={24} data-testid="profile-display-input" />
+          </div>
+          <div className="field">
+            <label htmlFor="profile-email">E-mail <span className="faint">(optionnel · Gravatar)</span></label>
+            <input id="profile-email" className="input" name="email" type="email" autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="toi@exemple.fr" maxLength={254} data-testid="profile-email-input" />
+            <span className="field-hint">Jamais affiché aux autres joueurs. Si aucune photo n’est importée, ton avatar Gravatar est utilisé s’il existe ; sinon ton avatar de base (emoji + couleur).</span>
           </div>
           <div className="field">
             <label>Avatar</label>

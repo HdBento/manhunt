@@ -37,6 +37,8 @@ export function loadConfig(overrides = {}) {
   fs.mkdirSync(dataDir, { recursive: true });
   const uploadsDir = path.join(dataDir, 'uploads');
   fs.mkdirSync(uploadsDir, { recursive: true });
+  const avatarsDir = path.join(dataDir, 'avatars');
+  fs.mkdirSync(avatarsDir, { recursive: true });
 
   const jwtSecret = overrides.jwtSecret || process.env.JWT_SECRET || 'manhunt-dev-jwt-secret-change-me-in-production';
   const mediaKey = deriveKey(overrides.mediaKey || process.env.MEDIA_ENCRYPTION_KEY);
@@ -47,6 +49,7 @@ export function loadConfig(overrides = {}) {
     distDir: overrides.distDir || path.join(ROOT, 'dist'),
     dataDir,
     uploadsDir,
+    avatarsDir,
     dbPath: path.join(dataDir, 'manhunt.db'),
     port: overrides.port ?? Number(process.env.PORT || 3000),
     jwtSecret,

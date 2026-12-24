@@ -123,7 +123,7 @@ export function HomeScreen({ inviteCode, onInviteConsumed, onEnterGame }: HomeSc
         </nav>
         <div className="sidebar-foot">
           <div className="side-user">
-            <Avatar emoji={user?.emoji || '🎯'} color={user?.color} online showPresence />
+            <Avatar emoji={user?.emoji || '🎯'} color={user?.color} online showPresence avatarUrl={user?.avatarUrl} gravatarHash={user?.gravatarHash} />
             <div className="grow">
               <strong className="small truncate">{user?.displayName}</strong>
               <div className="tiny muted truncate">@{user?.username}</div>

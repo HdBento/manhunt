@@ -192,7 +192,7 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
               </div>
               <div className="row between mt-12">
                 <div className="avatar-stack">
-                  {g.members.slice(0, 5).map((m) => <Avatar key={m.id} emoji={m.emoji} color={m.color} size="sm" online={m.online} showPresence />)}
+                  {g.members.slice(0, 5).map((m) => <Avatar key={m.id} emoji={m.emoji} color={m.color} size="sm" online={m.online} showPresence avatarUrl={m.avatarUrl} gravatarHash={m.gravatarHash} />)}
                   {g.members.length > 5 && <span className="more">+{g.members.length - 5}</span>}
                 </div>
                 <span className="pill"><MessageCircle size={12} /> {g.lastMessage ? `${g.lastMessage.emoji} ${g.lastMessage.displayName}` : 'Ouvrir le chat'}</span>
@@ -227,7 +227,7 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
                 <div className="member-list">
                   {activeGroup.members.map((m) => (
                     <div className="member-row" key={m.id}>
-                      <Avatar emoji={m.emoji} color={m.color} size="sm" online={m.online} showPresence />
+                      <Avatar emoji={m.emoji} color={m.color} size="sm" online={m.online} showPresence avatarUrl={m.avatarUrl} gravatarHash={m.gravatarHash} />
                       <div className="grow">
                         <strong className="small truncate">{m.displayName} {m.id === me?.id ? <span className="faint">(toi)</span> : null}</strong>
                         <div className="tiny muted truncate">@{m.username}</div>
@@ -284,7 +284,7 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
                     const mine = m.userId === me?.id;
                     return (
                       <div key={m.id} className={`group-msg ${mine ? 'mine' : ''}`}>
-                        <Avatar emoji={m.emoji} color={m.color} size="sm" />
+                        <Avatar emoji={m.emoji} color={m.color} size="sm" avatarUrl={m.avatarUrl} gravatarHash={m.gravatarHash} />
                         <div className="group-msg-bubble">
                           <div className="row gap-6"><strong className="tiny">{m.displayName}</strong><span className="tiny faint mono">{formatTime(m.createdAt)}</span></div>
                           <p className="small wrap-anywhere">{m.text}</p>
@@ -333,7 +333,7 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
                   const on = picked.has(f.id);
                   return (
                     <button type="button" key={f.id} className={`friend-pick ${on ? 'on' : ''}`} onClick={() => setPicked((prev) => { const n = new Set(prev); if (n.has(f.id)) n.delete(f.id); else n.add(f.id); return n; })} aria-pressed={on}>
-                      <Avatar emoji={f.emoji} color={f.color} size="sm" online={f.online} showPresence />
+                      <Avatar emoji={f.emoji} color={f.color} size="sm" online={f.online} showPresence avatarUrl={f.avatarUrl} gravatarHash={f.gravatarHash} />
                       <span className="grow"><strong className="small">{f.displayName}</strong><span className="tiny muted"> @{f.username}</span></span>
                       <span className={`pick-check ${on ? 'on' : ''}`}>{on && <Check size={13} />}</span>
                     </button>
