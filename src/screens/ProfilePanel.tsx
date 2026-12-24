@@ -250,7 +250,7 @@ export function ProfilePanel() {
             <div className="col gap-8">
               <div className="row between">
                 <div className="row gap-10"><span className="pref-ico"><Smartphone size={18} /></span><div><strong className="small">Android · APK</strong><div className="tiny muted">Signé, installable hors Play Store.</div></div></div>
-                <a className="btn btn-sm btn-surface" href={`${getServerUrl()}/downloads/Manhunt-Android-v1.0.0.apk`} download><Download size={14} /> APK</a>
+                <a className="btn btn-sm btn-surface" href={`${getServerUrl()}/downloads/Manhunt-Android-v1.0.1.apk`} download><Download size={14} /> APK</a>
               </div>
               <div className="row between">
                 <div className="row gap-10"><span className="pref-ico"><Apple size={18} /></span><div><strong className="small">iPhone · PWA ou sideload</strong><div className="tiny muted">Ajout à l’écran d’accueil ou IPA non signé + AltStore.</div></div></div>

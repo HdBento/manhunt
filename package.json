@@ -1,6 +1,6 @@
 {
   "name": "manhunt",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Manhunt — jeu de traque urbaine temps réel : carte, pings, vidéo chiffrée, boosts, vocal, GM, PWA + APK Android + iOS sideload",

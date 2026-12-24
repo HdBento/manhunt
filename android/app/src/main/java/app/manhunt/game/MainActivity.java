@@ -4,6 +4,10 @@ import android.Manifest;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.view.View;
 import android.webkit.GeolocationPermissions;
 import android.webkit.PermissionRequest;
 import android.webkit.WebView;
@@ -11,12 +15,15 @@ import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.content.ContextCompat;
+import androidx.core.splashscreen.SplashScreen;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
+import com.getcapacitor.WebViewListener;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Activité principale Manhunt.
@@ -37,6 +44,11 @@ import java.util.Map;
  */
 public class MainActivity extends BridgeActivity {
 
+    /** Durée maximale du splash natif si la WebView ne signale pas son premier rendu. */
+    private static final long SPLASH_MAX_DURATION_MS = 1500L;
+
+    private final AtomicBoolean splashDismissed = new AtomicBoolean(false);
+
     private ActivityResultLauncher<String[]> webCapturePermissionLauncher;
     private ActivityResultLauncher<String[]> webGeoPermissionLauncher;
 
@@ -46,8 +58,45 @@ public class MainActivity extends BridgeActivity {
     private GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
 
+    /**
+     * Retire le splash natif dès que la WebView a peint sa première frame (ou après le délai max).
+     * L'invalidation force une nouvelle passe de dessin pour que la condition soit ré-évaluée.
+     */
+    private void dismissSplash() {
+        if (splashDismissed.compareAndSet(false, true)) {
+            View decor = getWindow() != null ? getWindow().getDecorView() : null;
+            if (decor != null) {
+                decor.invalidate();
+            }
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Splash natif (Android 12+ et compatibilité < 12 via core-splashscreen).
+        // installSplashScreen() doit impérativement être appelé AVANT super.onCreate().
+        // Le plugin @capacitor/splash-screen est neutralisé (launchShowDuration: 0) : son
+        // installSplashScreen() tardif + son OnPreDrawListener retiré hors thread UI pouvaient
+        // figer définitivement le rendu de la WebView (splash étiré bloqué au démarrage).
+        final SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
+        final long splashDeadline = SystemClock.uptimeMillis() + SPLASH_MAX_DURATION_MS;
+        splashScreen.setKeepOnScreenCondition(
+            () -> !splashDismissed.get() && SystemClock.uptimeMillis() < splashDeadline
+        );
+
+        // Filet de sécurité : si la WebView ne peint jamais, on libère le splash après le délai.
+        new Handler(Looper.getMainLooper()).postDelayed(this::dismissSplash, SPLASH_MAX_DURATION_MS);
+
+        // Dès que la page embarquée est prête à peindre, on retire le splash.
+        bridgeBuilder.addWebViewListener(
+            new WebViewListener() {
+                @Override
+                public void onPageCommitVisible(WebView view, String url) {
+                    dismissSplash();
+                }
+            }
+        );
+
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
 

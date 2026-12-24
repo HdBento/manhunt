@@ -26,9 +26,10 @@
         <item name="android:windowLightStatusBar">false</item>
     </style>
 
-    <!-- Écran de lancement (SplashScreen API + fallback drawable/splash) -->
+    <!-- Écran de lancement (SplashScreen API Android 12+ + compatibilité core-splashscreen).
+         Pas de android:background plein écran ici : le bitmap carré étiré sur les écrans
+         20:9 était la cause du splash déformé. L'icône adaptative est centrée par le système. -->
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
         <item name="windowSplashScreenBackground">@color/manhunt_bg</item>
         <item name="windowSplashScreenAnimatedIcon">@mipmap/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>

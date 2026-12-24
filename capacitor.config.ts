@@ -32,14 +32,15 @@ const config: CapacitorConfig = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 1200,
+      // Splash de lancement géré nativement : MainActivity (SplashScreen API Android 12+ via
+      // core-splashscreen, retiré dès le premier rendu de la WebView) et LaunchScreen.storyboard
+      // sur iOS. On neutralise le splash de lancement du plugin : sur Android, son
+      // installSplashScreen() tardif + le retrait hors thread UI de son OnPreDrawListener
+      // pouvaient bloquer définitivement le rendu de la WebView (splash figé/étiré).
+      launchShowDuration: 0,
       launchAutoHide: true,
       backgroundColor: '#090b0f',
-      androidScaleType: 'CENTER_CROP',
-      androidSplashResourceName: 'splash',
       showSpinner: false,
-      splashFullScreen: true,
-      splashImmersive: false,
     },
     StatusBar: {
       // « DARK » = texte/icônes clairs sur fond sombre.

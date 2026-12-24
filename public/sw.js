@@ -1,5 +1,5 @@
 /* Manhunt service worker — offline app shell + map tile cache */
-const VERSION = 'manhunt-v1.0.0';
+const VERSION = 'manhunt-v1.0.1';
 const SHELL_CACHE = `${VERSION}-shell`;
 const TILE_CACHE = `${VERSION}-tiles`;
 const SHELL_URLS = ['/', '/index.html', '/manifest.webmanifest', '/favicon.svg', '/icons/icon-192.png', '/icons/icon-512.png'];

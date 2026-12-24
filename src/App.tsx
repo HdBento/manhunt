@@ -35,12 +35,6 @@ export default function App() {
   const [inviteCode, setInviteCode] = useState<string | null>(() => readInviteFromUrl());
   const [active, setActive] = useState<{ gameId: string; initialState: GameState | null } | null>(null);
 
-  // Native: dismiss the launch splash as soon as the web app is mounted (more reliable than the plugin timer on slow devices).
-  useEffect(() => {
-    if (!isNativeApp()) return;
-    import('@capacitor/splash-screen').then(({ SplashScreen }) => SplashScreen.hide({ fadeOutDuration: 220 })).catch(() => {});
-  }, []);
-
   // Apply theme tokens.
   useEffect(() => {
     document.documentElement.dataset.theme = theme;

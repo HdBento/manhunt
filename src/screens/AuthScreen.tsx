@@ -109,7 +109,6 @@ export function ServerSetupScreen({ onDone }: { onDone: () => void }) {
                 autoCorrect="off"
                 spellCheck={false}
                 inputMode="url"
-                autoFocus
               />
             </div>
             {error && <span className="field-hint danger-text">{error}</span>}

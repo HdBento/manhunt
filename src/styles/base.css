@@ -38,10 +38,11 @@ html[data-theme='dark'] {
   --font-display: 'Anton', 'Arial Narrow', Impact, sans-serif;
   --font-ui: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --safe-top: env(safe-area-inset-top, 0px);
-  --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --safe-left: env(safe-area-inset-left, 0px);
-  --safe-right: env(safe-area-inset-right, 0px);
+  /* Capacitor SystemBars (insetsHandling: css) expose --safe-area-inset-* ; sinon env() natif. */
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
   --map-filter: invert(0.92) hue-rotate(185deg) brightness(0.88) contrast(0.88) saturate(0.5) sepia(0.1);
 }
 

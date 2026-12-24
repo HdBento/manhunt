@@ -41,12 +41,12 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
       iceServers: config.iceServers,
       maxUploadMb: Math.round(config.mediaMaxBytes / (1024 * 1024)),
       maxHttpBufferMb: 8,
-      version: '1.0.0',
+      version: '1.0.1',
     });
   });
 
   router.get('/health', (req, res) => {
-    res.json({ ok: true, name: 'manhunt', version: '1.0.0', time: now() });
+    res.json({ ok: true, name: 'manhunt', version: '1.0.1', time: now() });
   });
 
   router.post('/auth/register', authLimiter, (req, res) => {
