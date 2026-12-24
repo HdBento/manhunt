@@ -44,10 +44,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class MainActivity extends BridgeActivity {
 
-    /** Durée maximale du splash natif si la WebView ne signale pas son premier rendu. */
-    private static final long SPLASH_MAX_DURATION_MS = 1500L;
+    /** Durée minimale du splash natif (masque le chargement des polices / premier rendu React). */
+    private static final long SPLASH_MIN_DURATION_MS = 500L;
 
-    private final AtomicBoolean splashDismissed = new AtomicBoolean(false);
+    /** Durée maximale du splash natif si la WebView ne signale pas son premier rendu. */
+    private static final long SPLASH_MAX_DURATION_MS = 1800L;
+
+    private final AtomicBoolean pagePainted = new AtomicBoolean(false);
+    private final AtomicBoolean splashReleased = new AtomicBoolean(false);
+    private long splashMinEnd;
 
     private ActivityResultLauncher<String[]> webCapturePermissionLauncher;
     private ActivityResultLauncher<String[]> webGeoPermissionLauncher;
@@ -59,11 +64,21 @@ public class MainActivity extends BridgeActivity {
     private String pendingGeoOrigin;
 
     /**
-     * Retire le splash natif dès que la WebView a peint sa première frame (ou après le délai max).
-     * L'invalidation force une nouvelle passe de dessin pour que la condition soit ré-évaluée.
+     * Retire le splash natif quand la WebView a peint sa première frame ET que la durée
+     * minimale est écoulée (ou immédiatement au-delà de la durée max). L'invalidation force
+     * une nouvelle passe de dessin pour que la condition de maintien soit ré-évaluée.
      */
-    private void dismissSplash() {
-        if (splashDismissed.compareAndSet(false, true)) {
+    private void releaseSplash(boolean force) {
+        if (splashReleased.get()) {
+            return;
+        }
+        if (force) {
+            pagePainted.set(true);
+        }
+        if (!pagePainted.get() || SystemClock.uptimeMillis() < splashMinEnd) {
+            return;
+        }
+        if (splashReleased.compareAndSet(false, true)) {
             View decor = getWindow() != null ? getWindow().getDecorView() : null;
             if (decor != null) {
                 decor.invalidate();
@@ -79,20 +94,25 @@ public class MainActivity extends BridgeActivity {
         // installSplashScreen() tardif + son OnPreDrawListener retiré hors thread UI pouvaient
         // figer définitivement le rendu de la WebView (splash étiré bloqué au démarrage).
         final SplashScreen splashScreen = SplashScreen.installSplashScreen(this);
-        final long splashDeadline = SystemClock.uptimeMillis() + SPLASH_MAX_DURATION_MS;
+        splashMinEnd = SystemClock.uptimeMillis() + SPLASH_MIN_DURATION_MS;
+        final long splashMaxEnd = SystemClock.uptimeMillis() + SPLASH_MAX_DURATION_MS;
         splashScreen.setKeepOnScreenCondition(
-            () -> !splashDismissed.get() && SystemClock.uptimeMillis() < splashDeadline
+            () -> !splashReleased.get() && SystemClock.uptimeMillis() < splashMaxEnd
         );
 
-        // Filet de sécurité : si la WebView ne peint jamais, on libère le splash après le délai.
-        new Handler(Looper.getMainLooper()).postDelayed(this::dismissSplash, SPLASH_MAX_DURATION_MS);
+        final Handler mainHandler = new Handler(Looper.getMainLooper());
+        // À la fin de la durée minimale : retire le splash si la page a déjà peint.
+        mainHandler.postDelayed(() -> releaseSplash(false), SPLASH_MIN_DURATION_MS);
+        // Filet de sécurité : si la WebView ne peint jamais, on libère le splash au délai max.
+        mainHandler.postDelayed(() -> releaseSplash(true), SPLASH_MAX_DURATION_MS);
 
-        // Dès que la page embarquée est prête à peindre, on retire le splash.
+        // Dès que la page embarquée est prête à peindre, on retire le splash (après le minimum).
         bridgeBuilder.addWebViewListener(
             new WebViewListener() {
                 @Override
                 public void onPageCommitVisible(WebView view, String url) {
-                    dismissSplash();
+                    pagePainted.set(true);
+                    releaseSplash(false);
                 }
             }
         );
