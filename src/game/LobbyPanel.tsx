@@ -38,6 +38,44 @@ export function RulesSummary({ settings: s }: { settings: GameSettings }) {
   );
 }
 
+function LobbyPlayerRow({ p, meId, hostUserId, manager, busy, onRole, onKick }: {
+  p: Player; meId: string; hostUserId: string; manager: boolean; busy: string | null;
+  onRole: (role: 'hider' | 'seeker') => void; onKick: () => void;
+}) {
+  const isMe = p.id === meId;
+  return (
+    <div className={`lobby-player ${isMe ? 'me' : ''}`} data-testid={`lobby-player-${p.username}`}>
+      <Avatar emoji={p.emoji} color={p.color} size="sm" online={p.connected} showPresence avatarUrl={p.avatarUrl} gravatarHash={p.gravatarHash} />
+      <div className="grow">
+        <div className="row gap-6 wrap">
+          <strong className="small truncate">{p.displayName}</strong>
+          {isMe && <span className="pill" style={{ padding: '2px 6px' }}>Toi</span>}
+          {p.id === hostUserId && <span className="pill amber" style={{ padding: '2px 6px' }}><Crown size={10} /> Hôte</span>}
+          {!p.connected && <span className="pill" style={{ padding: '2px 6px' }}>déconnecté</span>}
+        </div>
+        <div className="tiny muted">@{p.username}</div>
+      </div>
+      {isMe && p.role !== 'gm' && (
+        <div className="lobby-role-switch">
+          <Segmented
+            size="sm"
+            value={p.role as 'hider' | 'seeker'}
+            options={[{ value: 'hider', label: 'Cacheur' }, { value: 'seeker', label: 'Chasseur' }]}
+            onChange={onRole}
+            tone={p.role === 'hider' ? 'cyan' : 'orange'}
+            ariaLabel="Changer mon rôle"
+          />
+        </div>
+      )}
+      {!isMe && manager && (
+        <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} title="Retirer du salon" aria-label={`Retirer ${p.displayName}`} onClick={onKick} disabled={busy === `kick-${p.id}`}>
+          <UserMinus size={16} />
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function LobbyPanel() {
   const { state, act, updateSettings, pickMode, setPickMode, myFix } = useGame();
   const me = state.me;
@@ -65,41 +103,6 @@ export function LobbyPanel() {
     }
   }
 
-  function PlayerRow({ p }: { p: Player }) {
-    const isMe = p.id === me.id;
-    return (
-      <div className={`lobby-player ${isMe ? 'me' : ''}`} data-testid={`lobby-player-${p.username}`}>
-        <Avatar emoji={p.emoji} color={p.color} size="sm" online={p.connected} showPresence avatarUrl={p.avatarUrl} gravatarHash={p.gravatarHash} />
-        <div className="grow">
-          <div className="row gap-6 wrap">
-            <strong className="small truncate">{p.displayName}</strong>
-            {isMe && <span className="pill" style={{ padding: '2px 6px' }}>Toi</span>}
-            {p.id === state.hostUserId && <span className="pill amber" style={{ padding: '2px 6px' }}><Crown size={10} /> Hôte</span>}
-            {!p.connected && <span className="pill" style={{ padding: '2px 6px' }}>déconnecté</span>}
-          </div>
-          <div className="tiny muted">@{p.username}</div>
-        </div>
-        {isMe && p.role !== 'gm' && (
-          <div className="lobby-role-switch">
-            <Segmented
-              size="sm"
-              value={p.role as 'hider' | 'seeker'}
-              options={[{ value: 'hider', label: 'Cacheur' }, { value: 'seeker', label: 'Chasseur' }]}
-              onChange={(role) => run('role', () => act('lobby:setRole', { role }))}
-              tone={p.role === 'hider' ? 'cyan' : 'orange'}
-              ariaLabel="Changer mon rôle"
-            />
-          </div>
-        )}
-        {!isMe && manager && (
-          <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} title="Retirer du salon" aria-label={`Retirer ${p.displayName}`} onClick={() => run(`kick-${p.id}`, () => act('lobby:kick', { userId: p.id }))} disabled={busy === `kick-${p.id}`}>
-            <UserMinus size={16} />
-          </button>
-        )}
-      </div>
-    );
-  }
-
   return (
     <div className="lobby-panel" data-testid="lobby-panel">
       <section className="lobby-code-card card tight">
@@ -123,7 +126,7 @@ export function LobbyPanel() {
         </div>
         <div className="lobby-group">
           <div className="lobby-group-head"><span className="dot" style={{ background: 'var(--violet)' }} /> Game Master {gm ? '' : '· siège libre'}</div>
-          {gm ? <PlayerRow p={gm} /> : (
+          {gm ? <LobbyPlayerRow p={gm} meId={me.id} hostUserId={state.hostUserId} manager={manager} busy={busy} onRole={(role) => run('role', () => act('lobby:setRole', { role }))} onKick={() => run('kick-' + gm.id, () => act('lobby:kick', { userId: gm.id }))} /> : (
             <div className="lobby-empty">
               {me.role === 'hider' && state.settings.allowHiderGm ? (
                 <>
@@ -136,11 +139,11 @@ export function LobbyPanel() {
         </div>
         <div className="lobby-group">
           <div className="lobby-group-head"><span className="dot" style={{ background: 'var(--cyan)' }} /> Cacheurs · {hiders.length}</div>
-          {hiders.length ? hiders.map((p) => <PlayerRow key={p.id} p={p} />) : <div className="lobby-empty"><span className="small muted">Aucun cacheur — il en faut au moins 1.</span></div>}
+          {hiders.length ? hiders.map((p) => <LobbyPlayerRow key={p.id} p={p} meId={me.id} hostUserId={state.hostUserId} manager={manager} busy={busy} onRole={(role) => run('role', () => act('lobby:setRole', { role }))} onKick={() => run('kick-' + p.id, () => act('lobby:kick', { userId: p.id }))} />) : <div className="lobby-empty"><span className="small muted">Aucun cacheur — il en faut au moins 1.</span></div>}
         </div>
         <div className="lobby-group">
           <div className="lobby-group-head"><span className="dot" style={{ background: 'var(--orange)' }} /> Chasseurs · {seekers.length}</div>
-          {seekers.length ? seekers.map((p) => <PlayerRow key={p.id} p={p} />) : <div className="lobby-empty"><span className="small muted">Aucun chasseur — il en faut au moins 1.</span></div>}
+          {seekers.length ? seekers.map((p) => <LobbyPlayerRow key={p.id} p={p} meId={me.id} hostUserId={state.hostUserId} manager={manager} busy={busy} onRole={(role) => run('role', () => act('lobby:setRole', { role }))} onKick={() => run('kick-' + p.id, () => act('lobby:kick', { userId: p.id }))} />) : <div className="lobby-empty"><span className="small muted">Aucun chasseur — il en faut au moins 1.</span></div>}
         </div>
       </section>
 

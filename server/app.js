@@ -39,7 +39,8 @@ export async function createManhuntServer(options = {}) {
   manager.setIo(io);
 
   const { authRequired, resolveToken } = createAuthMiddleware({ db, jwtSecret: config.jwtSecret });
-  setupRealtime({ io, manager, resolveToken });
+  const getUserFreshStmt = db.prepare('SELECT * FROM users WHERE id = ?');
+  setupRealtime({ io, manager, resolveToken, getUserFresh: (id) => getUserFreshStmt.get(id) });
 
   const notifyUser = (userId, event, payload) => {
     io.to(`user:${userId}`).emit(event, payload);

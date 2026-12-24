@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { AlertOctagon, AlertTriangle, Check, CheckCircle2, Copy, Info, X } from 'lucide-react';
 import { useToast } from '../store/toast';
 import { ROLE_LABELS, type Role } from '../lib/types';
-import { serverAssetUrl } from '../lib/api';
 import { gravatarUrl } from '../lib/avatar';
+import { useAssetUrl } from '../lib/useAssetUrl';
 
 export function BrandMark({ size = 36 }: { size?: number }) {
   return (
@@ -38,7 +38,7 @@ export function Avatar({
   avatarUrl?: string | null; gravatarHash?: string | null;
 }) {
   const sizeClass = size === 'md' ? '' : size;
-  const uploaded = avatarUrl ? serverAssetUrl(avatarUrl) : null;
+  const uploaded = useAssetUrl(avatarUrl || null);
   const gravatar = gravatarHash ? gravatarUrl(gravatarHash, size === 'xl' ? 240 : size === 'lg' ? 160 : 128) : null;
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   useEffect(() => { setFailedSrc(null); }, [uploaded, gravatar]);

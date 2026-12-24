@@ -10,11 +10,13 @@ Dernière mise à jour : 24 décembre 2026.
 | Version | `1.0.0` (versionCode `1`) |
 | Capacitor | `9.2.1` (CLI, core, android, ios) |
 | WebView / contenu embarqué | `dist/` copié dans l'app, servi en `https://localhost` (Android) / `capacitor://localhost` (iOS) |
-| APK release | `release/Manhunt-Android-v1.0.0.apk` (signé, **frontend réel embarqué**, 6,4 Mo, testé sur émulateur Android 15) |
+| APK release | `release/Manhunt-Android-v1.0.0.apk` (signé, **frontend réel embarqué**, 6 665 476 octets, SHA-256 `4afe653ecd9726036d96213ff074433f608485a188e650613f9269f4ff0ccc87`, testé sur émulateur Android 15) |
+| IPA non signé | `release/Manhunt-iOS-unsigned.ipa` (3 340 786 octets) — construit avec succès par GitHub Actions macOS (run #51640862589, 2 min 31 s) |
+| Déploiement en ligne | `https://manhunt.hdbento.com` — LXC 122 `192.168.1.69:3000` derrière Nginx Proxy Manager (VPS OVH) + DNS Cloudflare — voir `docs/DEPLOYMENT.md` |
 | Projet iOS | `ios/App/App.xcodeproj` (SPM, sans Podfile) + workflow `.github/workflows/ios-unsigned-ipa.yml` |
 
 > ✅ **APK final** : `release/Manhunt-Android-v1.0.0.apk` embarque le frontend web réel
-> (React/Vite compilé, `assets/public/assets/index-*.js`, ~6,4 Mo). Il a été reconstruit avec
+> (React/Vite compilé, `assets/public/assets/index-*.js`, ~6,4 Mo : tuiles Esri, avatars/Gravatar, formulaires compatibles gestionnaires de mots de passe). Il a été reconstruit avec
 > `bash scripts/build-android.sh`, vérifié par `apksigner` / `aapt2`, puis **testé sur un émulateur
 > Android 15 (Pixel 7) via WebView DevTools** : configuration du serveur, inscription, géolocalisation
 > native Capacitor, salon, ping, taunt, chat, duo GPS et reprise de partie après redémarrage à froid.
@@ -478,6 +480,6 @@ Le frontend (`src/`, `public/` hors icônes), le backend (`server/`) et la confi
 - `zipalign -c -P 16 4` : OK (alignement 4 octets / pages 16 Ko) ; `unzip -t` : aucune erreur.
 - `dex` (R8) : `app.manhunt.game.MainActivity` et les surcharges
   `onPermissionRequest` / `onGeolocationPermissionsShowPrompt` sont présentes dans le dex.
-- **Non exécuté** : lancement sur un appareil ou émulateur Android réel (pas d'émulateur ici) —
-  le flux de permissions runtime (position, caméra, micro) et la connexion à un serveur LAN réel
-  restent à valider sur téléphone; compilation iOS (`xcodebuild`) non exécutable sur Linux (§4.1).
+- **Émulateur Android 15 (Pixel 7, KVM)** : APK release installé et testé via WebView DevTools (voir `docs/TEST-REPORT.md` §4.2) — configuration serveur, inscription, géolocalisation native, salon, ping, taunt, chat, duo GPS, reprise après redémarrage à froid.
+- **Compilation iOS réelle** : le workflow GitHub Actions `iOS unsigned IPA` a tourné avec succès sur `macos-latest` (2 min 31 s) et produit `Manhunt-iOS-unsigned.ipa` (binaire `App`, `Info.plist`, `public/assets/index-*.js` identique au build web courant) — artefact téléchargé dans `release/Manhunt-iOS-unsigned.ipa`.
+- **Reste à valider sur appareils physiques** : capteurs/GPS/caméra réels, signature de l'IPA avec un Apple ID gratuit via AltStore/SideStore (renouvellement 7 jours), test iPhone physique.

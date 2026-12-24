@@ -4,6 +4,7 @@ import {
   Sparkles, Swords, Timer, Trophy, UserCheck, Users, X, Zap,
 } from 'lucide-react';
 import { Avatar, EmptyState, RoleBadge } from '../components/ui';
+import { ProtectedImg } from '../components/ProtectedImg';
 import { useGame } from './context';
 import { formatDistance, formatDuration, formatRelative, formatTime, winnerLabel } from '../lib/format';
 import { mediaUrl } from '../lib/api';
@@ -189,7 +190,7 @@ export function EndedSummary() {
           <div className="eyebrow accent mb-8">// Photos des pings · {photos.length}</div>
           <div className="end-photo-strip">
             {photos.slice(-6).map((p) => (
-              <figure key={p.id}><img src={mediaUrl(p.photoMediaId!)} alt={`Photo de ${p.playerName}`} loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} /><figcaption className="tiny truncate">{p.playerName}</figcaption></figure>
+              <figure key={p.id}><ProtectedImg src={mediaUrl(p.photoMediaId!)} alt={`Photo de ${p.playerName}`} loading="lazy" onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }} /><figcaption className="tiny truncate">{p.playerName}</figcaption></figure>
             ))}
           </div>
         </section>

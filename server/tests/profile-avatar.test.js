@@ -127,6 +127,25 @@ test('profile pictures: PNG and animated GIF upload, public serving, replacement
   assert.equal(res.status, 404);
 });
 
+test('profile pictures: a socket opened before the upload still joins a new game with the fresh avatar (no stale handshake profile)', async (t) => {
+  const srv = await startTestServer();
+  t.after(() => srv.close());
+  const { baseUrl } = srv;
+  const reg = await register(baseUrl, 'stale_sock');
+  // Socket connects BEFORE the avatar exists (like the SPA connecting at login).
+  const sock = await connectSocket(baseUrl, reg.token);
+  const res = await api(baseUrl, '/api/auth/avatar', { method: 'POST', token: reg.token, form: formWith(PNG_1x1, 'late.png', 'image/png') });
+  assert.equal(res.status, 201);
+  const avatarUrl = res.data.user.avatarUrl;
+  const created = await api(baseUrl, '/api/games', { method: 'POST', token: reg.token, body: { name: 'Late Avatar', role: 'gm' } });
+  assert.equal(created.status, 201);
+  const ack = await sock.emitAck('game:join', { code: created.data.code });
+  assert.equal(ack.ok, true);
+  const me = ack.state.players.find((p) => p.id === reg.user.id);
+  assert.equal(me.avatarUrl, avatarUrl, 'game:join must refresh the user row from the database');
+  sock.disconnect();
+});
+
 test('profile pictures: JPEG and WebP magic bytes accepted', async (t) => {
   const srv = await startTestServer();
   t.after(() => srv.close());

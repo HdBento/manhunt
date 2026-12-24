@@ -7,26 +7,27 @@ Environnement : Debian 13 (x86_64), Node.js 24.24.0, Chromium (Playwright 1.66.1
 
 | Suite | Périmètre | Résultat |
 | --- | --- | --- |
-| Tests serveur (`npm run test:server`) | 37 tests d'intégration Node : API REST, Socket.IO, GameManager, médias chiffrés, persistance | ✅ **37 / 37** |
+| Tests serveur (`npm run test:server`) | **40 tests** d'intégration Node : API REST, Socket.IO, GameManager, médias chiffrés, persistance, **profils/Gravatar/avatars PNG-GIF-JPEG-WebP** | ✅ **40 / 40** |
 | Playwright Chromium (`playwright test --project=chromium`) | 3 scénarios fonctionnels (social, partie complète, PWA hors-ligne) + **14 tailles d'écran** | ✅ **17 / 17** |
 | Playwright WebKit Safari (`playwright test --project=webkit-ios`) | 3 iPhone (SE, 14 Pro, 15 Pro Max) : auth, accueil, salon, partie active, fin, historique | ✅ **3 / 3** |
+| **Smoke test production** `https://manhunt.hdbento.com` | Inscription, upload avatar, salon, tuiles Esri, WSS, ping, taunt, danger/reprise | ✅ **0 erreur** |
 | Total Playwright | 20 tests | ✅ **20 / 20** en 4,0 min |
 | Android natif (APK release) | Build, signature, contenu, installation et parcours réel sur émulateur Android 15 via WebView DevTools | ✅ validé |
-| iOS | Projet Xcode/SPM, Info.plist, assets, workflow IPA non signé, packaging | ✅ validé statiquement (compilation Xcode impossible sur Linux) |
+| iOS | Workflow GitHub Actions macOS : **compilation réussie**, IPA non signé `release/Manhunt-iOS-unsigned.ipa` ; tests UI WebKit/Safari | ✅ compilé par la CI (signature Apple ID gratuit/AltStore restant à faire côté iPhone) |
 | Build web / TypeScript | `tsc --noEmit` + `vite build` | ✅ 0 erreur |
 
 ---
 
-## 2. Tests d'intégration serveur — 37 / 37
+## 2. Tests d'intégration serveur — 40 / 40
 
 Commande : `npm run test:server` (`node --test server/tests/*.test.js`).
 
 ```
-ℹ tests 37
+ℹ tests 40
 ℹ suites 0
-ℹ pass 37
+ℹ pass 40
 ℹ fail 0
-ℹ duration_ms 6136.964858
+ℹ duration_ms 6206.70245
 ```
 
 Fichiers :
@@ -38,6 +39,7 @@ Fichiers :
 - `server/tests/duo.test.js` — **Duo GPS** : code, fusion pondérée à ≤ 40 m, précision améliorée, pings basés sur la position fusionnée, suspension au-delà de 40 m, séparation, codes expirés, unicité, reset.
 - `server/tests/danger-history.test.js` — danger/blessure/pause GM, révélation des positions, **rendez-vous = centroïde borné**, gel/décalage des timers à la reprise, reprise réservée au manager, fin de partie (y compris en pause), reset/rematch, historique, **persistance à travers un redémarrage serveur**.
 - `server/tests/comms-safety.test.js` — canaux de chat et confidentialité, taunts + rate-limit, vocal (join/leave/signal), **relais des flux vidéo uniquement vers les managers**, proximité/battement de cœur.
+- `server/tests/profile-avatar.test.js` — **e-mail → hash Gravatar SHA-256** (e-mail privé, hash public), validation e-mail, mise à jour/effacement ; **upload PNG, GIF animé (octets conservés), JPEG, WebP**, refus SVG/HTML et fichiers > 5 Mo, remplacement (ancien fichier supprimé), suppression, propagation de l'avatar dans l'état de jeu en direct. 3 tests.
 
 ---
 
@@ -81,7 +83,7 @@ GM sur desktop 1440×900, cacheur sur iPhone 14 Pro (390×844), chasseur sur Pix
 1. Création du salon via l'UI, géolocalisation, code à 6 caractères, captures desktop/mobile.
 2. Connexion des deux mobiles via le formulaire « Rejoindre avec un code » (rôle chasseur pour l'un).
 3. Réglages GM aux sliders : cachette 0 s, fréquence 10 s, rayon de tag 30 m, périmètre 400 m.
-4. Démarrage ; cartes Leaflet chargées avec tuiles OSM assombries, 3 marqueurs joueurs chez le GM, géoloc live envoyée.
+4. Démarrage ; cartes Leaflet chargées avec **tuiles Esri World Dark Gray Canvas**, 3 marqueurs joueurs chez le GM, géoloc live envoyée.
 5. **Duo GPS** : génération du code côté cacheur, acceptation côté chasseur → « Fusion active · ±6 m », « 2 📱 fusionnés ».
 6. **Voice chat** : les deux mobiles rejoignent, chacun voit l'autre « connecté · audio en direct » (RTCPeerConnection établi), mute, sortie.
 7. **Ping photo** : note + photo jointe → upload chiffré → ping visible chez le chasseur → clic sur le ping → photo déchiffrée affichée (`naturalWidth > 0`).
@@ -97,10 +99,20 @@ GM sur desktop 1440×900, cacheur sur iPhone 14 Pro (390×844), chasseur sur Pix
 
 Captures associées : `docs/screenshots/desktop-*.jpg`, `mobile-*.jpg`.
 
+### 3.1 bis Scénario 01 — auth, profil, avatars, mots de passe, amis, groupes
+
+- **Mots de passe** : formulaires `login` et `register` distincts (l'un retiré du DOM quand l'autre est affiché), `method=post`, `action=/api/auth/login|register`, `name=username|password|email`, `autocomplete=username|current-password|new-password|email` — vérifiés par assertions.
+- **Inscription UI avec e-mail** : le hash Gravatar SHA-256 apparaît dans l'URL `https://www.gravatar.com/avatar/<hash>` ; route Playwright simulant un Gravatar existant → l'avatar affiché est bien `<img data-avatar-source="gravatar">`.
+- **Upload GIF animé** : 1×1 GIF valide accepté, image affichée, source `uploaded`.
+- **Upload PNG** (icône 192 px) : remplace le GIF, `naturalWidth === 192`, URL `/api/avatars/<id>?v=…` ; l'avatar importé est ensuite visible chez l'ami (Bob) dans sa liste d'amis ; l'ami sans e-mail/avatar conserve l'avatar de base.
+- **Suppression** → retour Gravatar ; **Gravatar cassé** (réponse invalide) → fallback automatique sur l'avatar de base (emoji + couleur, aucune `<img>`).
+- **Groupes** : création avec ami, chat bidirectionnel, sortie puis ré-entrée par code d'invitation.
+- Mode nuit + capture `desktop-profile-night.jpg` (photo importée, badge « Photo importée », champ e-mail).
+
 ### 3.2 Scénario 03 — PWA hors-ligne
 
 - Manifest `standalone`, 3 icônes + apple-touch-icon servis.
-- Service worker actif et contrôlant la page ; caches `manhunt-v1.0.0-shell` (7 entrées) et `manhunt-v1.0.0-tiles` (12 tuiles après chargement de la carte).
+- Service worker actif et contrôlant la page ; caches `manhunt-v1.0.0-shell` (7 entrées) et `manhunt-v1.0.0-tiles` (tuiles Esri mises en cache après chargement de la carte).
 - Passage hors-ligne (`context.setOffline(true)`) + rechargement : l'application se charge depuis le cache, la bannière « Hors-ligne — dernier état connu affiché » apparaît, le code du salon est restauré depuis le cache, la carte reste peinte avec les tuiles en cache, les actions sont désactivées.
 - Retour en ligne : reconnexion socket, bannières retirées, message de chat envoyé et reçu.
 - Capture : `docs/screenshots/mobile-offline.jpg`.
@@ -136,7 +148,7 @@ Projet Playwright `webkit-ios` (moteur WebKit, user-agent Safari iPhone 18, `isM
 | iPhone 14 Pro | 393×852 | ✅ | idem |
 | iPhone 15 Pro Max | 430×932 | ✅ | idem |
 
-Un bug réel a été détecté et corrigé grâce à WebKit : le filtre CSS sombre appliqué au pane Leaflet n'était pas peint par Safari. Le filtre est désormais appliqué directement aux `<img class="leaflet-tile">` avec une spécificité suffisante (`!important` face au `filter: inherit` de Leaflet) ; les cartes sont sombres sur Chromium, WebKit et Android WebView. Captures : `docs/screenshots/webkit-iphone-*.jpg`.
+Les tuiles **Esri Dark Gray** sont nativement sombres (plus de filtre d'inversion CSS dépendant du moteur de rendu) ; un léger filtre de teinte est appliqué directement aux `<img class="leaflet-tile">`. Les cartes sont sombres et lisibles sur Chromium, WebKit et Android WebView. Captures : `docs/screenshots/webkit-iphone-*.jpg`.
 
 ---
 

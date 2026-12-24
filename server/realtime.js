@@ -1,7 +1,7 @@
 import { GameError } from './gameConstants.js';
 import { addOnline, removeOnline } from './presence.js';
 
-export function setupRealtime({ io, manager, resolveToken }) {
+export function setupRealtime({ io, manager, resolveToken, getUserFresh = null }) {
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token || socket.handshake.query?.token;
     const user = resolveToken(token);
@@ -13,6 +13,14 @@ export function setupRealtime({ io, manager, resolveToken }) {
 
   io.on('connection', (socket) => {
     const user = socket.data.userRow;
+    // Always read the latest profile row before joining a game: the socket may have been opened before an avatar upload or email change.
+    const freshUser = () => {
+      if (typeof getUserFresh === 'function') {
+        const row = getUserFresh(user.id);
+        if (row) socket.data.userRow = row;
+      }
+      return socket.data.userRow;
+    };
     socket.join(`user:${user.id}`);
     const becameOnline = addOnline(user.id);
     if (becameOnline) io.emit('presence:update', { userId: user.id, online: true });
@@ -88,7 +96,8 @@ export function setupRealtime({ io, manager, resolveToken }) {
         throw new GameError('Partie introuvable. Vérifie le code.');
       }
       if (socket.data.gameId && socket.data.gameId !== game.id) leaveCurrentGame(true);
-      manager.joinGame({ game, user, socketId: socket.id, role: payload.role });
+      const currentUser = freshUser();
+      manager.joinGame({ game, user: currentUser, socketId: socket.id, role: payload.role });
       socket.data.gameId = game.id;
       socket.join(`game:${game.id}`);
       socket.join(`guser:${game.id}:${user.id}`);

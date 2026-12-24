@@ -7,6 +7,7 @@ import { formatDistance } from '../lib/format';
 import { haversineMeters } from '../lib/geo';
 import { serverAssetUrl } from '../lib/api';
 import { gravatarUrl } from '../lib/avatar';
+import { needsBlobProxy } from '../lib/useAssetUrl';
 
 export type PickMode = 'hub' | 'meeting' | 'sim' | null;
 
@@ -27,7 +28,9 @@ function roleClass(role: Role): string {
 function makePlayerEl(p: Player, meId: string, opts: { self?: boolean; sim?: boolean; heading?: number | null } = {}): HTMLElement {
   const root = el('div', `mp role-${roleClass(p.role)} ${opts.self ? 'self' : ''} ${opts.sim ? 'sim' : ''} ${p.connected === false && !opts.self ? 'off' : ''}`);
   const pin = el('div', 'mp-pin');
-  const avatarSrc = p.avatarUrl ? serverAssetUrl(p.avatarUrl) : p.gravatarHash ? gravatarUrl(p.gravatarHash, 96) : null;
+  let avatarSrc = p.avatarUrl ? serverAssetUrl(p.avatarUrl) : p.gravatarHash ? gravatarUrl(p.gravatarHash, 96) : null;
+  // Mixed-content workaround for uploaded avatars on native apps using a LAN HTTP server: keep the emoji pin on the map.
+  if (needsBlobProxy(avatarSrc)) avatarSrc = null;
   if (avatarSrc) {
     const img = el('img', 'mp-emoji-img');
     img.src = avatarSrc; img.alt = ''; img.draggable = false;

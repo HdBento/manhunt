@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CalendarDays, Clock, History, MapPin, Route, Trophy, Users } from 'lucide-react';
 import { Avatar, EmptyState, Modal, RoleBadge, Spinner } from '../components/ui';
+import { ProtectedImg } from '../components/ProtectedImg';
 import TrailMap from '../components/TrailMap';
 import { api, mediaUrl } from '../lib/api';
 import type { HistoryGame } from '../lib/types';
@@ -125,7 +126,7 @@ function HistoryDetail({ game }: { game: HistoryGame }) {
           <div className="photo-grid">
             {photos.map((p) => (
               <figure key={p.id} className="photo-card">
-                <img src={mediaUrl(p.photoMediaId!)} alt={`Photo de ${p.playerName}`} loading="lazy" />
+                <ProtectedImg src={mediaUrl(p.photoMediaId!)} alt={`Photo de ${p.playerName}`} loading="lazy" />
                 <figcaption><strong>{p.playerName}</strong><span>{p.note || 'Sans note'}</span></figcaption>
               </figure>
             ))}

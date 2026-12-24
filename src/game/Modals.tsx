@@ -7,6 +7,7 @@ import { Avatar, Modal, RoleBadge, Toggle } from '../components/ui';
 import { useGame } from './context';
 import { acquireCameraStream, cameraErrorMessage, newStreamId, pickVideoMime, startChunkedStream, stopStreamTracks, type ChunkStreamer } from '../lib/camera';
 import { mediaUrl, uploadMedia } from '../lib/api';
+import { useAssetUrl } from '../lib/useAssetUrl';
 import { formatClock, formatRelative, formatTime } from '../lib/format';
 import { PING_REASON_LABELS, type MediaMeta, type Ping } from '../lib/types';
 import { toast } from '../store/toast';
@@ -14,6 +15,7 @@ import { toast } from '../store/toast';
 /* ───────────────────────── Ping detail ───────────────────────── */
 export function PingDetailModal({ ping, onClose }: { ping: Ping | null; onClose: () => void }) {
   const { now } = useGame();
+  const photoSrc = useAssetUrl(ping?.photoMediaId ? mediaUrl(ping.photoMediaId) : null);
   return (
     <Modal open={!!ping} onClose={onClose} eyebrow="// Ping" title={ping ? `${ping.kind === 'precise' ? 'Position exacte' : 'Zone approximative'} · ${ping.playerName}` : ''} size="narrow">
       {ping && (
@@ -25,9 +27,11 @@ export function PingDetailModal({ ping, onClose }: { ping: Ping | null; onClose:
           </div>
           {ping.note && <p className="small" style={{ whiteSpace: 'pre-wrap' }}>« {ping.note} »</p>}
           {ping.photoMediaId ? (
-            <a href={mediaUrl(ping.photoMediaId)} target="_blank" rel="noreferrer" className="ping-photo-link">
-              <img src={mediaUrl(ping.photoMediaId)} alt={`Photo jointe au ping de ${ping.playerName}`} className="ping-photo-full" data-testid="ping-detail-photo" />
-            </a>
+            photoSrc ? (
+              <a href={photoSrc} target="_blank" rel="noreferrer" className="ping-photo-link">
+                <img src={photoSrc} alt={`Photo jointe au ping de ${ping.playerName}`} className="ping-photo-full" data-testid="ping-detail-photo" />
+              </a>
+            ) : <div className="row gap-8 small faint"><span className="spinner" /> Chargement de la photo chiffrée…</div>
           ) : <div className="small faint">Aucune photo jointe à ce ping.</div>}
           <div className="tiny muted mono"><MapPin size={12} /> {ping.lat.toFixed(5)}, {ping.lng.toFixed(5)}</div>
         </div>
