@@ -2,81 +2,82 @@
   
   <defs>
     <radialGradient id="sbgGlow" cx="50%" cy="46%" r="62%">
-      <stop offset="0" stop-color="#112530"/>
-      <stop offset="0.5" stop-color="#0b131b"/>
-      <stop offset="1" stop-color="#090b0f"/>
+      <stop offset="0" stop-color="#122334"/>
+      <stop offset="0.54" stop-color="#0b111a"/>
+      <stop offset="1" stop-color="#080b10"/>
     </radialGradient>
-    <radialGradient id="ssweep" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="330">
-      <stop offset="0.08" stop-color="#35e0ff" stop-opacity="0.46"/>
-      <stop offset="0.6" stop-color="#35e0ff" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="#35e0ff" stop-opacity="0.02"/>
+    <radialGradient id="scoreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ff7a47" stop-opacity="0.92"/>
+      <stop offset="0.65" stop-color="#ff5a1f" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#ff5a1f" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="sbar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#ff5a1f"/>
-      <stop offset="1" stop-color="#35e0ff"/>
+    <linearGradient id="sneedle" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="279.74" y2="-218.56">
+      <stop offset="0" stop-color="#35e0ff" stop-opacity="0.45"/>
+      <stop offset="0.65" stop-color="#9ef3ff" stop-opacity="0.94"/>
+      <stop offset="1" stop-color="#ebfdff" stop-opacity="1"/>
     </linearGradient>
+    <clipPath id="sscopeClip">
+      <circle cx="0" cy="0" r="355"/>
+    </clipPath>
   </defs>
-  <rect width="2732" height="2732" fill="#090b0f"/>
-  <rect width="2732" height="2732" fill="url(#sbgGlow)" opacity="0.95"/>
-
-  <!-- radar de fond -->
-  <g fill="none" stroke="#35e0ff" stroke-width="3">
-    <circle cx="1366" cy="1112" r="560" stroke-opacity="0.07"/>
-    <circle cx="1366" cy="1112" r="800" stroke-opacity="0.055"/>
-    <circle cx="1366" cy="1112" r="1040" stroke-opacity="0.04"/>
-    <circle cx="1366" cy="1112" r="1280" stroke-opacity="0.028"/>
-    <line x1="86" y1="1112" x2="2646" y2="1112" stroke-opacity="0.035"/>
-    <line x1="1366" y1="-168" x2="1366" y2="2392" stroke-opacity="0.035"/>
+  <rect width="2732" height="2732" fill="#080b10"/>
+  <g fill="none" stroke="#35e0ff" stroke-width="2.5">
+    <circle cx="1366" cy="1366" r="540" stroke-opacity="0.06"/>
+    <circle cx="1366" cy="1366" r="820" stroke-opacity="0.04"/>
+    <circle cx="1366" cy="1366" r="1100" stroke-opacity="0.025"/>
   </g>
-
-  <!-- halo -->
-  <circle cx="1366" cy="1112" r="430" fill="#35e0ff" fill-opacity="0.045"/>
-
-  <!-- mark -->
-  <g transform="translate(1366 1112) scale(0.98)">
+  <g transform="translate(1366 1366) scale(0.86)">
   <g>
-    
-    <!-- balayage radar (quadrant supérieur droit) -->
-    <path d="M 0 0 L 108.8 -298.9 A 318 318 0 0 1 311.0 -66.1 Z" fill="url(#ssweep)"/>
-    <line x1="26" y1="-5.6" x2="314" y2="-67.2" stroke="#35e0ff" stroke-opacity="0.92" stroke-width="6" stroke-linecap="round"/>
-    <!-- échos radar -->
-    <circle cx="214" cy="-156" r="24" fill="#35e0ff" fill-opacity="0.16"/>
-    <circle cx="214" cy="-156" r="8.5" fill="#35e0ff"/>
-    
-    <circle cx="-196" cy="-190" r="33" fill="none" stroke="#ff5a1f" stroke-width="5" stroke-opacity="0.8"/>
-    <circle cx="-196" cy="-190" r="13" fill="#ff5a1f"/>
+    <!-- Fond scope radar -->
+    <circle cx="0" cy="0" r="355" fill="#070c13" fill-opacity="0.88"/>
 
-    <!-- œil -->
-    <path d="M -256 0 C -168 -152 168 -152 256 0 C 168 152 -168 152 -256 0 Z"
-          fill="#0a1118" stroke="#35e0ff" stroke-width="26" stroke-linejoin="round"/>
-    <circle r="88" fill="none" stroke="#ff5a1f" stroke-width="24"/>
-    <circle r="42" fill="#ff5a1f"/>
-    <circle cx="-15" cy="-15" r="9" fill="#35e0ff"/>
+    <!-- Anneaux concentriques -->
+    <circle cx="0" cy="0" r="250" fill="none" stroke="#35e0ff" stroke-opacity="0.24" stroke-width="11" stroke-dasharray="28 36"/>
+    <circle cx="0" cy="0" r="145" fill="none" stroke="#35e0ff" stroke-opacity="0.2" stroke-width="10"/>
 
-    <!-- anneau réticule segmenté (4 ouvertures cardinales) -->
-    <circle r="340" fill="none" stroke="#ff5a1f" stroke-width="30"
-            pathLength="1920" stroke-dasharray="420 60" stroke-dashoffset="450"/>
-
-    <!-- branches du réticule -->
-    <g stroke="#35e0ff" stroke-width="18" stroke-linecap="round">
-      <line x1="0" y1="-294" x2="0" y2="-396"/>
-      <line x1="0" y1="294" x2="0" y2="396"/>
-      <line x1="294" y1="0" x2="396" y2="0"/>
-      <line x1="-294" y1="0" x2="-396" y2="0"/>
+    <!-- Réticules intérieurs -->
+    <g stroke="#35e0ff" stroke-opacity="0.22" stroke-width="10" stroke-linecap="round">
+      <line x1="0" y1="-345" x2="0" y2="-165"/>
+      <line x1="0" y1="165" x2="0" y2="345"/>
+      <line x1="-345" y1="0" x2="-165" y2="0"/>
+      <line x1="165" y1="0" x2="345" y2="0"/>
     </g>
+
+    
+    <g clip-path="url(#sscopeClip)">
+      <!-- Traînée phosphorée strictement DERRIÈRE l'aiguille de tête (leadDeg = 52°, décroissance [-20° -> 52°]) -->
+      <path d="M 0 0 L -121.42 -333.59 A 355 355 0 0 1 24.76 -354.14 Z" fill="#35e0ff" fill-opacity="0.06"/>
+      <path d="M 0 0 L 24.76 -354.14 A 355 355 0 0 1 144.39 -324.31 Z" fill="#35e0ff" fill-opacity="0.14"/>
+      <path d="M 0 0 L 144.39 -324.31 A 355 355 0 0 1 232.9 -267.92 Z" fill="#35e0ff" fill-opacity="0.27"/>
+      <path d="M 0 0 L 232.9 -267.92 A 355 355 0 0 1 279.74 -218.56 Z" fill="#9ef3ff" fill-opacity="0.46"/>
+
+      <!-- Aiguille lumineuse verrouillée sur le bord avant (52°) -->
+      <line x1="0" y1="0" x2="279.74" y2="-218.56" stroke="url(#sneedle)" stroke-width="20" stroke-linecap="round"/>
+      <circle cx="273.44" cy="-213.63" r="18" fill="#ebfdff"/>
+
+      <!-- Écho NE fraîchement balayé -->
+      <circle cx="150.84" cy="-193.06" r="50" fill="#35e0ff" fill-opacity="0.22"/>
+      <circle cx="150.84" cy="-193.06" r="22" fill="#9ef3ff"/>
+    </g>
+
+    <!-- Écho chasseur SO -->
+    <circle cx="-191.03" cy="197.82" r="38" fill="none" stroke="#ff5a1f" stroke-width="6" stroke-opacity="0.65"/>
+    <circle cx="-191.03" cy="197.82" r="15" fill="#ff5a1f"/>
+
+    <!-- Lunette boussole segmentée (4 quadrants géométriques explicites, identiques dans librsvg et navigateurs) -->
+    <g fill="none" stroke="#ff5a1f" stroke-width="40" stroke-linecap="round"><path d="M 83.23 -360.52 A 370 370 0 0 1 360.52 -83.23"/><path d="M 360.52 83.23 A 370 370 0 0 1 83.23 360.52"/><path d="M -83.23 360.52 A 370 370 0 0 1 -360.52 83.23"/><path d="M -360.52 -83.23 A 370 370 0 0 1 -83.23 -360.52"/></g>
+
+    <!-- Repères cardinaux E/S/O + chevron Nord orange -->
+    <g stroke="#f4f6fa" stroke-width="22" stroke-linecap="round">
+      <line x1="0" y1="295" x2="0" y2="395"/>
+      <line x1="-395" y1="0" x2="-295" y2="0"/>
+      <line x1="295" y1="0" x2="395" y2="0"/>
+    </g>
+    <path d="M 0 -428 L 52 -324 L 0 -348 L -52 -324 Z" fill="#ff7a47"/>
+
+    <!-- Noyau cible verrouillée -->
+    <circle cx="0" cy="0" r="108" fill="url(#scoreGlow)"/>
+    <circle cx="0" cy="0" r="76" fill="#090e15" fill-opacity="0.9" stroke="#ff5a1f" stroke-width="22"/>
+    <circle cx="0" cy="0" r="29" fill="#f4f6fa"/>
   </g></g>
-
-  <!-- wordmark -->
-  <g transform="translate(971.6 1684) scale(1.16) translate(8 0)"><g transform="translate(0 0)" fill="none" stroke="#f4f6f9" stroke-width="16" stroke-linejoin="miter" stroke-linecap="butt"><path d="M0 100 V0 L32 54 L64 0 V100"/></g><g transform="translate(100 0)" fill="none" stroke="#f4f6f9" stroke-width="16" stroke-linejoin="miter" stroke-linecap="butt"><path d="M0 100 L32 0 L64 100"/><path d="M11 68 H53"/></g><g transform="translate(200 0)" fill="none" stroke="#f4f6f9" stroke-width="16" stroke-linejoin="miter" stroke-linecap="butt"><path d="M0 100 V0 L64 100 V0"/></g><g transform="translate(300 0)" fill="none" stroke="#ff5a1f" stroke-width="16" stroke-linejoin="miter" stroke-linecap="butt"><path d="M0 0 V100"/><path d="M64 0 V100"/><path d="M0 50 H64"/></g><g transform="translate(400 0)" fill="none" stroke="#ff5a1f" stroke-width="16" stroke-linejoin="miter" stroke-linecap="butt"><path d="M0 0 V100 H64 V0"/></g><g transform="translate(500 0)" fill="none" stroke="#ff5a1f" stroke-width="16" stroke-linejoin="miter" stroke-linecap="butt"><path d="M0 100 V0 L64 100 V0"/></g><g transform="translate(600 0)" fill="none" stroke="#ff5a1f" stroke-width="16" stroke-linejoin="miter" stroke-linecap="butt"><path d="M0 0 H64"/><path d="M32 0 V100"/></g></g>
-
-  <!-- barre d'accent bicolore -->
-  <rect x="971.6" y="1856" width="380.4" height="10" fill="#ff5a1f"/>
-  <rect x="1380" y="1856" width="380.4" height="10" fill="#35e0ff"/>
-  <circle cx="1366" cy="1861" r="9" fill="#f4f6f9"/>
-
-  <!-- échos décoratifs sous la barre -->
-  <g>
-    <rect x="971.6" y="1900" width="126.208" height="4" fill="#f4f6f9" fill-opacity="0.28"/>
-    <rect x="1634.192" y="1900" width="126.208" height="4" fill="#f4f6f9" fill-opacity="0.28"/>
-  </g>
 </svg>

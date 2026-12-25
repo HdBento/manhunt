@@ -3,6 +3,9 @@ import { io, type Socket } from 'socket.io-client';
 
 export const BASE_URL = process.env.E2E_BASE_URL || 'http://127.0.0.1:3100';
 export const ROOT = new URL('../../', import.meta.url).pathname;
+export const ARTIFACT_SHOTS = '/root/.gemini/antigravity-cli/brain/a53f6a9f-7abb-40ce-88fc-3db33f151250/screenshots';
+export const OFFLINE_TILE_CACHE = 'manhunt-v2.1.0-tiles';
+export const OFFLINE_TTS_CACHE = 'manhunt-v2.1.0-tts';
 
 export const uid = (prefix = 'u') => `${prefix}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -47,6 +50,8 @@ export interface OpenPageOptions {
   media?: boolean;
   userAgent?: string;
   deviceScaleFactor?: number;
+  showSplash?: boolean;
+  initialTheme?: 'dark' | 'light' | 'night';
 }
 
 export interface UserPage {
@@ -75,11 +80,19 @@ export async function openUserPage(browser: Browser, user: ApiUser, opts: OpenPa
       : {}),
   });
   await context.addInitScript(
-    ({ token, user: u }) => {
+    ({ token, user: u, showSplash, initialTheme }) => {
       localStorage.setItem('mh_token', token);
       localStorage.setItem('mh-auth', JSON.stringify({ state: { token, user: u }, version: 0 }));
+      if (!showSplash) localStorage.setItem('mh_skip_splash', '1');
+      if (initialTheme) {
+        try {
+          const prev = JSON.parse(localStorage.getItem('mh-prefs') || '{}');
+          const nextState = { ...(prev.state || {}), theme: initialTheme, nightMode: initialTheme === 'night' };
+          localStorage.setItem('mh-prefs', JSON.stringify({ state: nextState, version: prev.version ?? 0 }));
+        } catch { /* ignore */ }
+      }
     },
-    { token: user.token, user: user.user },
+    { token: user.token, user: user.user, showSplash: !!opts.showSplash, initialTheme: opts.initialTheme },
   );
   const page = await context.newPage();
   const errors: string[] = [];
@@ -162,4 +175,46 @@ export async function expectNoPageErrors(errors: string[], label = '') {
 export async function openGmTab(page: Page, mobile: boolean) {
   await page.locator(`[data-testid="${mobile ? 'gtab-gm' : 'rtab-gm'}"]`).click();
   await expect(page.locator('[data-testid="gm-panel"]')).toBeVisible();
+}
+
+export async function expandSettingsSection(page: Page, sectionId: string) {
+  const head = page.locator(`[data-testid="settings-section-${sectionId}"] .settings-head`);
+  await head.scrollIntoViewIfNeeded();
+  const expanded = await head.getAttribute('aria-expanded');
+  if (expanded !== 'true') {
+    await head.click();
+    await page.waitForTimeout(180);
+  }
+}
+
+export async function countMapRepresentedPlayers(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const singles = document.querySelectorAll('.map-view .mp').length;
+    let stacked = 0;
+    document.querySelectorAll('.map-view .mp-stack .mp-stack-count').forEach((badge) => {
+      const n = parseInt((badge.textContent || '').replace(/[^0-9]/g, ''), 10);
+      stacked += Number.isFinite(n) ? 1 + n : 2;
+    });
+    return singles + stacked;
+  });
+}
+
+/** Wait until the map container (MapLibre GL JS 3D or Leaflet fallback) is ready and painted. */
+export async function waitForMapReady(page: Page, timeout = 12_000): Promise<'maplibre' | 'leaflet'> {
+  const mapEl = page.locator('[data-testid="game-map"]');
+  await expect(mapEl).toBeVisible({ timeout });
+  await expect(mapEl).toHaveAttribute('data-map-ready', 'true', { timeout });
+  const engine = (await mapEl.getAttribute('data-map-engine')) === 'leaflet' ? 'leaflet' : 'maplibre';
+  if (engine === 'maplibre') {
+    await expect(mapEl.locator('.maplibregl-canvas')).toBeVisible({ timeout });
+  } else {
+    await expect.poll(() => mapEl.locator('.leaflet-tile-loaded').count(), { timeout }).toBeGreaterThan(0);
+  }
+  return engine;
+}
+
+/** Assert there are no WebGL or MapLibre fatal errors in captured browser console messages. */
+export function expectNoWebGLErrors(errors: string[], label = '') {
+  const bad = errors.filter((e) => /webgl|shader|maplibre|GL_INVALID|CONTEXT_LOST/i.test(e));
+  expect(bad, `unexpected WebGL/MapLibre errors on ${label}: ${bad.join('\n')}`).toEqual([]);
 }

@@ -2,20 +2,26 @@ package app.manhunt.game;
 
 import android.Manifest;
 import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.view.View;
+import android.view.Window;
 import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.Keep;
 import androidx.core.content.ContextCompat;
 import androidx.core.splashscreen.SplashScreen;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.Bridge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
@@ -44,11 +50,11 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class MainActivity extends BridgeActivity {
 
-    /** Durée minimale du splash natif (masque le chargement des polices / premier rendu React). */
-    private static final long SPLASH_MIN_DURATION_MS = 500L;
+    /** Durée minimale du splash natif (courte pour un relais fluide vers StartupSplash React). */
+    private static final long SPLASH_MIN_DURATION_MS = 220L;
 
     /** Durée maximale du splash natif si la WebView ne signale pas son premier rendu. */
-    private static final long SPLASH_MAX_DURATION_MS = 1800L;
+    private static final long SPLASH_MAX_DURATION_MS = 1400L;
 
     private final AtomicBoolean pagePainted = new AtomicBoolean(false);
     private final AtomicBoolean splashReleased = new AtomicBoolean(false);
@@ -132,6 +138,44 @@ public class MainActivity extends BridgeActivity {
         Bridge bridge = getBridge();
         if (bridge != null && bridge.getWebView() != null) {
             bridge.getWebView().setWebChromeClient(new ManhuntChromeClient(bridge));
+            bridge.getWebView().addJavascriptInterface(new ManhuntChromeBridge(), "ManhuntChrome");
+        }
+    }
+
+    /**
+     * Synchronise le fond du decorView et la teinte des barres système (Android 15 edge-to-edge)
+     * lors du changement de thème Clair / Sombre / Nuit.
+     */
+    @Keep
+    private final class ManhuntChromeBridge {
+
+        @Keep
+        @JavascriptInterface
+        public void setChromeColor(final String hex, final boolean lightBars) {
+            if (hex == null || !hex.matches("^#[0-9a-fA-F]{6}$")) {
+                return;
+            }
+            final int parsed;
+            try {
+                parsed = Color.parseColor(hex);
+            } catch (IllegalArgumentException ignored) {
+                return;
+            }
+            runOnUiThread(() -> {
+                Window window = getWindow();
+                if (window == null) {
+                    return;
+                }
+                View decor = window.getDecorView();
+                if (decor != null) {
+                    decor.setBackgroundColor(parsed);
+                    WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(window, decor);
+                    if (controller != null) {
+                        controller.setAppearanceLightStatusBars(lightBars);
+                        controller.setAppearanceLightNavigationBars(lightBars);
+                    }
+                }
+            });
         }
     }
 

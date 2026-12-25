@@ -39,6 +39,8 @@ export function loadConfig(overrides = {}) {
   fs.mkdirSync(uploadsDir, { recursive: true });
   const avatarsDir = path.join(dataDir, 'avatars');
   fs.mkdirSync(avatarsDir, { recursive: true });
+  const ttsCacheDir = path.join(dataDir, 'tts-cache');
+  fs.mkdirSync(ttsCacheDir, { recursive: true });
 
   const jwtSecret = overrides.jwtSecret || process.env.JWT_SECRET || 'manhunt-dev-jwt-secret-change-me-in-production';
   const mediaKey = deriveKey(overrides.mediaKey || process.env.MEDIA_ENCRYPTION_KEY);
@@ -50,6 +52,7 @@ export function loadConfig(overrides = {}) {
     dataDir,
     uploadsDir,
     avatarsDir,
+    ttsCacheDir,
     dbPath: path.join(dataDir, 'manhunt.db'),
     port: overrides.port ?? Number(process.env.PORT || 3000),
     jwtSecret,
@@ -59,5 +62,16 @@ export function loadConfig(overrides = {}) {
     authRateLimit: overrides.authRateLimit ?? (env !== 'test'),
     serveWeb: overrides.serveWeb ?? true,
     publicUrl: process.env.PUBLIC_URL || '',
+    speechifyApiKey: overrides.speechifyApiKey ?? (process.env.SPEECHIFY_API_KEY || ''),
+    speechifyApiUrl: overrides.speechifyApiUrl || process.env.SPEECHIFY_API_URL || 'https://api.sws.speechify.com/v1/audio/speech',
+    speechifyVoicesUrl: overrides.speechifyVoicesUrl || process.env.SPEECHIFY_VOICES_URL || 'https://api.sws.speechify.com/v1/voices',
+    speechifyModel: overrides.speechifyModel || process.env.SPEECHIFY_MODEL || 'simba-3.5',
+    speechifyVoiceFr: overrides.speechifyVoiceFr ?? (process.env.SPEECHIFY_VOICE_FR || ''),
+    speechifyVoiceEn: overrides.speechifyVoiceEn ?? (process.env.SPEECHIFY_VOICE_EN || ''),
+    speechifyVoiceZh: overrides.speechifyVoiceZh ?? (process.env.SPEECHIFY_VOICE_ZH || ''),
+    speechifyVoiceMale: overrides.speechifyVoiceMale ?? (process.env.SPEECHIFY_VOICE_MALE || ''),
+    speechifyVoiceFemale: overrides.speechifyVoiceFemale ?? (process.env.SPEECHIFY_VOICE_FEMALE || ''),
+    speechifyDefaultGender: overrides.speechifyDefaultGender ?? (process.env.SPEECHIFY_DEFAULT_GENDER || 'female'),
+    ttsPackDir: overrides.ttsPackDir || path.join(ROOT, 'server', 'assets', 'tts-pack'),
   };
 }

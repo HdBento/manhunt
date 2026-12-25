@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Check, Search, UserMinus, UserPlus, Users, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, Search, UserMinus, UserPlus, Users, UsersRound, X } from 'lucide-react';
 import { Avatar, EmptyState, Spinner } from '../components/ui';
 import { api } from '../lib/api';
 import type { FriendEntry, FriendsData, User } from '../lib/types';
@@ -10,6 +10,7 @@ interface FriendsPanelProps {
   data: FriendsData | null;
   loading: boolean;
   reload: () => Promise<void>;
+  onOpenGroups?: () => void;
 }
 
 interface SearchUser extends User {
@@ -17,7 +18,7 @@ interface SearchUser extends User {
   relationship: 'none' | 'friends' | 'incoming' | 'outgoing';
 }
 
-export function FriendsPanel({ data, loading, reload }: FriendsPanelProps) {
+export function FriendsPanel({ data, loading, reload, onOpenGroups }: FriendsPanelProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchUser[]>([]);
   const [searching, setSearching] = useState(false);
@@ -105,9 +106,16 @@ export function FriendsPanel({ data, loading, reload }: FriendsPanelProps) {
         <div>
           <span className="eyebrow accent">// Réseau</span>
           <h2>Tes amis</h2>
-          <p className="muted small mt-4">Ajoute tes coéquipiers, retrouve-les en ligne et invite-les dans tes groupes.</p>
+          <p className="muted small mt-4">Ajoute tes coéquipiers, retrouve-les en ligne et rassemble-les en escouades dans tes groupes.</p>
         </div>
-        <span className="pill lime"><Users size={13} /> {friends.filter((f) => f.online).length} en ligne / {friends.length}</span>
+        <div className="row gap-8 wrap">
+          {friends.length > 0 && onOpenGroups && (
+            <button type="button" className="btn btn-sm btn-outline-cyan" onClick={onOpenGroups}>
+              <UsersRound size={14} /> Former un groupe
+            </button>
+          )}
+          <span className="pill lime"><Users size={13} /> {friends.filter((f) => f.online).length} en ligne / {friends.length}</span>
+        </div>
       </div>
 
       <div className="card tight add-friend-card">
@@ -212,4 +220,3 @@ export function FriendsPanel({ data, loading, reload }: FriendsPanelProps) {
     </div>
   );
 }
-

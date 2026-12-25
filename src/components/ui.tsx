@@ -6,30 +6,7 @@ import { ROLE_LABELS, type Role } from '../lib/types';
 import { gravatarUrl } from '../lib/avatar';
 import { useAssetUrl } from '../lib/useAssetUrl';
 
-export function BrandMark({ size = 36 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
-      <rect x="1" y="1" width="46" height="46" rx="12" fill="#0d1116" stroke="rgba(255,255,255,.14)" />
-      <circle cx="24" cy="24" r="13.5" stroke="#35e0ff" strokeOpacity=".55" strokeWidth="1.6" strokeDasharray="4 5" />
-      <circle cx="24" cy="24" r="7.5" stroke="#ff5a1f" strokeWidth="2.2" />
-      <circle cx="24" cy="24" r="2.6" fill="#ff5a1f" />
-      <path d="M24 3v8M24 37v8M3 24h8M37 24h8" stroke="#f3f0e8" strokeWidth="2" strokeLinecap="round" />
-      <path d="M33.5 11.5l3 3-2.4 2.4" stroke="#c6ff3d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-export function Logo({ compact = false }: { compact?: boolean }) {
-  return (
-    <div className="brand-lockup">
-      <BrandMark size={compact ? 32 : 38} />
-      <div className="brand-text">
-        <span className="brand-name">MANHUNT</span>
-        {!compact && <span className="brand-sub">Traque urbaine</span>}
-      </div>
-    </div>
-  );
-}
+export { BrandMark, BrandLogo, Logo } from './BrandMark';
 
 export function Avatar({
   emoji, color, size = 'md', online, showPresence = false, className = '', avatarUrl, gravatarHash,
@@ -61,8 +38,16 @@ export function Avatar({
   );
 }
 
-export function RoleBadge({ role }: { role: Role }) {
-  return <span className={`role-badge ${role}`}>{ROLE_LABELS[role]}</span>;
+const FALLBACK_ROLE_LABELS: Record<string, string> = {
+  gm: 'Game Master',
+  hider: 'Cacheur',
+  seeker: 'Chasseur',
+  spectator: 'Spectateur',
+};
+
+export function RoleBadge({ role }: { role: Role | 'spectator' }) {
+  const label = (ROLE_LABELS as Record<string, string>)[role] || FALLBACK_ROLE_LABELS[role] || role;
+  return <span className={`role-badge ${role}`}>{label}</span>;
 }
 
 export function Toggle({ checked, onChange, cyan = false, label, disabled = false }: { checked: boolean; onChange: (next: boolean) => void; cyan?: boolean; label?: string; disabled?: boolean }) {
@@ -191,7 +176,7 @@ export function CopyButton({ text, label, className = '', compact = false }: { t
     }
   }
   return (
-    <button type="button" className={className || `icon-btn ${compact ? '' : ''}`} onClick={copy} aria-label={label || 'Copier'} title={label || 'Copier'}>
+    <button type="button" className={className || 'icon-btn'} onClick={copy} aria-label={label || 'Copier'} title={label || 'Copier'}>
       {copied ? <Check size={16} /> : <Copy size={16} />}
       {label && !compact && <span>{copied ? 'Copié !' : label}</span>}
     </button>

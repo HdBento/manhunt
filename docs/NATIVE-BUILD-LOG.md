@@ -1,6 +1,6 @@
 # Journal de build natif — Manhunt
 
-> **Note** : ce journal documente le build initial **v1.0.0**. Depuis la **v1.0.1** (correctifs mobiles : splash natif Android 12+ sans `android:background=@drawable/splash`, plugin `@capacitor/splash-screen` neutralisé, `SplashScreen` géré dans `MainActivity` avant `super.onCreate()`, plus d'`autoFocus` au démarrage, zones sûres), voir `docs/NATIVE.md` et `docs/TEST-REPORT.md` §4.2. Les extraits ci-dessous mentionnant `android:background=@drawable/splash` ou la version 1.0.0 sont historiques.
+> **Note** : ce journal documente le build initial **v1.0.0** puis le build **v2.0.0** (§8 ci-dessous). Pour les correctifs v1.0.1, voir `docs/NATIVE.md` et `docs/TEST-REPORT.md` §4.2. Les extraits des §§1–7 mentionnant `android:background=@drawable/splash` ou la version 1.0.0 sont historiques.
 
 Machine : Linux Debian 13 (trixie), 12 cœurs, 24 Go RAM, Node v24.24.0, npm 11.21.3.
 Date : 24 décembre 2026. Toutes les commandes ci-dessous ont été exécutées dans `/opt/stacks/manhunt`.
@@ -200,3 +200,55 @@ unzip -tq release/Manhunt-Android-v1.0.0.apk             -> No errors detected i
 
 Non exécuté (impossible sur Linux) : `xcodebuild`, résolution SPM par Xcode, `codesign`, création
 réelle de l'IPA, installation sur iPhone.
+
+---
+
+## 8. Build release v2.0.0 (25 décembre 2026)
+
+### 8.1 Versions & synchronisation Capacitor
+
+| Cible | Valeurs v2.0.0 |
+| --- | --- |
+| `package.json` / `package-lock.json` | `"version": "2.0.0"` |
+| `android/app/build.gradle` | `versionCode 3`, `versionName "2.0.0"` |
+| `ios/App/App.xcodeproj/project.pbxproj` | `MARKETING_VERSION = 2.0.0`, `CURRENT_PROJECT_VERSION = 3` (Debug & Release) |
+| `public/sw.js` / `server/routes.js` | cache `manhunt-v2.0.0`, `/api/health` → `2.0.0` |
+| `npx cap sync` | Android + iOS synchronisés (6 plugins Capacitor 9.x) ; parité SHA-256 `dist/index.html` = `ios/App/App/public/index.html` = `APK/assets/public/index.html` (`1afd3e91…4ff57ef7`) ; bundles `index-DY2H_8_M.js` (858 Ko) + `index-Bk_mYnKI.css` (174 Ko) |
+
+### 8.2 APK Android signé v2.0.0
+
+Commande : `npm run build && npx cap sync && bash scripts/build-android.sh --skip-web --skip-sync` (`BUILD SUCCESSFUL in 32s`, R8 actif).
+
+- Artefact : `release/Manhunt-Android-v2.0.0.apk` — **6 312 906 octets** (6,1 Mo)
+- SHA-256 : `43c3c60496187e8a16ceaa09afd396a3f47be2abe3f4943742afbaeac2789708`
+- Signature (`apksigner verify --verbose --print-certs`) : **Verifies**, schéma v2, RSA 2048, cert SHA-256 `361828df0b688406607e12462f65cf6b99a1c92b136ad7767a35ed27671780e3`
+- Intégrité : `zipalign -c -P 16 4` OK, `unzip -tq` OK, `aapt2 dump badging` → `app.manhunt.game`, `versionCode='3'`, `versionName='2.0.0'`, `targetSdkVersion='37'`, 4 ABI (`arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`)
+- Correctifs natifs intégrés : `MainActivity.java` (handoff splash natif Android 12+ sans `setOnExitAnimationListener` + pont `@Keep` `ManhuntChromeBridge` pour couleur de barre d'état/gestes Android 15 en mode Clair/Sombre/Nuit) et conservation R8 dans `android/app/proguard-rules.pro`.
+
+### 8.3 Vérifications statiques iOS v2.0.0 (prêt Xcode / CI GitHub Actions)
+
+- `ios/App/App/Info.plist` : XML/plist valide (27 clés, `CFBundleShortVersionString=$(MARKETING_VERSION)`, `CFBundleVersion=$(CURRENT_PROJECT_VERSION)`, ATS local + 7 descriptions FR).
+- `ios/App/App/Base.lproj/LaunchScreen.storyboard` : XML valide, fond `#080b10`, emblème `Splash` centré `144×144pt`.
+- `ios/App/App/capacitor.config.json` : `#080b10`, `launchShowDuration: 0`, 6 plugins.
+- `ios/App/App/Assets.xcassets` : `AppIcon-512@2x.png` `1024×1024` RGB (`alpha=false`), `Splash.imageset` 3 PNG `512×512`.
+- `project.pbxproj` : accolades 48/48, parenthèses 25/25, `CapApp-SPM/Package.swift` valide, `.github/workflows/ios-unsigned-ipa.yml` YAML valide, `scripts/package-ios-unsigned.sh` syntaxe bash OK.
+
+### 8.4 Configuration Speechify TTS via Proton Pass (`scripts/sync-speechify-key.sh`)
+
+Script exécutable (`chmod +x scripts/sync-speechify-key.sh`) permettant d'injecter `SPEECHIFY_API_KEY` et `SPEECHIFY_MODEL=simba-3.5` dans `.env` (`chmod 600`) directement depuis Proton Pass CLI sans jamais afficher ni tracer la clé :
+
+```bash
+PROTON_PASS_KEY_PROVIDER=fs pass-cli login
+./scripts/sync-speechify-key.sh
+```
+
+## 9. Build release v2.1.0 (25 décembre 2026)
+
+- Versions : `package.json`/`package-lock.json` → `2.1.0`, Android `versionCode 4` / `versionName "2.1.0"`, iOS `MARKETING_VERSION = 2.1.0` / `CURRENT_PROJECT_VERSION = 4` (Debug & Release).
+- Commande : `npm run build && npx cap sync && bash scripts/build-android.sh --skip-web --skip-sync` (`BUILD SUCCESSFUL in 43s`, R8 actif).
+- Artefact : `release/Manhunt-Android-v2.1.0.apk` — **6 758 464 octets** (6,45 Mo)
+- SHA-256 : `fb01d1c6bddbe13c88f13c21f7c8d3f1f3b91fd73e5d6acf37fb9808e6f86ac5`
+- Signature (`apksigner verify --verbose --print-certs`) : **Verifies** (schéma v2, RSA 2048, cert SHA-256 `361828df0b688406607e12462f65cf6b99a1c92b136ad7767a35ed27671780e3`).
+- Alignement & badging : `zipalign -c -P 16 4` OK, `aapt2 dump badging` → `app.manhunt.game`, `versionCode='4'`, `versionName='2.1.0'`, `minSdkVersion:'26'`, `targetSdkVersion:'37'`.
+- Parité `index.html` SHA-256 (`dist/` = `ios/App/App/public/` = `APK/assets/public/`) : `f741f3e5d3d06c01a69576582929393211e8e14baea142df8242bfd557400a30`.
+- Smoke test live Android 15 (AVD `manhunt`, Pixel 7 API 35) : **MapLibre GL JS 3D** natif (OpenFreeMap Paris 3D, 2D/3D, Nuit/Clair/Satellite Hybride Google, Stack Pin `+2`, modale hors-ligne + badge coche), `ManhuntChromeBridge` Clair/Sombre, Boutique, Console GM, isolation chat privé (`HIDER_READ_HIDERS 200` / `GM_READ_HIDERS 403`), `/api/tts/cue/hunt_start?lang=zh&gender=male` (`200 audio/mpeg`), 0 `FATAL EXCEPTION` / 0 erreur JS.

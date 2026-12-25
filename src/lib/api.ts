@@ -1,5 +1,18 @@
 import { Capacitor } from '@capacitor/core';
-import type { IceConfig, MediaMeta, User } from './types';
+import { buildProtocolHeaders, setUpgradeRequired } from './protocol';
+import type {
+  Channel,
+  ChatMessage,
+  ConfigResponse,
+  IceConfig,
+  MediaMeta,
+  TtsCueId,
+  TtsCuesResponse,
+  TtsLang,
+  TtsSpeakResponse,
+  TtsVoiceGender,
+  User,
+} from './types';
 
 const TOKEN_KEY = 'mh_token';
 const SERVER_KEY = 'mh_server_url';
@@ -10,6 +23,31 @@ export class ApiError extends Error {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+  }
+}
+
+export class UpgradeRequiredError extends ApiError {
+  code = 'upgrade_required' as const;
+  minClientProtocol?: number;
+  minClientVersion?: string;
+  serverVersion?: string;
+  protocolVersion?: number;
+
+  constructor(
+    message: string,
+    meta: {
+      minClientProtocol?: number;
+      minClientVersion?: string;
+      serverVersion?: string;
+      protocolVersion?: number;
+    } = {},
+  ) {
+    super(message, 426);
+    this.name = 'UpgradeRequiredError';
+    this.minClientProtocol = meta.minClientProtocol;
+    this.minClientVersion = meta.minClientVersion;
+    this.serverVersion = meta.serverVersion;
+    this.protocolVersion = meta.protocolVersion;
   }
 }
 
@@ -75,6 +113,16 @@ export function mediaUrl(mediaId: string): string {
   return `${base}/api/media/${encodeURIComponent(mediaId)}?token=${encodeURIComponent(getApiToken() || '')}`;
 }
 
+export function ttsAudioUrl(pathOrHash: string): string {
+  const base = getServerUrl();
+  const token = encodeURIComponent(getApiToken() || '');
+  if (pathOrHash.startsWith('/')) {
+    const sep = pathOrHash.includes('?') ? '&' : '?';
+    return `${base}${pathOrHash}${token ? `${sep}token=${token}` : ''}`;
+  }
+  return `${base}/api/tts/audio/${encodeURIComponent(pathOrHash)}${token ? `?token=${token}` : ''}`;
+}
+
 interface ApiOptions {
   method?: string;
   body?: unknown;
@@ -86,7 +134,9 @@ interface ApiOptions {
 export async function api<T = unknown>(path: string, options: ApiOptions = {}): Promise<T> {
   const base = getServerUrl();
   if (!base) throw new ApiError('Aucun serveur configuré.', 0);
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = {
+    ...buildProtocolHeaders(),
+  };
   const token = options.token === undefined ? getApiToken() : options.token;
   if (token) headers.Authorization = `Bearer ${token}`;
   let body: BodyInit | undefined;
@@ -105,6 +155,17 @@ export async function api<T = unknown>(path: string, options: ApiOptions = {}): 
   let data: any = null;
   const text = await res.text();
   if (text) { try { data = JSON.parse(text); } catch { data = null; } }
+  if (res.status === 426) {
+    const msg = data?.error || 'Version de l’application trop ancienne. Mets à jour Manhunt.';
+    const meta = {
+      minClientProtocol: typeof data?.minClientProtocol === 'number' ? data.minClientProtocol : undefined,
+      minClientVersion: typeof data?.minClientVersion === 'string' ? data.minClientVersion : undefined,
+      serverVersion: typeof data?.serverVersion === 'string' ? data.serverVersion : undefined,
+      protocolVersion: typeof data?.protocolVersion === 'number' ? data.protocolVersion : undefined,
+    };
+    setUpgradeRequired({ error: msg, code: 'upgrade_required', ...meta });
+    throw new UpgradeRequiredError(msg, meta);
+  }
   if (!res.ok) throw new ApiError(data?.error || `Erreur ${res.status}`, res.status);
   return data as T;
 }
@@ -128,10 +189,44 @@ export async function uploadMedia(
   return data.media;
 }
 
-export async function getIceConfig(): Promise<IceConfig | null> {
+export async function getConfig(): Promise<ConfigResponse | null> {
   try {
-    return await api<IceConfig>('/api/config', { token: null });
+    return await api<ConfigResponse>('/api/config', { token: null });
   } catch { return null; }
+}
+
+export async function getIceConfig(): Promise<IceConfig | null> {
+  return getConfig();
+}
+
+export async function getMessages(gameId: string, channel: Channel): Promise<ChatMessage[]> {
+  const data = await api<{ messages: ChatMessage[] }>(
+    `/api/games/${encodeURIComponent(gameId)}/messages?channel=${encodeURIComponent(channel)}`,
+  );
+  return data.messages || [];
+}
+
+export async function inviteGroupToGame(groupId: string, gameId: string): Promise<{ ok: boolean; invitedUserIds?: string[] }> {
+  return api<{ ok: boolean; invitedUserIds?: string[] }>(
+    `/api/groups/${encodeURIComponent(groupId)}/invite-game`,
+    { method: 'POST', body: { gameId } },
+  );
+}
+
+export async function getTtsCues(): Promise<TtsCuesResponse | null> {
+  try {
+    return await api<TtsCuesResponse>('/api/tts/cues');
+  } catch { return null; }
+}
+
+export async function requestTtsSpeak(payload: {
+  cueId?: TtsCueId;
+  text?: string;
+  lang?: TtsLang;
+  gender?: TtsVoiceGender;
+  voiceId?: string;
+}): Promise<TtsSpeakResponse> {
+  return api<TtsSpeakResponse>('/api/tts/speak', { method: 'POST', body: payload });
 }
 
 export function shareBaseUrl(): string {

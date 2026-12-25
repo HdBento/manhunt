@@ -12,6 +12,12 @@
 #   public *;
 #}
 
+# Preserve native Android edge-to-edge chrome bridge invoked from WebView JS.
+-keep class app.manhunt.game.MainActivity$ManhuntChromeBridge { *; }
+-keepclassmembers class app.manhunt.game.MainActivity$ManhuntChromeBridge {
+    @android.webkit.JavascriptInterface <methods>;
+}
+
 # Uncomment this to preserve the line number information for
 # debugging stack traces.
 #-keepattributes SourceFile,LineNumberTable

@@ -9,6 +9,7 @@ test('auth UI, profil, mode nuit, amis, groupes et chat de groupe', async ({ bro
 
   // ── Alice: register through the real UI ──
   const aliceCtx = await browser.newContext({ viewport: { width: 1280, height: 850 } });
+  await aliceCtx.addInitScript(() => localStorage.setItem('mh_skip_splash', '1'));
   const alice = await aliceCtx.newPage();
   const aliceErrors: string[] = [];
   alice.on('pageerror', (e) => aliceErrors.push(`PAGEERROR: ${e.message}`));
@@ -76,12 +77,16 @@ test('auth UI, profil, mode nuit, amis, groupes et chat de groupe', async ({ bro
   await alice.locator('[data-testid="profile-display-input"]').fill('Alice la Nuit');
   await alice.locator('[data-testid="profile-save"]').click();
   await expect(alice.locator('.side-user strong')).toHaveText('Alice la Nuit');
-  const nightToggle = alice.locator('.toggle-row', { hasText: 'Mode nuit' }).locator('.toggle');
-  await nightToggle.click();
+  const themeSel = alice.locator('[data-testid="theme-selector"]');
+  await themeSel.getByRole('tab', { name: 'Clair' }).click();
+  await expect(alice.locator('html')).toHaveAttribute('data-theme', 'light');
+  await alice.waitForTimeout(250);
+  await alice.screenshot({ path: path.join(ROOT, 'docs/screenshots/desktop-profile-light.jpg'), type: 'jpeg', quality: 80 });
+  await themeSel.getByRole('tab', { name: 'Nuit furtive' }).click();
   await expect(alice.locator('html')).toHaveAttribute('data-theme', 'night');
-  await alice.waitForTimeout(300);
+  await alice.waitForTimeout(250);
   await alice.screenshot({ path: path.join(ROOT, 'docs/screenshots/desktop-profile-night.jpg'), type: 'jpeg', quality: 80 });
-  await nightToggle.click();
+  await themeSel.getByRole('tab', { name: 'Sombre' }).click();
   await expect(alice.locator('html')).toHaveAttribute('data-theme', 'dark');
 
   // ── Logout / login ──
@@ -128,7 +133,7 @@ test('auth UI, profil, mode nuit, amis, groupes et chat de groupe', async ({ bro
   const inviteCode = (await alice.locator('[data-testid="group-invite-code"]').innerText()).trim();
   expect(inviteCode).toMatch(/^[A-Z0-9]{6}$/);
   await alice.locator('.group-chat-form input').fill('Salut la team, prêts pour ce soir ?');
-  await alice.locator('.group-chat-form button').click();
+  await alice.locator('.group-chat-form button[type="submit"]').click();
   await expect(alice.locator('.group-msg')).toHaveCount(1);
 
   await bob.page.locator('[data-testid="bottom-nav-groups"]').click();
@@ -136,7 +141,7 @@ test('auth UI, profil, mode nuit, amis, groupes et chat de groupe', async ({ bro
   await bob.page.locator('.group-card').click();
   await expect(bob.page.locator('.group-msg')).toContainText('Salut la team', { timeout: 8000 });
   await bob.page.locator('.group-chat-form input').fill('Carrément !');
-  await bob.page.locator('.group-chat-form button').click();
+  await bob.page.locator('.group-chat-form button[type="submit"]').click();
   await expect(alice.locator('.group-msg')).toHaveCount(2, { timeout: 8000 });
   await expect(alice.locator('.group-msg').nth(1)).toContainText('Carrément !');
   await alice.screenshot({ path: path.join(ROOT, 'docs/screenshots/desktop-group-chat.jpg'), type: 'jpeg', quality: 80 });

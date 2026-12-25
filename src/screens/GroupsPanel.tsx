@@ -1,14 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Check, Copy, Crown, LogOut, MessageCircle, Plus, Send, Trash2, UserPlus, Users, UsersRound, X,
+  Check, Crown, LogOut, MessageCircle, Plus, Send, Smile, Trash2, UserPlus, Users, UsersRound, X,
 } from 'lucide-react';
 import { Avatar, CopyButton, EmptyState, Modal, Spinner } from '../components/ui';
+import { CustomEmoji, EmojiText } from '../components/CustomEmoji';
+import { EmojiPicker } from '../components/EmojiPicker';
 import { api } from '../lib/api';
 import { getSocket } from '../lib/socket';
 import type { FriendEntry, Group, GroupMessage } from '../lib/types';
 import { formatTime } from '../lib/format';
 import { toast } from '../store/toast';
 import { useAuth } from '../store/auth';
+import { usePrefs } from '../store/prefs';
 
 interface GroupsPanelProps {
   groups: Group[];
@@ -19,11 +22,14 @@ interface GroupsPanelProps {
 
 export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelProps) {
   const me = useAuth((s) => s.user);
+  const recentEmojis = usePrefs((s) => s.recentEmojis);
+  const pushRecentEmoji = usePrefs((s) => s.pushRecentEmoji);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [messages, setMessages] = useState<GroupMessage[]>([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
+  const [emojiOpen, setEmojiOpen] = useState(false);
   const [addMemberId, setAddMemberId] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -47,7 +53,7 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
   }, [activeId, activeGroup, loading]);
 
   useEffect(() => {
-    if (!activeId) { setMessages([]); setText(''); setAddMemberId(''); setConfirmDelete(false); return; }
+    if (!activeId) { setMessages([]); setText(''); setEmojiOpen(false); setAddMemberId(''); setConfirmDelete(false); return; }
     let cancelled = false;
     setMessagesLoading(true);
     api<{ messages: GroupMessage[] }>(`/api/groups/${activeId}/messages`)
@@ -112,6 +118,7 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
       const res = await api<{ message: GroupMessage }>(`/api/groups/${activeId}/messages`, { method: 'POST', body: { text: clean } });
       setMessages((prev) => prev.some((m) => m.id === res.message.id) ? prev : [...prev, res.message]);
       setText('');
+      setEmojiOpen(false);
     } catch (err: any) { toast(err?.message || 'Message non envoyé.', 'danger'); }
     finally { setSending(false); }
   }
@@ -159,9 +166,9 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
     <div className="panel groups-panel">
       <div className="panel-head">
         <div>
-          <span className="eyebrow cyan">// Escouades</span>
-          <h2>Groupes</h2>
-          <p className="muted small mt-4">Rassemble ton équipe, discutez ensemble et partagez un code d’invitation pour rejoindre le groupe.</p>
+          <span className="eyebrow cyan">// Escouades permanentes</span>
+          <h2>Groupes d’amis</h2>
+          <p className="muted small mt-4">Forme des groupes de 2, 3, 4+ joueurs, discutez ensemble et importez votre groupe directement en escouade dans un salon de partie.</p>
         </div>
         <div className="row gap-8 wrap">
           <button type="button" className="btn btn-surface btn-sm" onClick={() => { setJoinOpen(true); setJoinError(null); }}><Users size={15} /> Rejoindre par code</button>
@@ -169,37 +176,48 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
         </div>
       </div>
 
+      <div className="card tight row gap-10" style={{ borderColor: 'rgba(184, 255, 59, 0.25)', background: 'var(--squad-soft, var(--lime-soft))' }}>
+        <CustomEmoji code=":squad:" size={24} />
+        <div className="grow small">
+          <strong>Import rapide en salon</strong>
+          <div className="tiny muted">Dans le salon d’une partie, clique sur « Importer un groupe d’amis » pour réunir tes membres dans une même escouade et les assigner en bloc (Cacheurs / Chasseurs / Spectateurs).</div>
+        </div>
+      </div>
+
       {loading && groups.length === 0 ? (
         <div className="card center muted"><Spinner /> Chargement des groupes…</div>
       ) : groups.length === 0 ? (
         <EmptyState icon={<UsersRound size={26} />} title="Aucun groupe pour l’instant">
-          Crée un groupe pour ta bande, ou rejoins celui d’un ami avec son code d’invitation.
+          Crée un groupe pour ta bande (2, 3, 4+ joueurs), ou rejoins celui d’un ami avec son code d’invitation.
           <div className="mt-12"><button type="button" className="btn btn-primary btn-sm" onClick={() => setCreateOpen(true)}><Plus size={15} /> Créer mon premier groupe</button></div>
         </EmptyState>
       ) : (
         <div className="group-grid">
-          {groups.map((g) => (
-            <button type="button" key={g.id} className="group-card card tight" onClick={() => setActiveId(g.id)} data-testid={`group-card-${g.name}`}>
-              <div className="row between top">
-                <div className="row gap-8 grow" style={{ minWidth: 0 }}>
-                  <span className="group-emblem"><UsersRound size={19} /></span>
-                  <div className="grow">
-                    <strong className="truncate" style={{ fontSize: '1.02rem' }}>{g.name}</strong>
-                    <div className="tiny muted">{g.members.length} membre{g.members.length > 1 ? 's' : ''} · {g.isOwner ? 'Propriétaire' : 'Membre'}</div>
+          {groups.map((g) => {
+            const onlineCount = g.members.filter((m) => m.online).length;
+            return (
+              <button type="button" key={g.id} className="group-card card tight" onClick={() => setActiveId(g.id)} data-testid={`group-card-${g.name}`}>
+                <div className="row between top">
+                  <div className="row gap-8 grow" style={{ minWidth: 0 }}>
+                    <span className="group-emblem"><UsersRound size={19} /></span>
+                    <div className="grow" style={{ minWidth: 0 }}>
+                      <strong className="truncate" style={{ fontSize: '1.02rem' }}>{g.name}</strong>
+                      <div className="tiny muted">{g.members.length} membre{g.members.length > 1 ? 's' : ''} · {onlineCount} en ligne · {g.isOwner ? 'Chef' : 'Membre'}</div>
+                    </div>
                   </div>
+                  <span className="code-box tiny" style={{ letterSpacing: '0.14em', padding: '4px 8px' }}>{g.inviteCode}</span>
                 </div>
-                <span className="code-box tiny" style={{ letterSpacing: '0.14em', padding: '4px 8px' }}>{g.inviteCode}</span>
-              </div>
-              <div className="row between mt-12">
-                <div className="avatar-stack">
-                  {g.members.slice(0, 5).map((m) => <Avatar key={m.id} emoji={m.emoji} color={m.color} size="sm" online={m.online} showPresence avatarUrl={m.avatarUrl} gravatarHash={m.gravatarHash} />)}
-                  {g.members.length > 5 && <span className="more">+{g.members.length - 5}</span>}
+                <div className="row between mt-12">
+                  <div className="avatar-stack">
+                    {g.members.slice(0, 5).map((m) => <Avatar key={m.id} emoji={m.emoji} color={m.color} size="sm" online={m.online} showPresence avatarUrl={m.avatarUrl} gravatarHash={m.gravatarHash} />)}
+                    {g.members.length > 5 && <span className="more">+{g.members.length - 5}</span>}
+                  </div>
+                  <span className="pill"><MessageCircle size={12} /> {g.lastMessage ? `${g.lastMessage.emoji} ${g.lastMessage.displayName}` : 'Ouvrir le chat'}</span>
                 </div>
-                <span className="pill"><MessageCircle size={12} /> {g.lastMessage ? `${g.lastMessage.emoji} ${g.lastMessage.displayName}` : 'Ouvrir le chat'}</span>
-              </div>
-              {g.lastMessage && <p className="group-preview small muted truncate mt-8">« {g.lastMessage.text} »</p>}
-            </button>
-          ))}
+                {g.lastMessage && <p className="group-preview small muted truncate mt-8">« <EmojiText text={g.lastMessage.text} size={15} jumboSize={17} /> »</p>}
+              </button>
+            );
+          })}
         </div>
       )}
 
@@ -207,7 +225,7 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
       <Modal
         open={!!activeGroup}
         onClose={() => setActiveId(null)}
-        eyebrow="// Groupe"
+        eyebrow="// Groupe · Prêt pour Escouade"
         title={activeGroup?.name || ''}
         size="wide"
       >
@@ -220,7 +238,7 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
                   <span className="code-box" data-testid="group-invite-code">{activeGroup.inviteCode}</span>
                   <CopyButton text={activeGroup.inviteCode} label="Copier" className="btn btn-ghost btn-sm" />
                 </div>
-                <p className="field-hint mt-8">Partage ce code : tes amis le saisissent dans « Rejoindre par code ».</p>
+                <p className="field-hint mt-8">Partage ce code : tes amis le saisissent dans « Rejoindre par code ». En salon de partie, importe ce groupe en escouade en 1 clic.</p>
               </div>
               <div className="col gap-8">
                 <div className="section-mini-head"><h4 className="upper small strong" style={{ letterSpacing: '0.08em' }}>Membres · {activeGroup.members.length}</h4></div>
@@ -287,14 +305,34 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
                         <Avatar emoji={m.emoji} color={m.color} size="sm" avatarUrl={m.avatarUrl} gravatarHash={m.gravatarHash} />
                         <div className="group-msg-bubble">
                           <div className="row gap-6"><strong className="tiny">{m.displayName}</strong><span className="tiny faint mono">{formatTime(m.createdAt)}</span></div>
-                          <p className="small wrap-anywhere">{m.text}</p>
+                          <p className="small wrap-anywhere"><EmojiText text={m.text} /></p>
                         </div>
                       </div>
                     );
                   })}
                 <div ref={chatEndRef} />
               </div>
+              {emojiOpen && (
+                <div style={{ padding: '0 10px 8px' }}>
+                  <EmojiPicker
+                    recentCodes={recentEmojis}
+                    onClose={() => setEmojiOpen(false)}
+                    onSelect={(code) => {
+                      pushRecentEmoji(code);
+                      setText((prev) => (prev ? `${prev} ${code}` : code));
+                    }}
+                  />
+                </div>
+              )}
               <form className="group-chat-form" onSubmit={sendMessage}>
+                <button
+                  type="button"
+                  className={`btn btn-icon ${emojiOpen ? 'btn-cyan' : 'btn-surface'}`}
+                  onClick={() => setEmojiOpen((v) => !v)}
+                  aria-label="Insérer un emoji Manhunt"
+                >
+                  <Smile size={18} />
+                </button>
                 <input className="input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Écris à ton groupe…" maxLength={500} aria-label="Message de groupe" />
                 <button type="submit" className="btn btn-primary btn-icon" disabled={!text.trim() || sending} aria-label="Envoyer"><Send size={18} /></button>
               </form>
@@ -324,7 +362,7 @@ export function GroupsPanel({ groups, friends, loading, reload }: GroupsPanelPro
             <input id="group-name" className="input" value={newName} onChange={(e) => { setNewName(e.target.value); setCreateError(null); }} placeholder="ex. Les Rôdeurs du 11e" maxLength={40} autoFocus data-testid="group-name-input" />
           </div>
           <div className="field">
-            <label>Ajouter des amis <span className="faint">(optionnel)</span></label>
+            <label>Ajouter des amis <span className="faint">(2, 3, 4+ joueurs)</span></label>
             {friends.length === 0 ? (
               <p className="small muted">Tu n’as pas encore d’amis : crée le groupe puis partage son code d’invitation.</p>
             ) : (

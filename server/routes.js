@@ -8,16 +8,48 @@ import {
   uuid, now, cleanText, escapeLike, isFiniteNumber,
 } from './utils.js';
 import {
-  hashPassword, verifyPassword, signToken, publicUser, gravatarHashForEmail, normalizeEmail, AVATAR_COLORS, AVATAR_EMOJIS,
+  hashPassword, verifyPassword, signToken, publicUser, gravatarHashForEmail, normalizeEmail, AVATAR_COLORS, AVATAR_EMOJIS, createAuthMiddleware,
 } from './auth.js';
 import { isOnline } from './presence.js';
-import { GameError, CHANNELS } from './gameConstants.js';
+import {
+  GameError, CHANNELS, GAME_PRESETS, SHOP_BOOSTS, CUSTOM_EMOJI_SHORTCODES,
+} from './gameConstants.js';
+import {
+  createTtsService,
+  TTS_CUES,
+  TTS_CUE_IDS,
+  TTS_LANGS,
+  TTS_GENDERS,
+  TTS_HASH_RE,
+  DEFAULT_SPEECHIFY_MODEL,
+  DEFAULT_VOICE_MALE,
+  DEFAULT_VOICE_FEMALE,
+  DEFAULT_TTS_GENDER,
+  normalizeLang,
+  normalizeGender,
+} from './tts.js';
+import { getProtocolInfo } from './protocol.js';
 
 const USER_COLS = 'id, username, display_name, emoji, color, created_at, email, gravatar_hash, avatar_file, avatar_mime, avatar_updated_at';
 const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,20}$/;
 
-export function createApiRouter({ db, manager, config, authRequired, notifyUser }) {
+export function createApiRouter({
+  db,
+  manager: managerArg,
+  games,
+  io,
+  config,
+  authRequired: authRequiredArg,
+  notifyUser: notifyUserArg,
+  tts: ttsArg,
+} = {}) {
   const router = express.Router();
+  const manager = managerArg || games;
+  const authRequired = authRequiredArg || createAuthMiddleware({ db, jwtSecret: config.jwtSecret }).authRequired;
+  const notifyUser = notifyUserArg || ((userId, event, payload) => {
+    io?.to?.(`user:${userId}`)?.emit?.(event, payload);
+  });
+  const tts = ttsArg !== undefined ? ttsArg : createTtsService(config);
 
   const findUserById = db.prepare('SELECT * FROM users WHERE id = ?');
   const findUserByUsername = db.prepare('SELECT * FROM users WHERE username = ?');
@@ -37,16 +69,35 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
     : (req, res, next) => next();
 
   router.get('/config', (req, res) => {
+    const protocol = getProtocolInfo();
     res.json({
       iceServers: config.iceServers,
       maxUploadMb: Math.round(config.mediaMaxBytes / (1024 * 1024)),
       maxHttpBufferMb: 8,
-      version: '1.0.1',
+      version: protocol.serverVersion,
+      ...protocol,
+      ttsEnabled: Boolean(tts?.enabled),
+      ttsLiveEnabled: Boolean(tts?.liveEnabled),
+      ttsPackAvailable: Boolean(tts?.packAvailable),
+      ttsDefaultLang: tts?.defaultLang || 'fr',
+      ttsDefaultGender: tts?.defaultGender || DEFAULT_TTS_GENDER,
+      ttsLangs: [...TTS_LANGS],
+      ttsGenders: [...TTS_GENDERS],
+      presets: GAME_PRESETS,
+      shopCatalog: SHOP_BOOSTS,
+      customEmojis: CUSTOM_EMOJI_SHORTCODES,
     });
   });
 
   router.get('/health', (req, res) => {
-    res.json({ ok: true, name: 'manhunt', version: '1.0.1', time: now() });
+    const protocol = getProtocolInfo();
+    res.json({
+      ok: true,
+      name: 'manhunt',
+      version: protocol.serverVersion,
+      ...protocol,
+      time: now(),
+    });
   });
 
   router.post('/auth/register', authLimiter, (req, res) => {
@@ -463,6 +514,44 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
     res.status(201).json({ message });
   });
 
+  router.post('/groups/:id/invite-game', authRequired, (req, res) => {
+    const group = findGroup.get(req.params.id);
+    if (!group) return fail(res, 404, 'Groupe introuvable.');
+    if (!isGroupMember.get(group.id, req.user.id)) return fail(res, 403, 'Tu n’es pas membre de ce groupe.');
+    const gameId = typeof req.body?.gameId === 'string' ? req.body.gameId.trim() : '';
+    if (!gameId) return fail(res, 400, 'Identifiant de partie requis.');
+    const game = manager.getGameForMember(gameId, req.user.id);
+    if (!game) return fail(res, 404, 'Partie introuvable ou accès refusé.');
+    if (game.phase === 'ended') return fail(res, 400, 'Impossible d’inviter dans une partie terminée.');
+
+    const members = db.prepare('SELECT user_id FROM group_members WHERE group_id = ?').all(group.id);
+    const invitePayload = {
+      gameId: game.id,
+      code: game.code,
+      gameName: game.name,
+      fromUserId: req.user.id,
+      fromName: req.user.display_name,
+      groupId: group.id,
+      groupName: group.name,
+      createdAt: now(),
+    };
+
+    const invitedUserIds = [];
+    for (const m of members) {
+      if (m.user_id === req.user.id) continue;
+      if (game.players?.[m.user_id]) continue;
+      if (!isOnline(m.user_id)) continue;
+      if (io && typeof io.to === 'function') {
+        io.to(`user:${m.user_id}`).emit('game:invite', invitePayload);
+      } else {
+        notifyUser(m.user_id, 'game:invite', invitePayload);
+      }
+      invitedUserIds.push(m.user_id);
+    }
+
+    res.json({ ok: true, invitedUserIds, invitedCount: invitedUserIds.length, code: game.code });
+  });
+
   // ───────────────────────────── Games ─────────────────────────────
 
   router.post('/games', authRequired, (req, res) => {
@@ -490,6 +579,39 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
     const game = manager.getGameForMember(req.params.id, req.user.id);
     if (!game) return fail(res, 404, 'Partie introuvable ou accès refusé.');
     const channel = CHANNELS.includes(req.query.channel) ? req.query.channel : 'global';
+
+    if (channel === 'squad') {
+      const player = game.players?.[req.user.id];
+      const channelKey = typeof manager.resolveMessageChannelKey === 'function'
+        ? manager.resolveMessageChannelKey(game, req.user.id, 'squad')
+        : (player?.squadId ? `squad:${player.squadId}` : null);
+      if (!channelKey) {
+        return fail(res, 403, "Tu dois appartenir à une escouade pour accéder à ce salon.");
+      }
+      if (typeof manager.resolveMessageChannelKey === 'function' && typeof manager.getChatHistory === 'function') {
+        try {
+          const messages = manager.getChatHistory(game, req.user.id, 'squad');
+          return res.json({ channel: 'squad', messages });
+        } catch (err) {
+          if (err instanceof GameError) return fail(res, 403, err.message);
+          throw err;
+        }
+      }
+      const rows = db.prepare(
+        'SELECT * FROM game_messages WHERE game_id = ? AND channel = ? ORDER BY created_at DESC, rowid DESC LIMIT 150',
+      ).all(game.id, channelKey).reverse();
+      const messages = rows.map((r) => {
+        const p = game.players?.[r.user_id];
+        return {
+          id: r.id, gameId: r.game_id, channel: 'squad', userId: r.user_id,
+          displayName: r.display_name, role: r.role, text: r.text, createdAt: r.created_at,
+          emoji: p?.emoji || '💬', color: p?.color || '#ff5a1f',
+          avatarUrl: p?.avatarUrl || null, gravatarHash: p?.gravatarHash || null,
+        };
+      });
+      return res.json({ channel: 'squad', messages });
+    }
+
     try {
       const messages = manager.getChatHistory(game, req.user.id, channel);
       res.json({ channel, messages });
@@ -622,6 +744,164 @@ export function createApiRouter({ db, manager, config, authRequired, notifyUser 
       console.error('[media read]', err.message);
       fail(res, 500, 'Impossible de lire le média chiffré.');
     }
+  });
+
+  // ───────────────────────────── Speechify TTS ─────────────────────────────
+
+  const ttsSpeakLimiter = config.ttsRateLimit === false
+    ? (req, res, next) => next()
+    : rateLimit({
+        windowMs: 5 * 60 * 1000,
+        limit: Number.isFinite(config.ttsSpeakRateLimit) ? config.ttsSpeakRateLimit : 30,
+        standardHeaders: 'draft-7',
+        legacyHeaders: false,
+        keyGenerator: (req) => req.user?.id || req.ip,
+        validate: { keyGeneratorIpFallback: false },
+        message: { error: 'Trop de requêtes vocales. Réessaie dans quelques minutes.' },
+      });
+
+  router.get('/tts/cues', authRequired, (req, res) => {
+    res.json({
+      enabled: Boolean(tts?.enabled),
+      liveEnabled: Boolean(tts?.liveEnabled),
+      packAvailable: Boolean(tts?.packAvailable),
+      model: tts?.model || DEFAULT_SPEECHIFY_MODEL,
+      defaultLang: tts?.defaultLang || 'fr',
+      defaultGender: tts?.defaultGender || DEFAULT_TTS_GENDER,
+      langs: [...TTS_LANGS],
+      genders: [...TTS_GENDERS],
+      voices: tts?.voices
+        ? { ...tts.voices }
+        : {
+            male: DEFAULT_VOICE_MALE,
+            female: DEFAULT_VOICE_FEMALE,
+            fr: DEFAULT_VOICE_FEMALE,
+            en: DEFAULT_VOICE_FEMALE,
+            zh: DEFAULT_VOICE_FEMALE,
+          },
+      cues: tts?.cues || TTS_CUES,
+    });
+  });
+
+  router.get('/tts/pack', authRequired, (req, res) => {
+    const manifest = tts?.getPackManifest ? tts.getPackManifest() : null;
+    res.json({
+      available: Boolean(tts?.packAvailable && manifest),
+      model: manifest?.model || tts?.model || DEFAULT_SPEECHIFY_MODEL,
+      langs: manifest?.langs || [...TTS_LANGS],
+      genders: manifest?.genders || [...TTS_GENDERS],
+      voices: manifest?.voices || {
+        male: tts?.voices?.male || DEFAULT_VOICE_MALE,
+        female: tts?.voices?.female || DEFAULT_VOICE_FEMALE,
+      },
+      defaultGender: tts?.defaultGender || DEFAULT_TTS_GENDER,
+      totalExpected: TTS_CUE_IDS.length * TTS_LANGS.length * TTS_GENDERS.length,
+      totalFiles: manifest?.totalFiles ?? 0,
+      totalBytes: manifest?.totalBytes ?? 0,
+      generatedAt: manifest?.generatedAt || null,
+      cues: manifest?.cues || {},
+    });
+  });
+
+  router.get('/tts/cue/:cueId', authRequired, async (req, res) => {
+    const cueId = String(req.params.cueId || '').trim();
+    if (!tts || !tts.hasCue(cueId)) {
+      return fail(res, 404, 'Réplique audio introuvable.');
+    }
+    const lang = normalizeLang(req.query.lang, tts.defaultLang || 'fr');
+    const rawGender = req.query.gender !== undefined ? String(req.query.gender).trim() : '';
+    const gender = rawGender ? normalizeGender(rawGender, tts.defaultGender || DEFAULT_TTS_GENDER) : undefined;
+    const text = tts.getCueText(cueId, lang);
+    const result = await tts.synthesize({ cueId, lang, gender });
+    if (!result.ok || !result.buffer) {
+      return res.status(503).json({
+        error: result.error || 'Synthèse vocale indisponible.',
+        fallback: 'browser_tts',
+        text,
+        lang,
+        gender: gender || tts.defaultGender || DEFAULT_TTS_GENDER,
+      });
+    }
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Content-Length', result.buffer.length);
+    res.setHeader('Cache-Control', 'private, max-age=604800, immutable');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-TTS-Cache', result.cached ? 'hit' : 'miss');
+    res.setHeader('X-TTS-Source', result.source || (result.cached ? 'cache' : 'speechify'));
+    res.setHeader('X-TTS-Lang', result.lang || lang);
+    res.setHeader('X-TTS-Gender', result.gender || tts.defaultGender || DEFAULT_TTS_GENDER);
+    res.send(result.buffer);
+  });
+
+  router.post('/tts/speak', authRequired, ttsSpeakLimiter, async (req, res) => {
+    const body = req.body || {};
+    const lang = normalizeLang(body.lang, tts?.defaultLang || 'fr');
+    const rawGender = body.gender !== undefined && body.gender !== null ? String(body.gender).trim() : '';
+    const gender = rawGender ? normalizeGender(rawGender, tts?.defaultGender || DEFAULT_TTS_GENDER) : undefined;
+    const cueId = typeof body.cueId === 'string' ? body.cueId.trim() : '';
+    const rawText = typeof body.text === 'string' ? cleanText(body.text, 280) : '';
+    const voiceId = typeof body.voiceId === 'string' ? cleanText(body.voiceId, 80) : '';
+
+    if (!rawText && (!cueId || !tts?.hasCue(cueId))) {
+      return fail(res, 400, 'Texte ou identifiant de réplique requis.');
+    }
+    const text = rawText || tts.getCueText(cueId, lang);
+    if (!text) return fail(res, 400, 'Texte TTS vide.');
+
+    if (!tts) {
+      return res.status(503).json({
+        error: 'Service TTS indisponible.',
+        fallback: 'browser_tts',
+        text,
+        lang,
+        gender: gender || DEFAULT_TTS_GENDER,
+      });
+    }
+
+    const result = await tts.synthesize({
+      text: rawText || undefined,
+      cueId: rawText ? undefined : cueId,
+      lang,
+      gender,
+      voiceId: voiceId || undefined,
+    });
+    if (!result.ok) {
+      return res.status(503).json({
+        error: result.error || 'Synthèse vocale indisponible.',
+        fallback: 'browser_tts',
+        text: result.text || text,
+        lang: result.lang || lang,
+        gender: result.gender || gender || tts.defaultGender || DEFAULT_TTS_GENDER,
+      });
+    }
+
+    res.json({
+      id: result.hash,
+      url: result.url,
+      mime: 'audio/mpeg',
+      cached: Boolean(result.cached),
+      source: result.source || (result.cached ? 'cache' : 'speechify'),
+      text: result.text,
+      lang: result.lang || lang,
+      gender: result.gender || gender || tts.defaultGender || DEFAULT_TTS_GENDER,
+      voiceId: result.voiceId || null,
+    });
+  });
+
+  router.get('/tts/audio/:hash', authRequired, (req, res) => {
+    const hash = String(req.params.hash || '');
+    if (!TTS_HASH_RE.test(hash)) {
+      return fail(res, 400, 'Identifiant audio invalide.');
+    }
+    const buf = tts?.readCachedAudio(hash);
+    if (!buf) {
+      return fail(res, 404, 'Audio introuvable.');
+    }
+    res.setHeader('Content-Type', 'audio/mpeg');
+    res.setHeader('Content-Length', buf.length);
+    res.setHeader('Cache-Control', 'private, max-age=86400');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.send(buf);
   });
 
   // API 404 fallback

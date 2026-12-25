@@ -117,6 +117,8 @@ Un smoke test navigateur complet (Chromium) a validé sur le domaine public : in
 
 **Déploiement v1.0.1 (24/12/2026, commit `ac806ec`)** : `git pull`, `npm ci`, `npm run build`, redémarrage `manhunt.service`, APK `Manhunt-Android-v1.0.1.apk` copié dans `/opt/manhunt/release/` (SHA-256 `2d0f6508…0185`). Smoke test v1.0.1 sur le domaine public (Playwright Chromium mobile 393×852 + WebKit iPhone 390×844) : HTTP 200, titre « Manhunt — Traque urbaine », aucun champ focalisé (`document.activeElement = BODY`), service worker actif `manhunt-v1.0.1` (cache `manhunt-v1.0.1-shell`), `/api/health` → `1.0.1`, APK v1.0.1 → 200 / 6 665 148 octets, **0 erreur console / 0 réponse ≥ 400**.
 
+**Déploiement v2.1.0 (25/12/2026)** : pack vocal statique trilingue `server/assets/tts-pack/` (198 MP3 `fr`/`en`/`zh` × `male`/`female`), `SPEECHIFY_API_KEY` (`SPEECHIFY_MODEL=simba-3.5`, `SPEECHIFY_VOICE_MALE=wyatt_32`, `SPEECHIFY_VOICE_FEMALE=geffen_32`, `SPEECHIFY_DEFAULT_GENDER=female`) dans `/opt/manhunt/.env` (`root:manhunt`, `640`), service worker `manhunt-v2.1.0` (`-shell`, `-tiles`, `-tts`), APK signé `release/Manhunt-Android-v2.1.0.apk` (`6 758 464` octets, SHA-256 `fb01d1c6…f86ac5`) servi sur `/downloads/Manhunt-Android-v2.1.0.apk`.
+
 ## 6. Dépannage
 
 | Symptôme | Cause / solution |

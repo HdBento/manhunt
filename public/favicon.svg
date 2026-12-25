@@ -2,28 +2,26 @@
   <title>Manhunt</title>
   <defs>
     <radialGradient id="fvGlow" cx="50%" cy="46%" r="62%">
-      <stop offset="0" stop-color="#112530"/>
-      <stop offset="1" stop-color="#090b0f"/>
+      <stop offset="0" stop-color="#122334"/>
+      <stop offset="1" stop-color="#080b10"/>
     </radialGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#fvGlow)"/>
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#35e0ff" stroke-opacity="0.16" stroke-width="1.5"/>
-
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="#35e0ff" stroke-opacity="0.22" stroke-width="1.5"/>
   <g transform="translate(32 32)">
-    <path d="M 0 0 L 3.4 -18.7 A 19.9 19.9 0 0 1 19.4 -4.1 Z" fill="#35e0ff" fill-opacity="0.22"/>
-    <!-- branches du réticule -->
-    <g stroke="#35e0ff" stroke-width="3.4" stroke-linecap="round">
-      <line x1="0" y1="-18.6" x2="0" y2="-25.4"/>
-      <line x1="0" y1="18.6" x2="0" y2="25.4"/>
-      <line x1="18.6" y1="0" x2="25.4" y2="0"/>
-      <line x1="-18.6" y1="0" x2="-25.4" y2="0"/>
+    <circle r="21" fill="#070c13" fill-opacity="0.82"/>
+    <circle r="13.5" fill="none" stroke="#35e0ff" stroke-opacity="0.24" stroke-width="1.2"/>
+    <path d="M 0 0 L -4.37 -20.54 A 21 21 0 0 1 11.13 -17.81 Z" fill="#35e0ff" fill-opacity="0.16"/>
+    <path d="M 0 0 L 11.13 -17.81 A 21 21 0 0 1 16.55 -12.93 Z" fill="#9ef3ff" fill-opacity="0.42"/>
+    <line x1="0" y1="0" x2="16.55" y2="-12.93" stroke="#eaffff" stroke-width="2" stroke-linecap="round"/>
+    <g fill="none" stroke="#ff5a1f" stroke-width="3.6" stroke-linecap="round"><path d="M 5.06 -21.92 A 22.5 22.5 0 0 1 21.92 -5.06"/><path d="M 21.92 5.06 A 22.5 22.5 0 0 1 5.06 21.92"/><path d="M -5.06 21.92 A 22.5 22.5 0 0 1 -21.92 5.06"/><path d="M -21.92 -5.06 A 22.5 22.5 0 0 1 -5.06 -21.92"/></g>
+    <path d="M 0 -27.5 L 3.8 -20 L 0 -21.5 L -3.8 -20 Z" fill="#ff7a47"/>
+    <g stroke="#f4f6fa" stroke-width="2" stroke-linecap="round">
+      <line x1="0" y1="18.5" x2="0" y2="25.2"/>
+      <line x1="-25.2" y1="0" x2="-18.5" y2="0"/>
+      <line x1="18.5" y1="0" x2="25.2" y2="0"/>
     </g>
-    <!-- anneau segmenté -->
-    <circle r="21.6" fill="none" stroke="#ff5a1f" stroke-width="5" pathLength="1920" stroke-dasharray="420 60" stroke-dashoffset="450"/>
-    <!-- œil -->
-    <path d="M -16.4 0 C -10.8 -9.8 10.8 -9.8 16.4 0 C 10.8 9.8 -10.8 9.8 -16.4 0 Z"
-          fill="#0a1118" stroke="#35e0ff" stroke-width="3.2" stroke-linejoin="round"/>
-    <circle r="5.7" fill="none" stroke="#ff5a1f" stroke-width="2.8"/>
-    <circle r="2.7" fill="#ff5a1f"/>
+    <circle r="5.4" fill="#090e15" stroke="#ff5a1f" stroke-width="2.2"/>
+    <circle r="2.2" fill="#f4f6fa"/>
   </g>
 </svg>

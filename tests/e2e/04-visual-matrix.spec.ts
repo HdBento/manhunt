@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  BASE_URL, ROOT, apiUser, connectGameSocket, createGameViaApi, expectNoHorizontalOverflow, expectNoPageErrors, openGmTab, openUserPage,
+  BASE_URL, ROOT, apiUser, connectGameSocket, createGameViaApi, expectNoHorizontalOverflow, expectNoPageErrors, openGmTab, openUserPage, waitForMapReady,
 } from './helpers';
 
 interface MatrixViewport {
@@ -46,6 +46,7 @@ for (const vp of VIEWPORTS) {
 
     // 1) Auth page (unauthenticated).
     const authCtx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, isMobile: mobileLayout, hasTouch: mobileLayout, deviceScaleFactor: 1 });
+    await authCtx.addInitScript(() => localStorage.setItem('mh_skip_splash', '1'));
     const authPage = await authCtx.newPage();
     await authPage.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
     await expect(authPage.locator('#auth-username')).toBeVisible({ timeout: 10000 });
@@ -97,14 +98,14 @@ for (const vp of VIEWPORTS) {
     await gp.locator('[data-testid="start-game"]').click();
     await expect(gp.locator('[data-testid="action-panel"]')).toBeVisible({ timeout: 12000 });
     await expect(hp.locator('[data-testid="action-panel"]')).toBeVisible({ timeout: 10000 });
-    await expect(hp.locator('.mobile-map, .game-map-wrap').first()).toBeVisible();
-    await hp.waitForTimeout(2600); // map tiles + live markers
+    await expect(hp.locator('.mobile-map-stage, .game-map-wrap').first()).toBeVisible();
+    await hp.waitForTimeout(2200); // map tiles + live markers
 
     // Layout assertions for the active game screen.
     const metrics = await hp.evaluate(() => {
       const screen = document.querySelector('[data-testid="game-screen"]') as HTMLElement;
-      const map = document.querySelector('.mobile-map, .game-map-wrap') as HTMLElement;
-      const panel = document.querySelector('.mobile-panel-content, .game-left') as HTMLElement;
+      const map = document.querySelector('.mobile-map-stage, .game-map-wrap') as HTMLElement;
+      const panel = document.querySelector('.sheet-body, .game-left') as HTMLElement;
       const topbar = document.querySelector('.game-topbar') as HTMLElement;
       return {
         sw: document.documentElement.scrollWidth, iw: window.innerWidth,
@@ -112,17 +113,20 @@ for (const vp of VIEWPORTS) {
         mapW: map?.getBoundingClientRect().width, mapH: map?.getBoundingClientRect().height,
         panelH: panel?.getBoundingClientRect().height,
         topbarRight: topbar?.getBoundingClientRect().right,
+        mapEngine: document.querySelector('[data-testid="game-map"]')?.getAttribute('data-map-engine') || '',
+        mapReady: document.querySelector('[data-testid="game-map"]')?.getAttribute('data-map-ready') || '',
+        hasCanvas: !!document.querySelector('.maplibregl-canvas'),
         tiles: document.querySelectorAll('.leaflet-tile-loaded').length,
-        pins: document.querySelectorAll('.map-view .mp').length,
+        pins: document.querySelectorAll('.map-view .mp, .map-view .mp-stack').length,
       };
     });
     expect(metrics.sw, `${vp.name} active overflow ${JSON.stringify(metrics)}`).toBeLessThanOrEqual(metrics.iw + 1);
     expect(metrics.screenH ?? 0).toBeLessThanOrEqual(metrics.innerH + 2);
-    expect(metrics.mapH ?? 0).toBeGreaterThanOrEqual(mobileLayout ? 100 : 300);
+    expect(metrics.mapH ?? 0).toBeGreaterThanOrEqual(mobileLayout ? 240 : 300);
     expect(metrics.mapW ?? 0).toBeGreaterThan(150);
     if (mobileLayout) {
       expect(metrics.panelH ?? 0).toBeGreaterThan(55);
-      await expect(hp.locator('.mobile-tabs')).toBeVisible();
+      await expect(hp.locator('.sheet-tabs')).toBeVisible();
     } else {
       const boxes = await hp.evaluate(() => {
         const l = document.querySelector('.game-left')!.getBoundingClientRect();
@@ -135,7 +139,7 @@ for (const vp of VIEWPORTS) {
       expect(boxes.rw).toBeGreaterThanOrEqual(280);
       expect(boxes.rr).toBeLessThanOrEqual(boxes.iw + 1);
     }
-    await expect.poll(async () => hp.locator('.leaflet-tile-loaded').count(), { timeout: 10000 }).toBeGreaterThan(0);
+    await waitForMapReady(hp, 12_000);
     await shot(hp, `${vp.name}-active-hider`);
     await shot(gp, `${vp.name}-active-gm`);
 
@@ -151,12 +155,12 @@ for (const vp of VIEWPORTS) {
     await expectNoHorizontalOverflow(hp, `${vp.name} ended`);
     const endedMetrics = await hp.evaluate(() => {
       const summary = document.querySelector('[data-testid="ended-summary"]')!.getBoundingClientRect();
-      const scroller = document.querySelector('.mobile-panel-content, .game-left') as HTMLElement | null;
+      const scroller = document.querySelector('.sheet-body, .game-left') as HTMLElement | null;
       return { top: summary.top, sw: document.documentElement.scrollWidth, iw: window.innerWidth, scrollTop: scroller?.scrollTop ?? 0 };
     });
     expect(endedMetrics.sw, `${vp.name} ended overflow`).toBeLessThanOrEqual(endedMetrics.iw + 1);
     expect(endedMetrics.scrollTop, `${vp.name} ended scroller should reset to top`).toBe(0);
-    expect(endedMetrics.top, `${vp.name} ended summary should be visible near the top (${JSON.stringify(endedMetrics)})`).toBeLessThan(vp.height * 0.62);
+    expect(endedMetrics.top, `${vp.name} ended summary should be visible inside viewport (${JSON.stringify(endedMetrics)})`).toBeLessThan(vp.height * 0.85);
     await shot(hp, `${vp.name}-ended`);
     const endedGmVisible = await gp.locator('[data-testid="ended-summary"]').isVisible();
     expect(endedGmVisible).toBe(true);

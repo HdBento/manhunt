@@ -1,16 +1,13 @@
 #!/usr/bin/env node
 /**
- * Manhunt — générateur d'icônes et d'écrans de démarrage.
+ * Manhunt v2 — générateur d'icônes et d'écrans de démarrage.
  *
- * Source de vérité : le mark vectoriel décrit ci-dessous (aucune police, aucun filtre SVG
+ * Source de vérité : le mark tactique unifié « Réticule · Boussole · Radar »
+ * aligné à 100 % avec src/components/BrandMark.tsx (aucune police, aucun filtre SVG
  * pour un rendu déterministe avec librsvg/sharp).
  *
- * Sorties :
- *   resources/icon.svg, icon.png (1024), icon-foreground.png (1024, fond transparent),
- *   resources/splash.png, resources/splash-dark.png (2732x2732)
- *   public/icons/icon-192.png, icon-512.png, maskable-512.png, apple-touch-icon.png (180)
- *   public/favicon.svg
- *   + si présents : mipmaps Android (adaptive + legacy + splash) et AppIcon/Splash iOS.
+ * Le balayage phosphoré traîne STRICTEMENT en sens anti-horaire derrière l'aiguille
+ * lumineuse de tête (figé à θ = 52° NE, 4 tranches de décroissance angulaire).
  *
  * Usage : node scripts/generate-icons.mjs   (ou npm run icons)
  */
@@ -21,11 +18,13 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const BG = '#090b0f';
+const BG = '#080b10';
+const SCOPE_BG = '#070c13';
 const ORANGE = '#ff5a1f';
+const ORANGE_BRIGHT = '#ff7a47';
 const CYAN = '#35e0ff';
-const INK = '#f4f6f9';
-const EYE_FILL = '#0a1118';
+const CYAN_BRIGHT = '#9ef3ff';
+const WHITE = '#f4f6fa';
 
 const exists = async (p) => {
   try {
@@ -36,72 +35,136 @@ const exists = async (p) => {
   }
 };
 
-/** Définitions de dégradés partagées (préfixe d'id pour éviter les collisions). */
+function polar(r, degClockwiseFromTop) {
+  const rad = (degClockwiseFromTop * Math.PI) / 180;
+  return [+(r * Math.sin(rad)).toFixed(2), +(-r * Math.cos(rad)).toFixed(2)];
+}
+
+function sectorPath(r, startDeg, endDeg) {
+  const [x0, y0] = polar(r, startDeg);
+  const [x1, y1] = polar(r, endDeg);
+  const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+  return `M 0 0 L ${x0} ${y0} A ${r} ${r} 0 ${largeArc} 1 ${x1} ${y1} Z`;
+}
+
+function arcPath(r, startDeg, endDeg) {
+  const [x0, y0] = polar(r, startDeg);
+  const [x1, y1] = polar(r, endDeg);
+  const largeArc = endDeg - startDeg > 180 ? 1 : 0;
+  return `M ${x0} ${y0} A ${r} ${r} 0 ${largeArc} 1 ${x1} ${y1}`;
+}
+
+function quadrantBezel(r, strokeWidth) {
+  const arcs = [
+    arcPath(r, 13, 77),
+    arcPath(r, 103, 167),
+    arcPath(r, 193, 257),
+    arcPath(r, 283, 347),
+  ];
+  return `<g fill="none" stroke="${ORANGE}" stroke-width="${strokeWidth}" stroke-linecap="round">${arcs
+    .map((d) => `<path d="${d}"/>`)
+    .join('')}</g>`;
+}
+
 function defs(p) {
+  const [nx, ny] = polar(355, 52);
   return `
   <defs>
     <radialGradient id="${p}bgGlow" cx="50%" cy="46%" r="62%">
-      <stop offset="0" stop-color="#112530"/>
-      <stop offset="0.5" stop-color="#0b131b"/>
+      <stop offset="0" stop-color="#122334"/>
+      <stop offset="0.54" stop-color="#0b111a"/>
       <stop offset="1" stop-color="${BG}"/>
     </radialGradient>
-    <radialGradient id="${p}sweep" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="330">
-      <stop offset="0.08" stop-color="${CYAN}" stop-opacity="0.46"/>
-      <stop offset="0.6" stop-color="${CYAN}" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="${CYAN}" stop-opacity="0.02"/>
+    <radialGradient id="${p}coreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="${ORANGE_BRIGHT}" stop-opacity="0.92"/>
+      <stop offset="0.65" stop-color="${ORANGE}" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="${ORANGE}" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="${p}bar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="${ORANGE}"/>
-      <stop offset="1" stop-color="${CYAN}"/>
+    <linearGradient id="${p}needle" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${nx}" y2="${ny}">
+      <stop offset="0" stop-color="${CYAN}" stop-opacity="0.45"/>
+      <stop offset="0.65" stop-color="${CYAN_BRIGHT}" stop-opacity="0.94"/>
+      <stop offset="1" stop-color="#ebfdff" stop-opacity="1"/>
     </linearGradient>
+    <clipPath id="${p}scopeClip">
+      <circle cx="0" cy="0" r="355"/>
+    </clipPath>
   </defs>`;
 }
 
 /**
- * Mark principal, centré sur (0,0), rayons en unités 1024.
- * Œil + réticule + balayage radar.
+ * Mark tactique unifié (centré en 0,0 sur une grille ±500 -> équivalent 1000x1000).
+ * Correspond exactement à src/components/BrandMark.tsx.
  */
 function mark(p, { sweep = true } = {}) {
+  const rScope = 355;
+  const leadDeg = 52;
+  const [nx, ny] = polar(rScope, leadDeg);
+  const [tipX, tipY] = polar(rScope - 8, leadDeg);
+  const [bx, by] = polar(245, 38);
+  const [hx, hy] = polar(275, 224);
+
   return `
   <g>
+    <!-- Fond scope radar -->
+    <circle cx="0" cy="0" r="${rScope}" fill="${SCOPE_BG}" fill-opacity="0.88"/>
+
+    <!-- Anneaux concentriques -->
+    <circle cx="0" cy="0" r="250" fill="none" stroke="${CYAN}" stroke-opacity="0.24" stroke-width="11" stroke-dasharray="28 36"/>
+    <circle cx="0" cy="0" r="145" fill="none" stroke="${CYAN}" stroke-opacity="0.2" stroke-width="10"/>
+
+    <!-- Réticules intérieurs -->
+    <g stroke="${CYAN}" stroke-opacity="0.22" stroke-width="10" stroke-linecap="round">
+      <line x1="0" y1="-345" x2="0" y2="-165"/>
+      <line x1="0" y1="165" x2="0" y2="345"/>
+      <line x1="-345" y1="0" x2="-165" y2="0"/>
+      <line x1="165" y1="0" x2="345" y2="0"/>
+    </g>
+
     ${
       sweep
         ? `
-    <!-- balayage radar (quadrant supérieur droit) -->
-    <path d="M 0 0 L 108.8 -298.9 A 318 318 0 0 1 311.0 -66.1 Z" fill="url(#${p}sweep)"/>
-    <line x1="26" y1="-5.6" x2="314" y2="-67.2" stroke="${CYAN}" stroke-opacity="0.92" stroke-width="6" stroke-linecap="round"/>
-    <!-- échos radar -->
-    <circle cx="214" cy="-156" r="24" fill="${CYAN}" fill-opacity="0.16"/>
-    <circle cx="214" cy="-156" r="8.5" fill="${CYAN}"/>
-    `
+    <g clip-path="url(#${p}scopeClip)">
+      <!-- Traînée phosphorée strictement DERRIÈRE l'aiguille de tête (leadDeg = 52°, décroissance [-20° -> 52°]) -->
+      <path d="${sectorPath(rScope, leadDeg - 72, leadDeg - 48)}" fill="${CYAN}" fill-opacity="0.06"/>
+      <path d="${sectorPath(rScope, leadDeg - 48, leadDeg - 28)}" fill="${CYAN}" fill-opacity="0.14"/>
+      <path d="${sectorPath(rScope, leadDeg - 28, leadDeg - 11)}" fill="${CYAN}" fill-opacity="0.27"/>
+      <path d="${sectorPath(rScope, leadDeg - 11, leadDeg)}" fill="${CYAN_BRIGHT}" fill-opacity="0.46"/>
+
+      <!-- Aiguille lumineuse verrouillée sur le bord avant (52°) -->
+      <line x1="0" y1="0" x2="${nx}" y2="${ny}" stroke="url(#${p}needle)" stroke-width="20" stroke-linecap="round"/>
+      <circle cx="${tipX}" cy="${tipY}" r="18" fill="#ebfdff"/>
+
+      <!-- Écho NE fraîchement balayé -->
+      <circle cx="${bx}" cy="${by}" r="50" fill="${CYAN}" fill-opacity="0.22"/>
+      <circle cx="${bx}" cy="${by}" r="22" fill="${CYAN_BRIGHT}"/>
+    </g>`
         : ''
     }
-    <circle cx="-196" cy="-190" r="33" fill="none" stroke="${ORANGE}" stroke-width="5" stroke-opacity="0.8"/>
-    <circle cx="-196" cy="-190" r="13" fill="${ORANGE}"/>
 
-    <!-- œil -->
-    <path d="M -256 0 C -168 -152 168 -152 256 0 C 168 152 -168 152 -256 0 Z"
-          fill="${EYE_FILL}" stroke="${CYAN}" stroke-width="26" stroke-linejoin="round"/>
-    <circle r="88" fill="none" stroke="${ORANGE}" stroke-width="24"/>
-    <circle r="42" fill="${ORANGE}"/>
-    <circle cx="-15" cy="-15" r="9" fill="${CYAN}"/>
+    <!-- Écho chasseur SO -->
+    <circle cx="${hx}" cy="${hy}" r="38" fill="none" stroke="${ORANGE}" stroke-width="6" stroke-opacity="0.65"/>
+    <circle cx="${hx}" cy="${hy}" r="15" fill="${ORANGE}"/>
 
-    <!-- anneau réticule segmenté (4 ouvertures cardinales) -->
-    <circle r="340" fill="none" stroke="${ORANGE}" stroke-width="30"
-            pathLength="1920" stroke-dasharray="420 60" stroke-dashoffset="450"/>
+    <!-- Lunette boussole segmentée (4 quadrants géométriques explicites, identiques dans librsvg et navigateurs) -->
+    ${quadrantBezel(370, 40)}
 
-    <!-- branches du réticule -->
-    <g stroke="${CYAN}" stroke-width="18" stroke-linecap="round">
-      <line x1="0" y1="-294" x2="0" y2="-396"/>
-      <line x1="0" y1="294" x2="0" y2="396"/>
-      <line x1="294" y1="0" x2="396" y2="0"/>
-      <line x1="-294" y1="0" x2="-396" y2="0"/>
+    <!-- Repères cardinaux E/S/O + chevron Nord orange -->
+    <g stroke="${WHITE}" stroke-width="22" stroke-linecap="round">
+      <line x1="0" y1="295" x2="0" y2="395"/>
+      <line x1="-395" y1="0" x2="-295" y2="0"/>
+      <line x1="295" y1="0" x2="395" y2="0"/>
     </g>
+    <path d="M 0 -428 L 52 -324 L 0 -348 L -52 -324 Z" fill="${ORANGE_BRIGHT}"/>
+
+    <!-- Noyau cible verrouillée -->
+    <circle cx="0" cy="0" r="108" fill="url(#${p}coreGlow)"/>
+    <circle cx="0" cy="0" r="76" fill="#090e15" fill-opacity="0.9" stroke="${ORANGE}" stroke-width="22"/>
+    <circle cx="0" cy="0" r="29" fill="${WHITE}"/>
   </g>`;
 }
 
-/** Coins HUD (uniquement pour l'icône « any » / iOS, jamais pour le maskable/adaptatif). */
-function hudBrackets(inset = 110, len = 84, width = 14) {
+/** Coins HUD (uniquement pour l'icône « any » / iOS, jamais pour maskable/adaptatif). */
+function hudBrackets(inset = 104, len = 82, width = 14) {
   const a = inset;
   const b = inset + len;
   const c = 1024 - inset;
@@ -112,32 +175,29 @@ function hudBrackets(inset = 110, len = 84, width = 14) {
     `M ${c} ${d} V ${c} H ${d}`,
     `M ${b} ${c} H ${a} V ${d}`,
   ];
-  return `<g fill="none" stroke="${ORANGE}" stroke-width="${width}" stroke-linecap="butt" stroke-linejoin="miter">${paths
-    .map((d) => `<path d="${d}"/>`)
+  return `<g fill="none" stroke="${ORANGE}" stroke-opacity="0.85" stroke-width="${width}" stroke-linecap="butt" stroke-linejoin="miter">${paths
+    .map((dp) => `<path d="${dp}"/>`)
     .join('')}</g>`;
 }
 
-/** Icône carrée 1024, fond plein (iOS / PWA any / resource). */
+/** Icône carrée 1024 (iOS / PWA any / resource). */
 function iconSvg({ p = 'a', brackets = true, scale = 0.84, glow = true } = {}) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   ${defs(p)}
   <rect width="1024" height="1024" fill="${glow ? `url(#${p}bgGlow)` : BG}"/>
-  <g opacity="0.5">
-    <circle cx="512" cy="512" r="492" fill="none" stroke="${CYAN}" stroke-opacity="0.06" stroke-width="2"/>
-  </g>
+  <circle cx="512" cy="512" r="478" fill="none" stroke="${CYAN}" stroke-opacity="0.08" stroke-width="2"/>
   <g transform="translate(512 512) scale(${scale})">${mark(p)}</g>
   ${brackets ? hudBrackets() : ''}
 </svg>`;
 }
 
 /** Variante maskable : fond plein bord à bord, mark dans la zone sûre (80 %). */
-function maskableSvg(size = 512) {
-  // Rendu sur une base 1024 puis redimensionné : zone sûre respectée (mark ~64 % du canvas).
+function maskableSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   ${defs('m')}
   <rect width="1024" height="1024" fill="${BG}"/>
-  <rect width="1024" height="1024" fill="url(#mbgGlow)" opacity="0.9"/>
-  <g transform="translate(512 512) scale(0.8)">${mark('m')}</g>
+  <rect width="1024" height="1024" fill="url(#mbgGlow)" opacity="0.95"/>
+  <g transform="translate(512 512) scale(0.76)">${mark('m')}</g>
 </svg>`;
 }
 
@@ -145,130 +205,75 @@ function maskableSvg(size = 512) {
 function adaptiveForegroundSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   ${defs('f')}
-  <circle cx="512" cy="512" r="300" fill="${CYAN}" fill-opacity="0.05"/>
-  <g transform="translate(512 512) scale(0.7)">${mark('f')}</g>
+  <g transform="translate(512 512) scale(0.68)">${mark('f')}</g>
 </svg>`;
 }
 
-/** Icône ronde (legacy Android) : fond circulaire, mark sans coins HUD. */
+/** Icône ronde (legacy Android). */
 function roundIconSvg() {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   ${defs('r')}
   <circle cx="512" cy="512" r="512" fill="${BG}"/>
   <circle cx="512" cy="512" r="512" fill="url(#rbgGlow)"/>
-  <g transform="translate(512 512) scale(0.73)">${mark('r')}</g>
+  <g transform="translate(512 512) scale(0.78)">${mark('r')}</g>
 </svg>`;
 }
 
-/* ---------- Wordmark géométrique « MANHUNT » (sans police) ---------- */
-
-const LETTERS = {
-  M: ['M0 100 V0 L32 54 L64 0 V100'],
-  A: ['M0 100 L32 0 L64 100', 'M11 68 H53'],
-  N: ['M0 100 V0 L64 100 V0'],
-  H: ['M0 0 V100', 'M64 0 V100', 'M0 50 H64'],
-  U: ['M0 0 V100 H64 V0'],
-  T: ['M0 0 H64', 'M32 0 V100'],
-};
-const LETTER_W = 64;
-const LETTER_GAP = 36;
-const WORD_STEP = LETTER_W + LETTER_GAP;
-const WORD_WIDTH = 7 * WORD_STEP - LETTER_GAP; // 580
-
-function wordmark({ x, y, scale = 1, stroke = 16 }) {
-  const word = 'MANHUNT';
-  const parts = [];
-  for (let i = 0; i < word.length; i++) {
-    const ch = word[i];
-    const color = i < 3 ? INK : ORANGE;
-    parts.push(
-      `<g transform="translate(${i * WORD_STEP} 0)" fill="none" stroke="${color}" stroke-width="${stroke}" stroke-linejoin="miter" stroke-linecap="butt">${LETTERS[ch]
-        .map((d) => `<path d="${d}"/>`)
-        .join('')}</g>`
-    );
-  }
-  // Centrage optique : la demi-épaisseur du trait déborde à gauche/droite.
-  const totalW = WORD_WIDTH + stroke;
-  return `<g transform="translate(${x - (totalW / 2) * scale} ${y}) scale(${scale}) translate(${stroke / 2} 0)">${parts.join(
-    ''
-  )}</g>`;
-}
-
-/** Écran de démarrage 2732x2732 (fond sombre, logo + wordmark centrés). */
+/**
+ * Écran de démarrage centré (2732x2732, fond #080b10 + emblème seul au centre exact).
+ * S'aligne sans saut visuel sur le StartupSplash React et l'API SplashScreen Android 12+.
+ */
 function splashSvg() {
   const cx = 1366;
-  const markCy = 1112;
-  const wmScale = 1.16;
-  const wmTop = 1684;
-  const wmH = 100 * wmScale;
-  const barY = wmTop + wmH + 56;
-  const wmHalf = ((WORD_WIDTH + 16) / 2) * wmScale;
+  const cy = 1366;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="2732" height="2732" viewBox="0 0 2732 2732">
   ${defs('s')}
   <rect width="2732" height="2732" fill="${BG}"/>
-  <rect width="2732" height="2732" fill="url(#sbgGlow)" opacity="0.95"/>
-
-  <!-- radar de fond -->
-  <g fill="none" stroke="${CYAN}" stroke-width="3">
-    <circle cx="${cx}" cy="${markCy}" r="560" stroke-opacity="0.07"/>
-    <circle cx="${cx}" cy="${markCy}" r="800" stroke-opacity="0.055"/>
-    <circle cx="${cx}" cy="${markCy}" r="1040" stroke-opacity="0.04"/>
-    <circle cx="${cx}" cy="${markCy}" r="1280" stroke-opacity="0.028"/>
-    <line x1="${cx - 1280}" y1="${markCy}" x2="${cx + 1280}" y2="${markCy}" stroke-opacity="0.035"/>
-    <line x1="${cx}" y1="${markCy - 1280}" x2="${cx}" y2="${markCy + 1280}" stroke-opacity="0.035"/>
+  <g fill="none" stroke="${CYAN}" stroke-width="2.5">
+    <circle cx="${cx}" cy="${cy}" r="540" stroke-opacity="0.06"/>
+    <circle cx="${cx}" cy="${cy}" r="820" stroke-opacity="0.04"/>
+    <circle cx="${cx}" cy="${cy}" r="1100" stroke-opacity="0.025"/>
   </g>
-
-  <!-- halo -->
-  <circle cx="${cx}" cy="${markCy}" r="430" fill="${CYAN}" fill-opacity="0.045"/>
-
-  <!-- mark -->
-  <g transform="translate(${cx} ${markCy}) scale(0.98)">${mark('s')}</g>
-
-  <!-- wordmark -->
-  ${wordmark({ x: cx, y: wmTop, scale: wmScale, stroke: 16 })}
-
-  <!-- barre d'accent bicolore -->
-  <rect x="${cx - wmHalf}" y="${barY}" width="${wmHalf - 14}" height="10" fill="${ORANGE}"/>
-  <rect x="${cx + 14}" y="${barY}" width="${wmHalf - 14}" height="10" fill="${CYAN}"/>
-  <circle cx="${cx}" cy="${barY + 5}" r="9" fill="${INK}"/>
-
-  <!-- échos décoratifs sous la barre -->
-  <g>
-    <rect x="${cx - wmHalf}" y="${barY + 44}" width="${wmHalf * 0.32}" height="4" fill="${INK}" fill-opacity="0.28"/>
-    <rect x="${cx + wmHalf - wmHalf * 0.32}" y="${barY + 44}" width="${wmHalf * 0.32}" height="4" fill="${INK}" fill-opacity="0.28"/>
-  </g>
+  <g transform="translate(${cx} ${cy}) scale(0.86)">${mark('s')}</g>
 </svg>`;
 }
 
-/** Favicon vectoriel simplifié (64x64). */
+/** Emblème isolé pour LaunchScreen.storyboard iOS (1024x1024 transparent, affiché à 144×144pt centré). */
+function iosSplashEmblemSvg() {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  ${defs('i')}
+  <g transform="translate(512 512) scale(0.92)">${mark('i')}</g>
+</svg>`;
+}
+
+/** Favicon vectoriel simplifié (64x64) aligné sur BrandMark. */
 function faviconSvg() {
+  const [nx, ny] = polar(21, 52);
   return `<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
   <title>Manhunt</title>
   <defs>
     <radialGradient id="fvGlow" cx="50%" cy="46%" r="62%">
-      <stop offset="0" stop-color="#112530"/>
+      <stop offset="0" stop-color="#122334"/>
       <stop offset="1" stop-color="${BG}"/>
     </radialGradient>
   </defs>
   <rect width="64" height="64" rx="14" fill="url(#fvGlow)"/>
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="${CYAN}" stroke-opacity="0.16" stroke-width="1.5"/>
-
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="13.25" fill="none" stroke="${CYAN}" stroke-opacity="0.22" stroke-width="1.5"/>
   <g transform="translate(32 32)">
-    <path d="M 0 0 L 3.4 -18.7 A 19.9 19.9 0 0 1 19.4 -4.1 Z" fill="${CYAN}" fill-opacity="0.22"/>
-    <!-- branches du réticule -->
-    <g stroke="${CYAN}" stroke-width="3.4" stroke-linecap="round">
-      <line x1="0" y1="-18.6" x2="0" y2="-25.4"/>
-      <line x1="0" y1="18.6" x2="0" y2="25.4"/>
-      <line x1="18.6" y1="0" x2="25.4" y2="0"/>
-      <line x1="-18.6" y1="0" x2="-25.4" y2="0"/>
+    <circle r="21" fill="${SCOPE_BG}" fill-opacity="0.82"/>
+    <circle r="13.5" fill="none" stroke="${CYAN}" stroke-opacity="0.24" stroke-width="1.2"/>
+    <path d="${sectorPath(21, 52 - 64, 52 - 20)}" fill="${CYAN}" fill-opacity="0.16"/>
+    <path d="${sectorPath(21, 52 - 20, 52)}" fill="${CYAN_BRIGHT}" fill-opacity="0.42"/>
+    <line x1="0" y1="0" x2="${nx}" y2="${ny}" stroke="#eaffff" stroke-width="2" stroke-linecap="round"/>
+    ${quadrantBezel(22.5, 3.6)}
+    <path d="M 0 -27.5 L 3.8 -20 L 0 -21.5 L -3.8 -20 Z" fill="${ORANGE_BRIGHT}"/>
+    <g stroke="${WHITE}" stroke-width="2" stroke-linecap="round">
+      <line x1="0" y1="18.5" x2="0" y2="25.2"/>
+      <line x1="-25.2" y1="0" x2="-18.5" y2="0"/>
+      <line x1="18.5" y1="0" x2="25.2" y2="0"/>
     </g>
-    <!-- anneau segmenté -->
-    <circle r="21.6" fill="none" stroke="${ORANGE}" stroke-width="5" pathLength="1920" stroke-dasharray="420 60" stroke-dashoffset="450"/>
-    <!-- œil -->
-    <path d="M -16.4 0 C -10.8 -9.8 10.8 -9.8 16.4 0 C 10.8 9.8 -10.8 9.8 -16.4 0 Z"
-          fill="${EYE_FILL}" stroke="${CYAN}" stroke-width="3.2" stroke-linejoin="round"/>
-    <circle r="5.7" fill="none" stroke="${ORANGE}" stroke-width="2.8"/>
-    <circle r="2.7" fill="${ORANGE}"/>
+    <circle r="5.4" fill="#090e15" stroke="${ORANGE}" stroke-width="2.2"/>
+    <circle r="2.2" fill="${WHITE}"/>
   </g>
 </svg>`;
 }
@@ -283,7 +288,6 @@ async function renderPng(svg, outPath, width, height = width, { opaque = false }
 }
 
 async function renderSplashPng(splash, outPath, width, height) {
-  // La source est carrée : « cover » centre le logo et remplit le fond sombre.
   await mkdir(path.dirname(outPath), { recursive: true });
   await sharp(Buffer.from(splash), { density: 72 })
     .resize(width, height, { fit: 'cover', position: 'centre' })
@@ -294,7 +298,6 @@ async function renderSplashPng(splash, outPath, width, height) {
 }
 
 function circleMaskSvg(size) {
-  // Masque circulaire anti-aliasé (librsvg gère l'anticrénelage du path).
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${size / 2}" cy="${
       size / 2
@@ -311,6 +314,7 @@ async function main() {
   const fullIcon = iconSvg({ p: 'a', brackets: true, scale: 0.84 });
   const maskable = maskableSvg();
   const splash = splashSvg();
+  const iosEmblem = iosSplashEmblemSvg();
   const foreground = adaptiveForegroundSvg();
   const round = roundIconSvg();
 
@@ -336,7 +340,6 @@ async function main() {
   await renderPng(fullIcon, path.join(publicIcons, 'icon-512.png'), 512, 512, { opaque: true });
   await renderPng(maskable, path.join(publicIcons, 'maskable-512.png'), 512, 512, { opaque: true });
   await renderPng(fullIcon, path.join(publicIcons, 'apple-touch-icon.png'), 180, 180, { opaque: true });
-  // 1024 utile pour les stores / raccourcis
   await renderPng(fullIcon, path.join(publicIcons, 'icon-1024.png'), 1024, 1024, { opaque: true });
 
   /* ---------- Android ---------- */
@@ -348,7 +351,6 @@ async function main() {
     for (const [dpi, size] of Object.entries(legacy)) {
       const dir = path.join(androidRes, `mipmap-${dpi}`);
       await renderPng(fullIcon, path.join(dir, 'ic_launcher.png'), size, size, { opaque: true });
-      // ic_launcher_round : icône ronde détourée
       const buf = await sharp(Buffer.from(round), { density: 72 }).resize(size, size).png().toBuffer();
       const masked = await sharp(buf)
         .composite([{ input: circleMaskSvg(size), blend: 'dest-in' }])
@@ -366,7 +368,6 @@ async function main() {
         .toFile(path.join(dir, 'ic_launcher_foreground.png'));
     }
 
-    // Splash Android (drawable + drawable-port-* + drawable-land-*)
     const splashSet = [
       ['drawable', 480, 320],
       ['drawable-port-mdpi', 320, 480],
@@ -393,13 +394,14 @@ async function main() {
     await renderPng(fullIcon, appIcon, 1024, 1024, { opaque: true });
     const splashDir = path.join(iosAssets, 'Splash.imageset');
     if (await exists(splashDir)) {
+      // LaunchScreen.storyboard centers Splash at 144x144pt over #080b10 for zero-jump handoff.
       for (const name of ['splash-2732x2732.png', 'splash-2732x2732-1.png', 'splash-2732x2732-2.png']) {
-        await renderSplashPng(splash, path.join(splashDir, name), 2732, 2732);
+        await renderPng(iosEmblem, path.join(splashDir, name), 512, 512, { opaque: false });
       }
     }
   }
 
-  console.log('Icônes générées.');
+  console.log('Icônes Manhunt v2 générées.');
 }
 
 main().catch((err) => {

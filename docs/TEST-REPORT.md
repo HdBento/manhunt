@@ -1,9 +1,46 @@
-# Rapport de tests & de validation — Manhunt 1.0.1
+# Rapport de tests & de validation — Manhunt 2.1.0
 
-Date d'exécution : **24 décembre 2026** (validation initiale v1.0.0 + correctifs mobiles v1.0.1)  
-Environnement : Debian 13 (x86_64), Node.js 24.24.0, Chromium (Playwright 1.66.1), WebKit Playwright 27.2, JDK 21, Android SDK 37, émulateur Android 15 (API 35, Pixel 7, KVM) ; **téléphone réel Xiaomi 14 Ultra** (`23116PN5BC`, Android 17 / HyperOS, 1440×3200, densité 560, WebView 159.0.8154.107) connecté en **adb** au PC `theo-pc` ; serveur Proxmox `rz5-1` (192.168.1.50) et LXC 122 `manhunt` accédés via **Proton Pass CLI** (`pass-cli`).
+Date d'exécution : **25 décembre 2026** (release **Manhunt v2.1.0** ; historique v2.0.0/v1.0.1 conservé ci-dessous)  
+Environnement : Debian 13 (x86_64), Node.js 24.24.0, Chromium (Playwright 1.66.1), WebKit Playwright 27.2, JDK 21, Android SDK 37, émulateur Android 15 (API 35, Pixel 7, KVM).
 
-## 1. Synthèse
+## 0. Synthèse — Manhunt v2.1.0
+
+| Suite | Périmètre | Résultat |
+| --- | --- | --- |
+| Build web / TypeScript | `npm run build` (`tsc --noEmit` + `vite build`, `manhunt@2.1.0`) | ✅ 0 erreur |
+| Tests serveur (`npm run test:server`) | **68 tests** d'intégration Node (incl. `protocol-compat.test.js`, pack statique TTS 198 MP3 `fr`/`en`/`zh` × `male`/`female`, `gm:updateShop`, `gm:updateRules`, `gm:setBounty`, `gm:placeMarker`, `gm:bulkAction` fair-play) | ✅ **68 / 68** |
+| **Android 15 natif (`Manhunt-Android-v2.1.0.apk`)** | APK release signé (`versionCode 4`, `versionName 2.1.0`, `6 758 464` octets, SHA-256 `fb01d1c6…f86ac5`, `apksigner` v2 OK, `zipalign -c -P 16 4` OK, parité SHA-256 `index.html` `f741f3e5…400a30`) testé sur AVD `manhunt` (Pixel 7 API 35) vs serveur isolé `:3199` : Auth/Home Clair & Sombre (`ManhuntChromeBridge`), **MapLibre GL JS 3D** natif (bâtiments Paris 3D OpenFreeMap, bascule 2D↔3D, Nuit / Clair / Satellite Hybride Google, Stack Pin `+2`, modale hors-ligne `~41 tuiles` + badge coche), Boutique (9 boosts), Console GM, isolation chat privé (`HIDER_READ_HIDERS 200` / `GM_READ_HIDERS 403`), `/api/tts/cue/hunt_start?lang=zh&gender=male` (`200 audio/mpeg`, `63 789` octets, `401` sans auth), 0 `FATAL EXCEPTION` / 0 erreur JS | ✅ validé |
+
+> Note émulateur : au premier cold-start sous rendu GPU logiciel SwiftShader (`-gpu swiftshader_indirect`), Android 15 affiche le dialogue `FocusEvent` ANR 5 s connu ; **Wait** reprend immédiatement la WebView à ~22–24 ms/frame sans erreur JS ni crash.
+
+---
+
+## 1. Synthèse — Manhunt v2.0.0
+
+| Suite | Périmètre | Résultat |
+| --- | --- | --- |
+| Tests serveur (`npm run test:server`) | **59 tests** d'intégration Node (41 socle v1 + 18 v2 : `v2-gameplay.test.js`, `v2-gm-squads-voice.test.js`, `tts.test.js` : économie, 9 boosts, coffres, zone rétrécissante, escouades/no-split, canaux privés texte/voix, 20 contrôles GM fair-play, Speechify `simba-3.5` + fallback) | ✅ **59 / 59** |
+| Playwright Chromium (`npm run test:e2e:chromium`) | **23 tests** : `01-auth-social`, `02-game-flow`, `03-pwa-offline` (tuiles Google Maps en cache `manhunt-v2.0.0`), matrice **14 viewports** (`1440×900` → `280×653` Galaxy Fold & paysages `844×390` / `915×412`), et **6 suites v2** (`06-v2-features.spec.ts`) | ✅ **23 / 23** |
+| Playwright WebKit iOS (`npm run test:e2e:webkit`) | **9 tests** : `05-ios-webkit` (iPhone SE `375×667`, 14 Pro `393×852`, 15 Pro Max `430×932`) + **6 suites v2 Safari iOS** (`07-v2-features-ios-webkit.spec.ts` : splash, radar, thèmes, Google Maps, swipe sheet sans `::selection`, escouades, boutique, GM, vibrations/notice iOS) | ✅ **9 / 9** |
+| **Total E2E Web & iOS WebKit** | **32 tests Playwright** (0 erreur console/page, 0 débordement horizontal) | ✅ **32 / 32** |
+| **Android 15 natif (émulateur Pixel 7, API 35)** | APK release signé **`release/Manhunt-Android-v2.0.0.apk`** (`versionCode 3`, `6 312 906` octets, SHA-256 `43c3c604…789708`, `apksigner` v2 OK) testé en live sur serveur v2 isolé (`:3199` via `adb reverse`) : splash natif → `<StartupSplash />`, Setup, Auth/Home Clair & Sombre (barre système Android 15 synchronisée), Lobby/Escouade/Presets, Countdown, Google Maps Night/Satellite/Light (`12–14/14` tuiles), **swipe tactile `adb input swipe`** bas→`collapsed` & haut→`expanded`, Boutique (`Fantôme` 180→100), Chat privé `Cacheurs 🔒` + emojis SVG (invisible du chasseur), Console GM + Speechify `/api/tts/cues`, reprise après redémarrage à froid (`mInputShown=false`, 0 erreur JS) | ✅ **10 / 10 étapes validées** |
+| **iOS Capacitor 9 (`npx cap sync ios`)** | `ios/App/App` synchronisé (parité SHA-256 `dist/` = `ios/public/` = `APK`, `MARKETING_VERSION = 2.0.0`, `CURRENT_PROJECT_VERSION = 3`, `Info.plist` 27 clés valide, `LaunchScreen.storyboard` XML valide `#080b10`, `AppIcon` 1024×1024 RGB sans alpha, 6 plugins SPM, CI `.github/workflows/ios-unsigned-ipa.yml` valide) | ✅ prêt pour Xcode / CI macOS IPA |
+| Build web / TypeScript | `npm run build` (`tsc --noEmit` + `vite build`) | ✅ 0 erreur |
+
+### Campagne Android 15 natif v2.0.0 — 4 correctifs natifs découverts et vérifiés
+
+La campagne live sur émulateur Pixel 7 Android 15 (`manhunt` AVD, `release/Manhunt-Android-v2.0.0.apk`, serveur v2 isolé sur `:3199`, `DATA_DIR=/tmp/manhunt-android-qa`) a mis au jour puis validé après rebuild **4 correctifs réels propres à Android 15** :
+
+1. **Délai de transfert splash Android 12+ (`MainActivity.java`) :** suppression de `splashScreen.setOnExitAnimationListener(...)` qui déclenchait un `Activity transferring splash screen timeout` (2 s) lors du cold-start WebView — SystemUI fond désormais le splash directement dans le compositeur avant le relais `<StartupSplash />`.
+2. **Barre d'état & barre de gestes illisibles en Mode Clair sur Android 15 (`MainActivity.java`, `proguard-rules.pro`, `src/store/prefs.ts`) :** sur Android 15 edge-to-edge (`WebView 124 < 140`), `StatusBar.setBackgroundColor` est ignoré ; ajout du pont `@Keep` `ManhuntChrome.setChromeColor(hex, lightBars)` mettant à jour `decorView.setBackgroundColor` et `setAppearanceLightStatusBars`/`NavigationBars` (conservé par R8 dans `proguard-rules.pro`). Vérifié visuellement sur Auth et Accueil en mode Clair.
+3. **Mise en page étape 01 de `ServerSetupScreen` & clipping `.auth-art` (`src/styles/home.css`) :** passage de `.server-steps > div` en flux inline positionné (évite le découpage en 3 colonnes flex autour de `<code>npm start</code>`) et `.auth-art { overflow: clip; }`.
+4. **Bouton « Placer le leurre sur la carte » en grille 2 colonnes sur 412 px (`src/styles/game-panels.css`) :** `white-space: normal` sur `.shop-card .btn-sm` pour un retour à la ligne propre dans sa bordure.
+
+> Note émulateur : sous rendu GPU logiciel SwiftShader (`-gpu swiftshader_indirect`), le premier réveil GL du thread `Chrome_InProcGp` après `am force-stop` reste lent sur CPU et peut approcher le seuil `FocusEvent` 5 s dans `logcat` alors que l'activité reprend immédiatement son état actif ; aucune erreur JS (`0 pageErrors`, `0 consoleErrors`), aucun crash Java (`0 FATAL EXCEPTION`), et 0 timeout splash.
+
+---
+
+## 1 bis. Historique de référence (v1.0.1 — 24 décembre 2026)
 
 | Suite | Périmètre | Résultat |
 | --- | --- | --- |

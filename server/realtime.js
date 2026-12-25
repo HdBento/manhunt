@@ -1,19 +1,47 @@
 import { GameError } from './gameConstants.js';
 import { addOnline, removeOnline } from './presence.js';
+import { findUserVoiceRoom } from './engine/voice.js';
+import {
+  negotiateClientHandshake, HEADER_CLIENT_PROTOCOL, HEADER_CLIENT_VERSION, HEADER_CLIENT_PLATFORM,
+} from './protocol.js';
 
 export function setupRealtime({ io, manager, resolveToken, getUserFresh = null }) {
   io.use((socket, next) => {
-    const token = socket.handshake.auth?.token || socket.handshake.query?.token;
+    const auth = socket.handshake.auth && typeof socket.handshake.auth === 'object' ? socket.handshake.auth : {};
+    const headers = socket.handshake.headers || {};
+    const negotiation = negotiateClientHandshake({
+      protocolVersion: auth.protocolVersion ?? headers[HEADER_CLIENT_PROTOCOL],
+      clientVersion: auth.clientVersion ?? headers[HEADER_CLIENT_VERSION],
+      platform: auth.platform ?? headers[HEADER_CLIENT_PLATFORM],
+      capabilities: auth.capabilities,
+    });
+    if (!negotiation.ok) {
+      const err = new Error(negotiation.error);
+      err.data = {
+        code: 'upgrade_required',
+        minClientProtocol: negotiation.minClientProtocol,
+        minClientVersion: negotiation.minClientVersion,
+        serverVersion: negotiation.serverVersion,
+        protocolVersion: negotiation.protocolVersion,
+      };
+      return next(err);
+    }
+
+    const token = auth.token || socket.handshake.query?.token;
     const user = resolveToken(token);
     if (!user) return next(new Error('Session expirée ou invalide. Reconnecte-toi.'));
     socket.data.userRow = user;
     socket.data.gameId = null;
+    socket.data.clientMeta = negotiation.clientMeta;
+    socket.data.protocolNegotiation = negotiation;
     next();
   });
 
   io.on('connection', (socket) => {
     const user = socket.data.userRow;
-    // Always read the latest profile row before joining a game: the socket may have been opened before an avatar upload or email change.
+    if (socket.data.protocolNegotiation?.welcomePayload) {
+      socket.emit('server:welcome', socket.data.protocolNegotiation.welcomePayload);
+    }
     const freshUser = () => {
       if (typeof getUserFresh === 'function') {
         const row = getUserFresh(user.id);
@@ -61,13 +89,11 @@ export function setupRealtime({ io, manager, resolveToken, getUserFresh = null }
       socket.leave(`guser:${gameId}:${user.id}`);
       if (!game) return;
 
-      // Voice cleanup if this was the user's last socket in this game.
-      if (game.voiceMembers?.has(user.id)) {
+      // Multi-room voice cleanup if this was the user's last socket in this game.
+      if (findUserVoiceRoom(game, user.id)) {
         const remaining = (game.sockets.get(user.id)?.size || 0) - (game.sockets.get(user.id)?.has(socket.id) ? 1 : 0);
         if (remaining <= 0) {
-          game.voiceMembers.delete(user.id);
-          manager.emitToGame(gameId, 'voice:peer-left', { userId: user.id });
-          manager.emitToGame(gameId, 'voice:update', { members: manager.voiceMembers(game) });
+          manager.voiceLeave(game, user.id);
         }
       }
 
@@ -83,6 +109,8 @@ export function setupRealtime({ io, manager, resolveToken, getUserFresh = null }
         }
       }
     }
+
+    // ───────────────────────────── Core lifecycle & lobby ─────────────────────────────
 
     on('game:join', async (payload) => {
       let game = null;
@@ -123,6 +151,17 @@ export function setupRealtime({ io, manager, resolveToken, getUserFresh = null }
       return { settings };
     });
 
+    on('lobby:applyPreset', async (payload) => {
+      const { game } = context();
+      const settings = manager.applyPreset(game, user.id, payload.presetId);
+      return { settings };
+    });
+
+    on('lobby:autoAssign', async (payload) => {
+      const { game } = context();
+      return manager.autoAssignRoles(game, user.id, payload);
+    });
+
     on('lobby:kick', async (payload) => {
       const { game } = context();
       manager.kickPlayer(game, user.id, String(payload.userId || ''));
@@ -154,6 +193,53 @@ export function setupRealtime({ io, manager, resolveToken, getUserFresh = null }
       return {};
     });
 
+    on('game:inviteGroup', async (payload) => {
+      const { game } = context();
+      return manager.inviteFriendGroupToGame(game, user.id, payload.groupId);
+    });
+
+    // ───────────────────────────── Multi-player Squads ─────────────────────────────
+
+    on('squad:create', async (payload) => {
+      const { game } = context();
+      const squad = manager.createSquad(game, user.id, payload);
+      return { squad };
+    });
+
+    on('squad:importGroup', async (payload) => {
+      const { game } = context();
+      return manager.importFriendGroupAsSquad(game, user.id, payload.groupId);
+    });
+
+    on('squad:join', async (payload) => {
+      const { game } = context();
+      const squad = manager.joinSquad(game, user.id, payload.squadId);
+      return { squad };
+    });
+
+    on('squad:leave', async () => {
+      const { game } = context();
+      return manager.leaveSquad(game, user.id);
+    });
+
+    on('squad:rename', async (payload) => {
+      const { game } = context();
+      const squad = manager.renameSquad(game, user.id, payload);
+      return { squad };
+    });
+
+    on('squad:delete', async (payload) => {
+      const { game } = context();
+      return manager.deleteSquad(game, user.id, payload.squadId);
+    });
+
+    on('squad:assignRole', async (payload) => {
+      const { game } = context();
+      return manager.assignSquadRole(game, user.id, payload.squadId, payload.role);
+    });
+
+    // ───────────────────────────── Gameplay / Location / Pings / Tags ─────────────────────────────
+
     on('location:update', async (payload) => {
       const { game } = context();
       const player = manager.updateLocation(game, user.id, payload);
@@ -178,10 +264,28 @@ export function setupRealtime({ io, manager, resolveToken, getUserFresh = null }
       return { boost };
     });
 
+    // ───────────────────────────── Economy / Shop / Chests ─────────────────────────────
+
+    on('shop:buy', async (payload) => {
+      const { game } = context();
+      return manager.buyShopBoost(game, user.id, payload);
+    });
+
+    on('boost:activate', async (payload) => {
+      const { game } = context();
+      return manager.activateBoost(game, user.id, payload);
+    });
+
+    on('chest:collect', async (payload) => {
+      const { game } = context();
+      return manager.collectChestManual(game, user.id, payload.chestId);
+    });
+
     on('tag:attempt', async (payload) => {
       const { game } = context();
-      const tag = manager.attemptTag(game, user.id, String(payload.targetUserId || ''));
-      return { tag };
+      const res = manager.attemptTag(game, user.id, String(payload.targetUserId || ''));
+      if (res && res.blocked) return res;
+      return { tag: res };
     });
 
     on('tag:accept', async (payload) => {
@@ -202,6 +306,8 @@ export function setupRealtime({ io, manager, resolveToken, getUserFresh = null }
       return { tag };
     });
 
+    // ───────────────────────────── Danger / Pause ─────────────────────────────
+
     on('danger:trigger', async (payload) => {
       const { game } = context();
       const danger = manager.triggerDanger(game, user.id, payload);
@@ -213,6 +319,152 @@ export function setupRealtime({ io, manager, resolveToken, getUserFresh = null }
       manager.resumeDanger(game, user.id);
       return {};
     });
+
+    // ───────────────────────────── Priority GM / Host Controls (20 commands) ─────────────────────────────
+
+    on('gm:pause', async (payload) => {
+      const { game } = context();
+      return manager.gmPause(game, user.id, payload);
+    });
+
+    on('gm:resume', async () => {
+      const { game } = context();
+      return manager.gmResume(game, user.id);
+    });
+
+    on('gm:adjustTimer', async (payload) => {
+      const { game } = context();
+      return manager.gmAdjustTimer(game, user.id, payload);
+    });
+
+    on('gm:skipPhase', async () => {
+      const { game } = context();
+      return manager.gmSkipPhase(game, user.id);
+    });
+
+    on('gm:setPlayerRole', async (payload) => {
+      const { game } = context();
+      return manager.gmSetPlayerRole(game, user.id, payload);
+    });
+
+    on('gm:transferGm', async (payload) => {
+      const { game } = context();
+      return manager.gmTransferGm(game, user.id, payload);
+    });
+
+    on('gm:revive', async (payload) => {
+      const { game } = context();
+      return manager.gmRevive(game, user.id, payload);
+    });
+
+    on('gm:capture', async (payload) => {
+      const { game } = context();
+      return manager.gmCapture(game, user.id, payload);
+    });
+
+    on('gm:kick', async (payload) => {
+      const { game } = context();
+      return manager.gmKick(game, user.id, payload);
+    });
+
+    on('gm:mute', async (payload) => {
+      const { game } = context();
+      return manager.gmMute(game, user.id, payload);
+    });
+
+    on('gm:assignSquad', async (payload) => {
+      const { game } = context();
+      return manager.gmAssignSquad(game, user.id, payload);
+    });
+
+    on('gm:adjustCoins', async (payload) => {
+      const { game } = context();
+      return manager.gmAdjustCoins(game, user.id, payload);
+    });
+
+    on('gm:grantBoost', async (payload) => {
+      const { game } = context();
+      return manager.gmGrantBoost(game, user.id, payload);
+    });
+
+    on('gm:clearBoosts', async (payload) => {
+      const { game } = context();
+      return manager.gmClearBoosts(game, user.id, payload);
+    });
+
+    on('gm:moveZone', async (payload) => {
+      const { game } = context();
+      const zone = manager.gmMoveZone(game, user.id, payload);
+      return { zone };
+    });
+
+    on('gm:zoneControl', async (payload) => {
+      const { game } = context();
+      const zone = manager.gmZoneControl(game, user.id, payload);
+      return { zone };
+    });
+
+    on('gm:spawnChest', async (payload) => {
+      const { game } = context();
+      return manager.gmSpawnChest(game, user.id, payload);
+    });
+
+    on('gm:removeChest', async (payload) => {
+      const { game } = context();
+      return manager.gmRemoveChest(game, user.id, payload);
+    });
+
+    on('gm:revealAll', async (payload) => {
+      const { game } = context();
+      return manager.gmRevealAll(game, user.id, payload);
+    });
+
+    on('gm:announce', async (payload) => {
+      const { game } = context();
+      return manager.gmAnnounce(game, user.id, payload);
+    });
+
+    on('gm:updateShop', async (payload) => {
+      const { game } = context();
+      return manager.gmUpdateShop(game, user.id, payload);
+    });
+
+    on('gm:updateRules', async (payload) => {
+      const { game } = context();
+      return manager.gmUpdateRules(game, user.id, payload);
+    });
+
+    on('gm:setBounty', async (payload) => {
+      const { game } = context();
+      return manager.gmSetBounty(game, user.id, payload);
+    });
+
+    on('gm:placeMarker', async (payload) => {
+      const { game } = context();
+      return manager.gmPlaceMarker(game, user.id, payload);
+    });
+
+    on('gm:removeMarker', async (payload) => {
+      const { game } = context();
+      return manager.gmRemoveMarker(game, user.id, payload);
+    });
+
+    on('gm:clearMarkers', async (payload) => {
+      const { game } = context();
+      return manager.gmClearMarkers(game, user.id, payload);
+    });
+
+    on('gm:bulkAction', async (payload) => {
+      const { game } = context();
+      return manager.gmBulkAction(game, user.id, payload);
+    });
+
+    on('gm:request-video', async (payload) => {
+      const { game } = context();
+      return manager.requestVideo(game, user.id, payload.targetUserId ? String(payload.targetUserId) : null);
+    });
+
+    // ───────────────────────────── Comms / Duo / Private Voice ─────────────────────────────
 
     on('chat:send', async (payload) => {
       const { game } = context();
@@ -237,18 +489,13 @@ export function setupRealtime({ io, manager, resolveToken, getUserFresh = null }
 
     on('taunt:send', async (payload) => {
       const { game } = context();
-      const taunt = manager.sendTaunt(game, user.id, payload.emoji);
+      const taunt = manager.sendTaunt(game, user.id, payload.emoji, { mapPin: !!payload.mapPin });
       return { taunt };
     });
 
-    on('voice:join', async () => {
+    on('voice:join', async (payload) => {
       const { game } = context();
-      return manager.voiceJoin(game, user.id);
-    });
-
-    on('gm:request-video', async (payload) => {
-      const { game } = context();
-      return manager.requestVideo(game, user.id, payload.targetUserId ? String(payload.targetUserId) : null);
+      return manager.voiceJoin(game, user.id, payload.channel || 'global');
     });
 
     on('voice:leave', async () => {

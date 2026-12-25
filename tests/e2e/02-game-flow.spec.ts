@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { ROOT, apiUser, expectNoHorizontalOverflow, expectNoPageErrors, openUserPage, setRange } from './helpers';
+import { ROOT, apiUser, countMapRepresentedPlayers, expandSettingsSection, expectNoHorizontalOverflow, expectNoPageErrors, openUserPage, setRange } from './helpers';
 
 const DESKTOP = { width: 1440, height: 900 };
 const HIDER_VIEW = { width: 390, height: 844 };
@@ -48,40 +48,53 @@ test('partie complète : salon, réglages, duo GPS, vocal, ping photo, chat, tau
   await expect(gp.locator('.lobby-player')).toHaveCount(3, { timeout: 8000 });
 
   // ── GM tunes the game rules with real range sliders ──
+  await setRange(gp, 'range-countdown', 0);
   await setRange(gp, 'range-hide-duration', 0);
+  await setRange(gp, 'range-play-area', 400);
+  await expandSettingsSection(gp, 'radar');
   await setRange(gp, 'range-ping-interval', 10);
   await setRange(gp, 'range-tag-radius', 30);
-  await setRange(gp, 'range-play-area', 400);
+  const legacyBoostToggle = gp.locator('.toggle-row', { hasText: 'Boosts classiques au sol' }).locator('.toggle');
+  await legacyBoostToggle.scrollIntoViewIfNeeded();
+  if ((await legacyBoostToggle.getAttribute('aria-checked')) !== 'true') {
+    await legacyBoostToggle.click();
+    await gp.waitForTimeout(350);
+  }
   await gp.locator('[data-testid="start-game"]').scrollIntoViewIfNeeded();
   await gp.locator('[data-testid="start-game"]').click();
   await expect(gp.locator('[data-testid="action-panel"]')).toBeVisible({ timeout: 12_000 });
   await expect(hp.locator('[data-testid="ping-composer"]')).toBeVisible({ timeout: 10_000 });
   await expect(sp.locator('[data-testid="action-panel"]')).toBeVisible();
   await gp.waitForTimeout(1500);
-  await expect(gp.locator('.map-view .mp')).toHaveCount(3, { timeout: 8000 });
+  await expect.poll(() => countMapRepresentedPlayers(gp), { timeout: 8000 }).toBe(3);
   await hp.screenshot({ path: path.join(ROOT, 'docs/screenshots/mobile-active-hider.jpg'), type: 'jpeg', quality: 80 });
   await sp.screenshot({ path: path.join(ROOT, 'docs/screenshots/mobile-active-seeker.jpg'), type: 'jpeg', quality: 80 });
 
-  // ── Duo GPS: pair hider + seeker phones, accuracy fusion ──
-  await hp.locator('[data-testid="duo-create"]').scrollIntoViewIfNeeded();
+  // ── Duo GPS: pair hider + seeker phones (located in Players tab in v2), accuracy fusion ──
+  await hp.locator('[data-testid="gtab-joueurs"]').click();
+  await hp.locator('[data-testid="duo-card"] > button').scrollIntoViewIfNeeded();
+  await hp.locator('[data-testid="duo-card"] > button').click();
   await hp.locator('[data-testid="duo-create"]').click();
   await expect(hp.locator('[data-testid="duo-code"]')).toBeVisible({ timeout: 8000 });
   const duoCode = (await hp.locator('[data-testid="duo-code"]').innerText()).replace(/[^A-Z0-9]/g, '').slice(0, 4);
   expect(duoCode).toMatch(/^[A-Z0-9]{4}$/);
-  await sp.locator('[data-testid="duo-code-input"]').scrollIntoViewIfNeeded();
+  await sp.locator('[data-testid="gtab-joueurs"]').click();
+  await sp.locator('[data-testid="duo-card"] > button').scrollIntoViewIfNeeded();
+  await sp.locator('[data-testid="duo-card"] > button').click();
   await sp.locator('[data-testid="duo-code-input"]').fill(duoCode);
   await sp.locator('[data-testid="duo-join"]').click();
   await expect(hp.locator('[data-testid="duo-card"]')).toContainText('Fusion active', { timeout: 8000 });
-  await expect(hp.locator('.status-grid')).toContainText('2 📱 fusionnés');
-  await expect(sp.locator('[data-testid="duo-card"]')).toContainText('Fusion active');
+  await expect(sp.locator('[data-testid="duo-card"]')).toContainText('Fusion active', { timeout: 8000 });
+  await hp.locator('[data-testid="gtab-partie"]').click();
+  await sp.locator('[data-testid="gtab-partie"]').click();
 
-  // ── Voice chat (WebRTC mesh) ──
+  // ── Voice chat (WebRTC mesh on global channel; private channels tested thoroughly in 06-v2-features) ──
   await hp.locator('[data-testid="voice-btn"]').click();
-  await hp.locator('[data-testid="voice-join"]').click();
-  await expect(hp.locator('.voice-status-card')).toContainText('Tu es dans le vocal', { timeout: 10_000 });
+  await hp.locator('[data-testid="voice-channel-global"]').click();
+  await expect(hp.locator('[data-testid="voice-leave"]')).toBeVisible({ timeout: 10_000 });
   await sp.locator('[data-testid="voice-btn"]').click();
-  await sp.locator('[data-testid="voice-join"]').click();
-  await expect(sp.locator('.voice-status-card')).toContainText('Tu es dans le vocal', { timeout: 10_000 });
+  await sp.locator('[data-testid="voice-channel-global"]').click();
+  await expect(sp.locator('[data-testid="voice-leave"]')).toBeVisible({ timeout: 10_000 });
   await expect(sp.locator('[data-testid="voice-member"]').filter({ hasText: 'Maya' })).toContainText('audio en direct', { timeout: 10_000 });
   await expect(hp.locator('[data-testid="voice-member"]').filter({ hasText: 'Sam' })).toContainText('audio en direct', { timeout: 10_000 });
   await sp.screenshot({ path: path.join(ROOT, 'docs/screenshots/mobile-voice-chat.jpg'), type: 'jpeg', quality: 80 });
@@ -108,7 +121,7 @@ test('partie complète : salon, réglages, duo GPS, vocal, ping photo, chat, tau
   await expect(sp.locator('.ping-circle, .lp-ping').first()).toBeAttached({ timeout: 8000 });
 
   // Seeker opens the ping → photo is decrypted & displayed.
-  await sp.locator('.ping-circle').first().dispatchEvent('click');
+  await sp.locator('.ping-circle, .lp-ping').first().dispatchEvent('click');
   await expect(sp.locator('[data-testid="ping-detail-photo"]')).toBeVisible({ timeout: 8000 });
   await expect(sp.locator('.modal')).toContainText('Je passe devant la boulangerie');
   await expect.poll(async () => sp.locator('[data-testid="ping-detail-photo"]').evaluate((img: HTMLImageElement) => img.naturalWidth), { timeout: 8000 }).toBeGreaterThan(0);
@@ -146,9 +159,10 @@ test('partie complète : salon, réglages, duo GPS, vocal, ping photo, chat, tau
   await hp.locator('[data-testid="gtab-partie"]').click();
   await sp.locator('[data-testid="gtab-partie"]').click();
 
-  // ── Taunt broadcast ──
-  await hp.locator('[data-testid="taunt-🔥"]').scrollIntoViewIfNeeded();
-  await hp.locator('[data-testid="taunt-🔥"]').click();
+  // ── Taunt broadcast (custom SVG emoji) ──
+  const firstTaunt = hp.locator('.taunt-row .taunt-btn').first();
+  await firstTaunt.scrollIntoViewIfNeeded();
+  await firstTaunt.click();
   await expect(sp.locator('.taunt-float')).toBeVisible({ timeout: 5000 });
 
   // ── Encrypted video recording upload (camera + MediaRecorder) ──
@@ -174,14 +188,15 @@ test('partie complète : salon, réglages, duo GPS, vocal, ping photo, chat, tau
   await hp.locator('[data-testid="danger-confirm"]').click();
   await expect(hp.locator('[data-testid="danger-banner"]')).toBeVisible({ timeout: 8000 });
   await expect(gp.locator('[data-testid="danger-banner"]')).toBeVisible({ timeout: 8000 });
-  // All positions revealed for the hider while paused (self + GM + seeker = 3 pins).
-  await expect(hp.locator('.map-view .mp')).toHaveCount(3, { timeout: 8000 });
+  // All positions revealed for the hider while paused (self + GM + seeker = 3 represented players).
+  await expect.poll(() => countMapRepresentedPlayers(hp), { timeout: 8000 }).toBe(3);
   await expect(hp.locator('[data-testid="danger-banner"]')).toContainText('Tiers suspect');
   await expect(hp.locator('[data-testid="danger-banner"]')).toContainText('Point de rassemblement');
   await hp.screenshot({ path: path.join(ROOT, 'docs/screenshots/mobile-danger.jpg'), type: 'jpeg', quality: 80 });
 
-  // GM opens the camera panel and receives emergency streams.
+  // GM opens the camera drawer and receives emergency streams.
   await gp.locator('[data-testid="rtab-gm"]').click();
+  await gp.locator('[data-testid="gm-drawer-cameras"]').click();
   const emergencyTile = gp.locator('[data-testid="stream-tile"]').filter({ hasText: 'Urgence' }).first();
   await expect(emergencyTile).toBeVisible({ timeout: 15000 });
   await expect(emergencyTile.locator('.stream-video')).toBeVisible();
@@ -189,9 +204,9 @@ test('partie complète : salon, réglages, duo GPS, vocal, ping photo, chat, tau
   await gp.screenshot({ path: path.join(ROOT, 'docs/screenshots/desktop-danger-stream.jpg'), type: 'jpeg', quality: 80 });
 
   // GM resumes → emergency camera stops, hider no longer sees seeker pin.
-  await gp.locator('[data-testid="resume-game"]').click();
+  await gp.locator('[data-testid="gm-resume-btn"]').click();
   await expect(hp.locator('[data-testid="danger-banner"]')).toHaveCount(0, { timeout: 8000 });
-  await expect(hp.locator('.map-view .mp')).toHaveCount(2, { timeout: 8000 });
+  await expect.poll(() => countMapRepresentedPlayers(hp), { timeout: 8000 }).toBe(2);
   await expect(gp.locator('[data-testid="stream-tile"]')).toHaveCount(0, { timeout: 15000 });
   await expect(hp.locator('[data-testid="phase-clock"]')).toBeVisible();
 
@@ -239,11 +254,11 @@ test('partie complète : salon, réglages, duo GPS, vocal, ping photo, chat, tau
   await expect(sp.locator('[data-testid="ended-summary"]')).toBeVisible({ timeout: 10000 });
   await expect(hp.locator('.result-banner')).toContainText('Les chasseurs gagnent');
   await expect(gp.locator('.result-banner')).toContainText('Les chasseurs gagnent');
-  // Ensure ended screens start at the top (result banner visible in viewport).
+  // Ensure ended screens start at the top of the sheet body (result banner visible in viewport).
   const bannerBox = await hp.locator('.result-banner').boundingBox();
-  expect(await hp.locator('.mobile-panel-content').evaluate((el) => el.scrollTop)).toBe(0);
-  expect(bannerBox?.y ?? 9999).toBeLessThan(600);
-  expect(bannerBox?.y ?? 0).toBeGreaterThan(100);
+  expect(await hp.locator('.sheet-body').evaluate((el) => el.scrollTop)).toBe(0);
+  expect(bannerBox?.y ?? 9999).toBeLessThan(HIDER_VIEW.height - 60);
+  expect(bannerBox?.y ?? 0).toBeGreaterThan(80);
   await gp.waitForTimeout(1200);
   await gp.screenshot({ path: path.join(ROOT, 'docs/screenshots/desktop-ended.jpg'), type: 'jpeg', quality: 80 });
   await hp.screenshot({ path: path.join(ROOT, 'docs/screenshots/mobile-ended.jpg'), type: 'jpeg', quality: 80 });

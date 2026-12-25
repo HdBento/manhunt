@@ -10,7 +10,7 @@ import { HistoryPanel } from './HistoryPanel';
 import { ProfilePanel } from './ProfilePanel';
 import { api, getServerUrl } from '../lib/api';
 import { getSocket } from '../lib/socket';
-import type { FriendsData, GameState, Group, GroupMessage } from '../lib/types';
+import type { FriendsData, GameInvite, GameState, Group, GroupMessage } from '../lib/types';
 import { useAuth } from '../store/auth';
 import { usePrefs } from '../store/prefs';
 
@@ -27,10 +27,20 @@ const NAV: { id: Tab; label: string; icon: React.ReactNode; testId: string }[] =
 interface HomeScreenProps {
   inviteCode?: string | null;
   onInviteConsumed?: () => void;
+  pendingGroupInvite?: GameInvite | null;
+  onAcceptGroupInvite?: (invite: GameInvite) => Promise<void>;
+  onDismissGroupInvite?: () => void;
   onEnterGame: (gameId: string, state: GameState) => void;
 }
 
-export function HomeScreen({ inviteCode, onInviteConsumed, onEnterGame }: HomeScreenProps) {
+export function HomeScreen({
+  inviteCode,
+  onInviteConsumed,
+  pendingGroupInvite,
+  onAcceptGroupInvite,
+  onDismissGroupInvite,
+  onEnterGame,
+}: HomeScreenProps) {
   const user = useAuth((s) => s.user);
   const loadMe = useAuth((s) => s.loadMe);
   const theme = usePrefs((s) => s.theme);
@@ -102,14 +112,22 @@ export function HomeScreen({ inviteCode, onInviteConsumed, onEnterGame }: HomeSc
   }, [loadFriends, loadGroups]);
 
   const serverHost = (() => { try { return new URL(getServerUrl()).host; } catch { return 'serveur local'; } })();
+  const themeLabel = theme === 'light' ? 'Passer en mode sombre' : 'Passer en mode clair';
 
   return (
     <div className="home-shell">
       <aside className="sidebar">
         <div className="sidebar-top">
-          <Logo />
-          <button type="button" className="icon-btn" onClick={toggleTheme} title="Basculer le mode nuit" aria-label="Basculer le mode nuit">
-            {theme === 'night' ? <Sun size={19} /> : <Moon size={19} />}
+          <Logo showVersion />
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={toggleTheme}
+            title={themeLabel}
+            aria-label={themeLabel}
+            data-testid="sidebar-theme-toggle"
+          >
+            {theme === 'light' ? <Moon size={19} /> : <Sun size={19} />}
           </button>
         </div>
         <nav className="side-nav" aria-label="Navigation principale">
@@ -118,6 +136,7 @@ export function HomeScreen({ inviteCode, onInviteConsumed, onEnterGame }: HomeSc
             <button key={item.id} type="button" className={`side-nav-item ${tab === item.id ? 'active' : ''}`} onClick={() => setTab(item.id)} data-testid={`side-${item.testId}`}>
               {item.icon}<span>{item.label}</span>
               {item.id === 'friends' && (friendsData?.incoming.length || 0) > 0 && <span className="nav-badge">{friendsData!.incoming.length}</span>}
+              {item.id === 'groups' && groups.length > 0 && <span className="tiny faint" style={{ marginLeft: 'auto' }}>{groups.length}</span>}
             </button>
           ))}
         </nav>
@@ -139,15 +158,31 @@ export function HomeScreen({ inviteCode, onInviteConsumed, onEnterGame }: HomeSc
           <Logo compact />
           <div className="row gap-6">
             <span className={`pill ${online ? 'lime' : 'amber'}`} style={{ padding: '4px 8px' }}>{online ? <Wifi size={12} /> : <WifiOff size={12} />}</span>
-            <button type="button" className="icon-btn" onClick={toggleTheme} aria-label="Basculer le mode nuit">
-              {theme === 'night' ? <Sun size={19} /> : <Moon size={19} />}
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={toggleTheme}
+              title={themeLabel}
+              aria-label={themeLabel}
+              data-testid="mobile-theme-toggle"
+            >
+              {theme === 'light' ? <Moon size={19} /> : <Sun size={19} />}
             </button>
           </div>
         </header>
 
         <main className="home-content" data-testid="home-content">
-          {tab === 'play' && <PlayPanel onEnterGame={onEnterGame} inviteCode={inviteCode} onInviteConsumed={onInviteConsumed} />}
-          {tab === 'friends' && <FriendsPanel data={friendsData} loading={friendsLoading} reload={loadFriends} />}
+          {tab === 'play' && (
+            <PlayPanel
+              onEnterGame={onEnterGame}
+              inviteCode={inviteCode}
+              onInviteConsumed={onInviteConsumed}
+              pendingGroupInvite={pendingGroupInvite}
+              onAcceptGroupInvite={onAcceptGroupInvite}
+              onDismissGroupInvite={onDismissGroupInvite}
+            />
+          )}
+          {tab === 'friends' && <FriendsPanel data={friendsData} loading={friendsLoading} reload={loadFriends} onOpenGroups={() => setTab('groups')} />}
           {tab === 'groups' && <GroupsPanel groups={groups} friends={friendsData?.friends || []} loading={groupsLoading} reload={loadGroups} />}
           {tab === 'history' && <HistoryPanel />}
           {tab === 'profile' && <ProfilePanel />}

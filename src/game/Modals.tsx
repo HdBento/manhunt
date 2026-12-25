@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  AlertTriangle, Camera, Check, Clock, Image as ImageIcon, MapPin, Mic, MicOff, PhoneOff, Radio, ShieldAlert, Siren, Square, Stethoscope,
+  Camera, Check, Clock, Lock, MapPin, Mic, MicOff, PhoneOff, Radio, ShieldAlert, Siren, Square, Stethoscope,
   Upload, Video, Volume2, VolumeX, X,
 } from 'lucide-react';
+import { CustomEmoji, EmojiText } from '../components/CustomEmoji';
 import { Avatar, Modal, RoleBadge, Toggle } from '../components/ui';
-import { useGame } from './context';
-import { acquireCameraStream, cameraErrorMessage, newStreamId, pickVideoMime, startChunkedStream, stopStreamTracks, type ChunkStreamer } from '../lib/camera';
 import { mediaUrl, uploadMedia } from '../lib/api';
-import { useAssetUrl } from '../lib/useAssetUrl';
+import { acquireCameraStream, cameraErrorMessage, newStreamId, pickVideoMime, startChunkedStream, stopStreamTracks, type ChunkStreamer } from '../lib/camera';
 import { formatClock, formatRelative, formatTime } from '../lib/format';
-import { PING_REASON_LABELS, type MediaMeta, type Ping } from '../lib/types';
+import { PING_REASON_LABELS, VOICE_CHANNEL_LABELS, type MediaMeta, type Ping, type VoiceChannel } from '../lib/types';
+import { useAssetUrl } from '../lib/useAssetUrl';
 import { toast } from '../store/toast';
+import { useGame } from './context';
 
 /* ───────────────────────── Ping detail ───────────────────────── */
 export function PingDetailModal({ ping, onClose }: { ping: Ping | null; onClose: () => void }) {
@@ -25,7 +26,11 @@ export function PingDetailModal({ ping, onClose }: { ping: Ping | null; onClose:
             <span className="pill">{PING_REASON_LABELS[ping.reason] || ping.reason}</span>
             <span className="pill ghost">{formatTime(ping.createdAt)} · {formatRelative(ping.createdAt, now)}</span>
           </div>
-          {ping.note && <p className="small" style={{ whiteSpace: 'pre-wrap' }}>« {ping.note} »</p>}
+          {ping.note && (
+            <p className="small" style={{ whiteSpace: 'pre-wrap' }}>
+              « <EmojiText text={ping.note} size={18} /> »
+            </p>
+          )}
           {ping.photoMediaId ? (
             photoSrc ? (
               <a href={photoSrc} target="_blank" rel="noreferrer" className="ping-photo-link">
@@ -51,17 +56,18 @@ export function TagContestModal() {
   if (!tag) return null;
   const deadline = tag.expiresAt || tag.createdAt + state.settings.contestWindowSec * 1000;
   const left = Math.max(0, deadline - serverNow);
+  const capturedRoleLabel = state.settings.captureMode === 'eliminate_spectator' ? 'spectateur' : 'chasseur';
 
   async function accept() {
     setBusy('accept');
-    try { await act('tag:accept', { tagId: tag!.id }); toast('Tag accepté : tu restes chasseur.', 'info'); }
+    try { await act('tag:accept', { tagId: tag!.id }); toast(`Tag accepté : tu restes ${capturedRoleLabel}.`, 'info'); }
     catch (err: any) { toast(err?.message || 'Action impossible.', 'danger'); }
     finally { setBusy(null); }
   }
   async function contest() {
     if (!showReason) { setShowReason(true); return; }
     setBusy('contest');
-    try { await act('tag:contest', { tagId: tag!.id, reason: reason.trim() || 'Pas touché' }); toast('Contestation envoyée au GM. Tu redevines cacheur en attendant.', 'warning'); }
+    try { await act('tag:contest', { tagId: tag!.id, reason: reason.trim() || 'Pas touché' }); toast('Contestation envoyée au GM. Tu redeviens cacheur en attendant.', 'warning'); }
     catch (err: any) { toast(err?.message || 'Action impossible.', 'danger'); }
     finally { setBusy(null); }
   }
@@ -71,8 +77,8 @@ export function TagContestModal() {
       <div className="col gap-12" data-testid="tag-contest-modal">
         <div className="contest-timer"><Clock size={15} /> Réponse automatique = acceptation dans <strong className="mono">{formatClock(left)}</strong></div>
         <p className="small">
-          Tu passes <strong>chasseur</strong> immédiatement. Si tu penses que le contact n’a pas eu lieu (distance, mur, erreur…), conteste :
-          tu redevins cacheur et le GM tranche. Sans GM, la contestation est acceptée automatiquement.
+          Tu passes <strong>{capturedRoleLabel}</strong> immédiatement. Si tu penses que le contact n’a pas eu lieu (distance, mur, erreur…), conteste :
+          tu redeviens cacheur et le GM tranche. Sans GM, la contestation est acceptée automatiquement.
         </p>
         {showReason && (
           <div className="field">
@@ -81,7 +87,7 @@ export function TagContestModal() {
           </div>
         )}
         <div className="row gap-8 wrap">
-          <button type="button" className="btn btn-primary grow" onClick={accept} disabled={!!busy || !online} data-testid="tag-accept"><Check size={17} /> {busy === 'accept' ? '…' : 'J’accepte, je suis chasseur'}</button>
+          <button type="button" className="btn btn-primary grow" onClick={accept} disabled={!!busy || !online} data-testid="tag-accept"><Check size={17} /> {busy === 'accept' ? '…' : `J’accepte (${capturedRoleLabel})`}</button>
           <button type="button" className="btn btn-outline-danger grow" onClick={contest} disabled={!!busy || !online} data-testid="tag-contest"><X size={17} /> {showReason ? (busy === 'contest' ? 'Envoi…' : 'Envoyer la contestation') : 'Non, je conteste'}</button>
         </div>
         <div className="tiny faint center">Un tag contesté est arbitré par le GM (ou automatiquement accepté s’il n’y a pas de GM).</div>
@@ -234,7 +240,7 @@ export function VideoRecorderModal({ open, onClose }: { open: boolean; onClose: 
     let rec: MediaRecorder;
     const mime = pickVideoMime();
     try { rec = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream); }
-    catch (err) { setError('Impossible de démarrer l’enregistreur vidéo.'); setStep('error'); return; }
+    catch { setError('Impossible de démarrer l’enregistreur vidéo.'); setStep('error'); return; }
     recorderRef.current = rec;
     rec.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunksRef.current.push(e.data); };
     rec.onstop = () => {
@@ -261,7 +267,7 @@ export function VideoRecorderModal({ open, onClose }: { open: boolean; onClose: 
       const sid = newStreamId();
       streamIdRef.current = sid;
       let seq = 0;
-      streamerRef.current = startChunkedStream(stream, (blob, _s, _m) => {
+      streamerRef.current = startChunkedStream(stream, (blob) => {
         blob.arrayBuffer().then((buf) => {
           if (socket.connected) socket.emit('stream:chunk', { streamId: sid, kind: 'live', seq: seq++, mime: blob.type.split(';')[0] || 'video/webm', data: buf });
         }).catch(() => {});
@@ -326,92 +332,208 @@ export function VideoRecorderModal({ open, onClose }: { open: boolean; onClose: 
             <p className="small muted">La vidéo complète est <strong>chiffrée AES-256-GCM</strong> sur ton serveur Manhunt. Seuls toi et le GM pouvez y accéder.</p>
           </>
         )}
-        {step === 'ready' && <p className="small muted">Cadre la scène puis démarre. Tu peux enregistrer jusqu’à 80 Mo (environ 1 à 2 minutes selon la qualité).</p>}
-        {step === 'recording' && <p className="small muted">Enregistrement en cours… Parle distinctement si tu commentes la scène. {streamLive ? 'Le flux est envoyé au GM.' : ''}</p>}
-        {step === 'uploading' && <div className="row gap-8 small muted"><Upload size={15} /> Chiffrement et transfert sécurisé vers le serveur…</div>}
+        {step === 'ready' && <p className="small muted">Cadre la scène puis démarre. Tu peux enregistrer jusqu’à 80 Mo.</p>}
+        {step === 'recording' && <p className="small muted">Enregistrement en cours… {streamLive ? 'Le flux est envoyé au GM.' : ''}</p>}
+        {step === 'uploading' && <div className="row gap-8 small muted"><Upload size={15} /> Chiffrement et transfert sécurisé…</div>}
         {step === 'done' && uploaded && (
           <div className="rec-success">
             <span className="rec-success-ico"><Check size={22} /></span>
             <div>
               <strong>Vidéo enregistrée et chiffrée</strong>
               <div className="small muted">{(uploaded.size / (1024 * 1024)).toFixed(1)} Mo · {formatClock(uploaded.durationMs || 0)} · AES-256-GCM</div>
-              <div className="tiny muted">Archive disponible pour le GM de la partie.</div>
             </div>
           </div>
         )}
         {step === 'error' && <div className="form-error" role="alert">{error || 'Une erreur est survenue.'}</div>}
-        {step === 'intro' && error && <div className="form-error" role="alert">{error}</div>}
         {!online && <div className="tiny amber">Hors-ligne : l’envoi échouera jusqu’à la reconnexion.</div>}
-        {state.phase === 'lobby' && <div className="tiny amber">La partie n’a pas encore commencé : la vidéo sera tout de même archivée pour cette partie.</div>}
       </div>
     </Modal>
   );
 }
 
+/* ───────────────────────── Multi-Room Private Voice Chat ───────────────────────── */
+const VOICE_CH_META: Record<VoiceChannel, { emoji: string; desc: string; privateRoom: boolean }> = {
+  global: { emoji: ':radar:', desc: 'Tous les joueurs de la partie', privateRoom: false },
+  hiders: { emoji: ':hider:', desc: 'Canal vocal privé des cacheurs uniquement', privateRoom: true },
+  seekers: { emoji: ':hunter:', desc: 'Canal vocal privé des chasseurs uniquement', privateRoom: true },
+  squad: { emoji: ':squad:', desc: 'Canal vocal privé de ton escouade', privateRoom: true },
+  gm: { emoji: ':crown:', desc: 'Canal privé du Game Master', privateRoom: true },
+};
 
-/* ───────────────────────── Voice chat ───────────────────────── */
 export function VoiceModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { voice, online, state } = useGame();
   const myId = state.me.id;
-  const { joined, connecting, muted, deafened, members, peerStates, error, join, leave, toggleMute, toggleDeafen } = voice;
+  const mySquad = state.squads?.find((sq) => sq.id === state.me.squadId) || null;
+  const {
+    joined, connecting, muted, serverMuted, deafened, activeChannel,
+    rooms, peerStates, error, join, switchChannel, leave, toggleMute, toggleDeafen,
+  } = voice;
 
-  function close() {
-    onClose();
+  const availableChannels: VoiceChannel[] = (state.availableVoiceChannels && state.availableVoiceChannels.length > 0)
+    ? state.availableVoiceChannels
+    : voice.availableChannels;
+
+  const defaultPreferred: VoiceChannel = availableChannels.includes('hiders')
+    ? 'hiders'
+    : availableChannels.includes('seekers')
+      ? 'seekers'
+      : 'global';
+
+  const [selectedChannel, setSelectedChannel] = useState<VoiceChannel>(activeChannel || defaultPreferred);
+
+  useEffect(() => {
+    if (activeChannel) setSelectedChannel(activeChannel);
+    else if (!availableChannels.includes(selectedChannel)) setSelectedChannel(defaultPreferred);
+  }, [activeChannel, availableChannels, defaultPreferred, selectedChannel]);
+
+  const displayedMembers = rooms[selectedChannel] || (selectedChannel === 'global' ? voice.members : []);
+
+  async function handleSelectChannel(ch: VoiceChannel) {
+    setSelectedChannel(ch);
+    if (!online || connecting) return;
+    if (joined) {
+      if (activeChannel !== ch) await switchChannel(ch);
+    } else {
+      await join(ch);
+    }
   }
 
   return (
     <Modal
       open={open}
-      onClose={close}
-      eyebrow="// Vocal d’équipe"
-      title="Voice chat"
+      onClose={onClose}
+      eyebrow="// Salons vocaux privés"
+      title="Voice chat d’équipe"
       size="narrow"
       footer={joined ? (
         <>
-          <button type="button" className="btn btn-sm btn-surface" onClick={toggleMute} data-testid="voice-mute">{muted ? <MicOff size={15} /> : <Mic size={15} />} {muted ? 'Micro coupé' : 'Couper le micro'}</button>
-          <button type="button" className="btn btn-sm btn-surface" onClick={toggleDeafen} data-testid="voice-deafen">{deafened ? <VolumeX size={15} /> : <Volume2 size={15} />} {deafened ? 'Son coupé' : 'Couper le son'}</button>
-          <button type="button" className="btn btn-sm btn-outline-danger" onClick={leave} data-testid="voice-leave"><PhoneOff size={15} /> Quitter</button>
+          <button type="button" className="btn btn-sm btn-surface" onClick={toggleMute} disabled={serverMuted} data-testid="voice-mute">
+            {muted ? <MicOff size={15} /> : <Mic size={15} />} {serverMuted ? 'Bloqué GM' : muted ? 'Micro coupé' : 'Micro'}
+          </button>
+          <button type="button" className="btn btn-sm btn-surface" onClick={toggleDeafen} data-testid="voice-deafen">
+            {deafened ? <VolumeX size={15} /> : <Volume2 size={15} />} {deafened ? 'Son coupé' : 'Son'}
+          </button>
+          <button type="button" className="btn btn-sm btn-outline-danger" onClick={leave} data-testid="voice-leave">
+            <PhoneOff size={15} /> Quitter
+          </button>
         </>
       ) : (
         <>
-          <button type="button" className="btn btn-ghost" onClick={close}>Fermer</button>
-          <button type="button" className="btn btn-primary btn-cut" onClick={() => join()} disabled={connecting || !online} data-testid="voice-join">{connecting ? <span className="spinner light" /> : <Mic size={17} />} {connecting ? 'Connexion…' : 'Rejoindre le vocal'}</button>
+          <button type="button" className="btn btn-ghost" onClick={onClose}>Fermer</button>
+          <button
+            type="button"
+            className="btn btn-primary btn-cut"
+            onClick={() => join(selectedChannel)}
+            disabled={connecting || !online}
+            data-testid="voice-join"
+          >
+            {connecting ? <span className="spinner light" /> : <Mic size={17} />}
+            {connecting ? 'Connexion…' : `Rejoindre ${selectedChannel === 'squad' && mySquad ? mySquad.name : VOICE_CHANNEL_LABELS[selectedChannel]}`}
+          </button>
         </>
       )}
     >
       <div className="voice-modal col gap-12" data-testid="voice-modal">
         {error && <div className="form-error" role="alert">{error}</div>}
-        <div className={`voice-status-card ${joined ? 'on' : ''}`}>
-          <span className="voice-ico">{joined ? (muted ? <MicOff size={19} /> : <Mic size={19} />) : <Mic size={19} />}</span>
-          <div className="grow">
-            <strong>{joined ? 'Tu es dans le vocal' : connecting ? 'Connexion au vocal…' : 'Salon vocal de la partie'}</strong>
-            <div className="tiny muted">{joined ? `${muted ? 'Micro coupé' : 'Micro ouvert'}${deafened ? ' · son des autres coupé' : ''} · audio pair-à-pair WebRTC` : 'Audio chiffré de pair à pair (WebRTC). Rien n’est enregistré sur le serveur.'}</div>
+
+        {serverMuted && (
+          <div className="row gap-8 small" style={{ padding: '8px 10px', borderRadius: 10, background: 'var(--danger-soft)', color: 'var(--danger-2)' }}>
+            <MicOff size={16} />
+            <span>Ton micro a été coupé par le Game Master (mode écoute seule).</span>
           </div>
+        )}
+
+        {/* Private & Global Voice Channel Switcher */}
+        <div className="col gap-6 voice-channel-list" data-testid="voice-channels">
+          <div className="eyebrow">// Canaux vocaux autorisés</div>
+          {availableChannels.map((ch) => {
+            const meta = VOICE_CH_META[ch];
+            const count = (rooms[ch] || []).length;
+            const isConnectedHere = joined && activeChannel === ch;
+            const isSelected = selectedChannel === ch;
+            const label = ch === 'squad' && mySquad ? mySquad.name : VOICE_CHANNEL_LABELS[ch];
+            return (
+              <button
+                key={ch}
+                type="button"
+                className={`voice-channel-btn row between gap-8 ${isConnectedHere ? 'connected' : isSelected ? 'selected' : ''}`}
+                onClick={() => handleSelectChannel(ch)}
+                disabled={connecting || !online}
+                data-testid={`voice-channel-${ch}`}
+                style={{
+                  padding: '9px 11px',
+                  borderRadius: 11,
+                  textAlign: 'left',
+                  background: isConnectedHere ? 'var(--lime-soft)' : isSelected ? 'var(--surface-2)' : 'var(--bg-deep)',
+                  border: `1px solid ${isConnectedHere ? 'var(--lime)' : isSelected ? 'var(--cyan)' : 'var(--line)'}`,
+                  cursor: 'pointer',
+                }}
+              >
+                <div className="row gap-8 grow" style={{ minWidth: 0 }}>
+                  <CustomEmoji code={meta.emoji} size={20} />
+                  <div className="grow" style={{ minWidth: 0 }}>
+                    <div className="row gap-6">
+                      <strong className="small truncate">{label}</strong>
+                      {meta.privateRoom && <Lock size={11} className="muted" />}
+                      {isConnectedHere && <span className="pill lime" style={{ padding: '1px 6px', fontSize: '0.6rem' }}>En direct</span>}
+                    </div>
+                    <div className="tiny muted truncate">{meta.desc}</div>
+                  </div>
+                </div>
+                <span className="pill mono">{count}</span>
+              </button>
+            );
+          })}
         </div>
+
+        {/* Members in selected/active room */}
         <div>
-          <div className="eyebrow mb-8">// Dans le vocal · {members.length}</div>
-          {members.length === 0 ? (
-            <div className="stream-empty small muted"><Mic size={18} /><span>Personne pour l’instant. Rejoins le vocal, tes coéquipiers verront que tu es connecté.</span></div>
+          <div className="eyebrow mb-8">
+            // Dans #{selectedChannel === 'squad' && mySquad ? mySquad.name : VOICE_CHANNEL_LABELS[selectedChannel]} · {displayedMembers.length}
+          </div>
+          {displayedMembers.length === 0 ? (
+            <div className="stream-empty small muted">
+              <Mic size={18} />
+              <span>Personne dans ce salon vocal. Touche le canal ci-dessus pour l’ouvrir — audio chiffré pair-à-pair WebRTC.</span>
+            </div>
           ) : (
             <div className="voice-member-list">
-              {members.map((m) => {
+              {displayedMembers.map((m) => {
                 const isMe = m.id === myId;
                 const st = isMe ? null : peerStates[m.id];
                 return (
                   <div className="voice-member-row" key={m.id} data-testid="voice-member">
                     <Avatar emoji={m.emoji || '🎙️'} color={m.color} size="sm" avatarUrl={m.avatarUrl} gravatarHash={m.gravatarHash} />
-                    <div className="grow">
-                      <div className="row gap-6 wrap"><strong className="small">{m.displayName}</strong>{isMe && <span className="pill cyan" style={{ padding: '1px 6px' }}>Toi</span>}{m.role && <RoleBadge role={m.role} />}</div>
-                      <div className="tiny muted">{isMe ? (joined ? (muted ? 'micro coupé' : 'micro ouvert') : 'pas dans le vocal') : st === 'connected' ? 'connecté · audio en direct' : st === 'failed' ? 'connexion échouée' : joined ? 'connexion en cours…' : 'dans le vocal'}</div>
+                    <div className="grow" style={{ minWidth: 0 }}>
+                      <div className="row gap-6 wrap">
+                        <strong className="small truncate">{m.displayName}</strong>
+                        {isMe && <span className="pill cyan" style={{ padding: '1px 6px' }}>Toi</span>}
+                        {m.role && <RoleBadge role={m.role} />}
+                        {m.serverMuted && <span className="pill danger" style={{ padding: '1px 5px', fontSize: '0.6rem' }}>muté GM</span>}
+                      </div>
+                      <div className="tiny muted">
+                        {isMe
+                          ? (joined && activeChannel === selectedChannel ? (muted ? 'micro coupé' : 'micro ouvert') : 'non connecté')
+                          : st === 'connected'
+                            ? 'connecté · audio en direct'
+                            : st === 'failed'
+                              ? 'connexion échouée'
+                              : joined && activeChannel === selectedChannel
+                                ? 'connexion en cours…'
+                                : 'dans ce salon'}
+                      </div>
                     </div>
-                    <span className={`voice-peer-dot ${isMe ? (joined ? 'on' : '') : st === 'connected' ? 'on' : st === 'failed' ? 'fail' : ''}`} />
+                    <span className={`voice-peer-dot ${isMe ? (joined && activeChannel === selectedChannel ? 'on' : '') : st === 'connected' ? 'on' : st === 'failed' ? 'fail' : ''}`} />
                   </div>
                 );
               })}
             </div>
           )}
         </div>
-        <p className="field-hint">Utilise un casque pour éviter l’effet larsen. Sur iPhone, autorise le microphone lors de la première connexion. En cas de réseau mobile strict (NAT), un serveur TURN peut être configuré côté serveur (<code>TURN_URL</code>).</p>
+
+        <p className="field-hint">
+          Les salons Cacheurs, Chasseurs et Escouade sont isolés côté serveur : changer d’équipe te déconnecte automatiquement de l’ancien salon privé.
+        </p>
       </div>
     </Modal>
   );

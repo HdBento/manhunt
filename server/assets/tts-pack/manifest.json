@@ -1,0 +1,1674 @@
+{
+  "version": 1,
+  "model": "simba-3.5",
+  "generatedAt": "2026-12-25T14:20:17.004Z",
+  "langs": [
+    "fr",
+    "en",
+    "zh"
+  ],
+  "genders": [
+    "male",
+    "female"
+  ],
+  "voices": {
+    "male": "wyatt_32",
+    "female": "geffen_32"
+  },
+  "cueCount": 33,
+  "totalExpected": 198,
+  "totalFiles": 198,
+  "totalBytes": 10672974,
+  "cues": {
+    "countdown_start": {
+      "fr": {
+        "male": {
+          "path": "fr/male/countdown_start.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 53805,
+          "sha256": "668e9f3ae3f59a0de381cdf03a77d400fe011abaad5ff4cad14e191dc7e5c3da",
+          "textSha256": "c182daa796067d45"
+        },
+        "female": {
+          "path": "fr/female/countdown_start.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 48045,
+          "sha256": "9d6ed25926dd4379e3ab6f1dced00b9ead0546253effaa4093c6f9359eee4e95",
+          "textSha256": "c182daa796067d45"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/countdown_start.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 49197,
+          "sha256": "116ea03030a1570139125778e8fccd7cfea6b03adaef5e877b9c7c12a0181bb5",
+          "textSha256": "9bd341584a29698a"
+        },
+        "female": {
+          "path": "en/female/countdown_start.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 46509,
+          "sha256": "2fd77f9b3a76609bde0ffcc9a1eca1633569bb7f6428a6f3bcf28a96507e0732",
+          "textSha256": "9bd341584a29698a"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/countdown_start.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 52653,
+          "sha256": "e265ca75cddef5c1b8ed14082f4de5bd1b4673bac566008588d0c2a772593c69",
+          "textSha256": "dc2b99b68c2561d2"
+        },
+        "female": {
+          "path": "zh/female/countdown_start.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 49965,
+          "sha256": "b8779a67c145145610d1a1f18bf542f3831c6065dde0ed05d01c516f2acf42cf",
+          "textSha256": "dc2b99b68c2561d2"
+        }
+      }
+    },
+    "countdown_3": {
+      "fr": {
+        "male": {
+          "path": "fr/male/countdown_3.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 13869,
+          "sha256": "5ffbc235689c10795244fd98e3e618a8e99d341ec780cccbfbe33800af6ad626",
+          "textSha256": "81ddbfc98bff37ea"
+        },
+        "female": {
+          "path": "fr/female/countdown_3.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 14637,
+          "sha256": "e58f62c3cb5ef8e0a7a6b75b51af8591142f23bc8605a524e1b070a4bbd3070c",
+          "textSha256": "81ddbfc98bff37ea"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/countdown_3.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 13869,
+          "sha256": "91e0ea39660f9fb03ea6d43a5e1ac3447f1a2cc996f26c18c8b64c9d454e947b",
+          "textSha256": "43c4d94ea2cd4fbe"
+        },
+        "female": {
+          "path": "en/female/countdown_3.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 13869,
+          "sha256": "b74423dbb31be101f8cb847194b718093a71181d038e07a23e66c6777f2e0550",
+          "textSha256": "43c4d94ea2cd4fbe"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/countdown_3.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 14637,
+          "sha256": "b593db3b0c05e254b6bd03b4b885a80e4583e755e3ba75739630f32b8b3ba43f",
+          "textSha256": "937ecd99a3702ffb"
+        },
+        "female": {
+          "path": "zh/female/countdown_3.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 14253,
+          "sha256": "64a8d2d25cb4777a9aac9d61a8b619a843929bec6cc664890fc7131e89ecf884",
+          "textSha256": "937ecd99a3702ffb"
+        }
+      }
+    },
+    "countdown_2": {
+      "fr": {
+        "male": {
+          "path": "fr/male/countdown_2.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 13869,
+          "sha256": "f1f4a118d66e538e323d34d1ae1915ba6d5925b7a89c17eb9fa37628e0dfe8a5",
+          "textSha256": "ca8f6de91b5d7bd6"
+        },
+        "female": {
+          "path": "fr/female/countdown_2.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 15405,
+          "sha256": "df6b9fe83a048ea2d55656fd4ecbf086df8b80a9aba51b2631d4ee9817cea4b7",
+          "textSha256": "ca8f6de91b5d7bd6"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/countdown_2.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 13869,
+          "sha256": "bf8e7cc5a0cf0ce7ad24b424c432d5f5517d14d00d398db89865f7d30fa22e46",
+          "textSha256": "1eb32d1ee4458814"
+        },
+        "female": {
+          "path": "en/female/countdown_2.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 13869,
+          "sha256": "97a0c60e5ca2a1bd33c1e10d1aa82b5db871ea2bf8c56cab79ef2be6c82695c7",
+          "textSha256": "1eb32d1ee4458814"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/countdown_2.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 14253,
+          "sha256": "46a31b49b3d6a53b524fd3dc9182f2daad355468b8040c998673563b7ab6f845",
+          "textSha256": "beb8ed204fc0ddc1"
+        },
+        "female": {
+          "path": "zh/female/countdown_2.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 14253,
+          "sha256": "93f053461a1b5524d9377b8c1405c7e362194a036f9723183079bfb6ced2d433",
+          "textSha256": "beb8ed204fc0ddc1"
+        }
+      }
+    },
+    "countdown_1": {
+      "fr": {
+        "male": {
+          "path": "fr/male/countdown_1.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 14253,
+          "sha256": "304cf75750097877a992bb716647cd3a07ecf925b76f15ca4bf257032553cba5",
+          "textSha256": "625c44aa8eba71a6"
+        },
+        "female": {
+          "path": "fr/female/countdown_1.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 14253,
+          "sha256": "0e6f1c0c3f9c043f873f53f6a51fda076d12660eb0d6526841aabc1fc374eabc",
+          "textSha256": "625c44aa8eba71a6"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/countdown_1.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 13869,
+          "sha256": "e3cd39572fd78401b0a12714a14dc07a6d012fc7c43f44f0510f933c096388fe",
+          "textSha256": "70277bfc409b5021"
+        },
+        "female": {
+          "path": "en/female/countdown_1.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 13869,
+          "sha256": "ee0e2da6088b8ebf693fd1983fe507e535152faedc789f99f3e9c6a11e53e706",
+          "textSha256": "70277bfc409b5021"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/countdown_1.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 14253,
+          "sha256": "82035e89d94ebf30fd0663e982743a15c0d27022d14b0cfb7bc6db8aed0b6186",
+          "textSha256": "e44d3895332c7ffa"
+        },
+        "female": {
+          "path": "zh/female/countdown_1.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 14253,
+          "sha256": "0c83b8d48e02319d311e8434f9e44e231b3911a1246315b71da6e025f71e0539",
+          "textSha256": "e44d3895332c7ffa"
+        }
+      }
+    },
+    "headstart_start": {
+      "fr": {
+        "male": {
+          "path": "fr/male/headstart_start.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 72621,
+          "sha256": "997b1d753ec89d01cef7f61975783b02ed5a58ae28dbf4776e50ff1ec6ab7b1d",
+          "textSha256": "44a42b454ecde775"
+        },
+        "female": {
+          "path": "fr/female/headstart_start.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 69165,
+          "sha256": "17bd064efd3fe4311667eb458b0f52eda07f5ed11a5d80fd23a945fc05d56be1",
+          "textSha256": "44a42b454ecde775"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/headstart_start.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 71085,
+          "sha256": "9c1e0553062e66956f455cfeae7258a5a9fcefe43c67e43b3597261bab8f09da",
+          "textSha256": "b4950a23d37175be"
+        },
+        "female": {
+          "path": "en/female/headstart_start.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 68781,
+          "sha256": "4ddb3b51fdccedbb9790694f0d64f62f7e4e9ea1c471b1c7bc338f1c315592e8",
+          "textSha256": "b4950a23d37175be"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/headstart_start.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 74541,
+          "sha256": "6968519d3d5c9e100bb3b52155d247a84622fb233ff1c457ec0c5a82bb62fd58",
+          "textSha256": "45537bed4fbed8af"
+        },
+        "female": {
+          "path": "zh/female/headstart_start.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 73005,
+          "sha256": "d8e83ad77b9440b8d0b8835c20f039cbbbe1d090291ec50f75fe218b4e38405d",
+          "textSha256": "45537bed4fbed8af"
+        }
+      }
+    },
+    "headstart_warning_30": {
+      "fr": {
+        "male": {
+          "path": "fr/male/headstart_warning_30.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 46509,
+          "sha256": "98a5811fd6f086b16aa78a9ca64b2de21040b53c00d5986fb3636bf277b38bd9",
+          "textSha256": "24da5c5167d5eef3"
+        },
+        "female": {
+          "path": "fr/female/headstart_warning_30.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 42285,
+          "sha256": "5ed50e712fbb93ca69fc488b9d5a526a05363a0ba9b708e27b5592d27f530486",
+          "textSha256": "24da5c5167d5eef3"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/headstart_warning_30.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 49197,
+          "sha256": "8b81977b6dd3643fb8b71e19c7ce455775d90bfe43dc61a94058c37eedea7a16",
+          "textSha256": "dd91ebb5721ef164"
+        },
+        "female": {
+          "path": "en/female/headstart_warning_30.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 43821,
+          "sha256": "a979b59944677554889b72fc617d9ce99822e596e2e6d5d8a067dc40e44e2e11",
+          "textSha256": "dd91ebb5721ef164"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/headstart_warning_30.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 43821,
+          "sha256": "074185713f61b120586a7a2c21f93c267b00344628d5dee5b1d1712a26213086",
+          "textSha256": "b9bbf1fa729bc17f"
+        },
+        "female": {
+          "path": "zh/female/headstart_warning_30.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 41901,
+          "sha256": "7353cc5a41e14d0864b8b0a02e211206c799c8af27c7330a34bb672d0a2b3bd6",
+          "textSha256": "b9bbf1fa729bc17f"
+        }
+      }
+    },
+    "hunt_start": {
+      "fr": {
+        "male": {
+          "path": "fr/male/hunt_start.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 53421,
+          "sha256": "ae4ea6ebbe50257331195d9774c815ba3ec41731e0bd9f3576f3f7bdc8c1da78",
+          "textSha256": "8d1c7de5619c33ee"
+        },
+        "female": {
+          "path": "fr/female/hunt_start.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 54189,
+          "sha256": "e73c6c38a47c44c3d172905e60416fb4d9f555f0fd93b370012702462fd83123",
+          "textSha256": "8d1c7de5619c33ee"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/hunt_start.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 52269,
+          "sha256": "f51c45d28dc9f13c581860d280bbe8e201bcb412396137edf656377416503193",
+          "textSha256": "caa31b97cea4a86a"
+        },
+        "female": {
+          "path": "en/female/hunt_start.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 57645,
+          "sha256": "da67b691229c885cb75cfa985d0b948f718ce295d7dead31b2760b4fd6a846ad",
+          "textSha256": "caa31b97cea4a86a"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/hunt_start.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 63789,
+          "sha256": "88d2a7a61704bb1f594d833a8dc0537899e9369ea4e4f0566fcdece18fd5167a",
+          "textSha256": "839b0987b77c7093"
+        },
+        "female": {
+          "path": "zh/female/hunt_start.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 63789,
+          "sha256": "25844b3da52ce507ebba9c6cb36236d19b4ffd51171b3fe46ad5c45ff7c747c5",
+          "textSha256": "839b0987b77c7093"
+        }
+      }
+    },
+    "zone_warning": {
+      "fr": {
+        "male": {
+          "path": "fr/male/zone_warning.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 82605,
+          "sha256": "3b785287c1ad791ae9d3ac54e859a13645653f4e58214e86b68a2d786cfbfe46",
+          "textSha256": "2053ad442eef22b8"
+        },
+        "female": {
+          "path": "fr/female/zone_warning.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 84909,
+          "sha256": "c9ce9b52dccb02819b1c66d6ea80acfe9d247aec467cf405569b065ff240c05d",
+          "textSha256": "2053ad442eef22b8"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/zone_warning.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 90285,
+          "sha256": "e1360af44f7556685384cb4ad57e7c34aaf0d56aeb0dffa7ceb42f60fb54d3eb",
+          "textSha256": "609b67e991391ddc"
+        },
+        "female": {
+          "path": "en/female/zone_warning.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 82221,
+          "sha256": "416245f9ab4fe79ea84374911607ae408e0bdfe853e3d1c1dca0f77adc606d45",
+          "textSha256": "609b67e991391ddc"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/zone_warning.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 83373,
+          "sha256": "65e5506143dea2b4f8fd83dc132f201e0eb322ba9dfe002e50c631bb0e369232",
+          "textSha256": "a8d6e8d5955bc7d8"
+        },
+        "female": {
+          "path": "zh/female/zone_warning.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 73773,
+          "sha256": "0b83aa380750db555778e4795407dffa1f6e458f816d948d4dadb979cb2b862f",
+          "textSha256": "a8d6e8d5955bc7d8"
+        }
+      }
+    },
+    "zone_shrinking": {
+      "fr": {
+        "male": {
+          "path": "fr/male/zone_shrinking.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 68013,
+          "sha256": "e166da72e373635cc9005cee11c2e2599a730ee55109308cb2324aa71b5b9d39",
+          "textSha256": "5f2b961558ebeea6"
+        },
+        "female": {
+          "path": "fr/female/zone_shrinking.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 63789,
+          "sha256": "b7198b53b33d91bb5728c6d32effd593a97ce8df3ab81fbe355b57cb18010790",
+          "textSha256": "5f2b961558ebeea6"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/zone_shrinking.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 57645,
+          "sha256": "1fb6188cb97999978dd737131dd0ea6941311b95b63c132352f53ae0b1c095d7",
+          "textSha256": "0ba8d2684f70236f"
+        },
+        "female": {
+          "path": "en/female/zone_shrinking.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 60717,
+          "sha256": "9001593d928d66f7faf83d4d8684e2a5d366e3671ac870c31a775226410aa099",
+          "textSha256": "0ba8d2684f70236f"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/zone_shrinking.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 65709,
+          "sha256": "a91d550342c2c67ebe4f6a4acc0cf15f2dd1bd8f141deae034c892e01deaaa03",
+          "textSha256": "07971517e187994b"
+        },
+        "female": {
+          "path": "zh/female/zone_shrinking.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 63021,
+          "sha256": "03b3d200730a7f13b2b51f0c5bdad415cb5809d07ecf9da72901bb8626d95eb3",
+          "textSha256": "07971517e187994b"
+        }
+      }
+    },
+    "zone_final": {
+      "fr": {
+        "male": {
+          "path": "fr/male/zone_final.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 52269,
+          "sha256": "42af1c0cd10fac9347118ce8c5616d05b02e9ea76aab0261d741ddb226589a7e",
+          "textSha256": "d78bc540a51065ea"
+        },
+        "female": {
+          "path": "fr/female/zone_final.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 49197,
+          "sha256": "e8207d554578dfddd44ec44a9211bbf3b7f6512dea8b3505f524e328b6e9f6b6",
+          "textSha256": "d78bc540a51065ea"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/zone_final.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 49581,
+          "sha256": "9a37234c2681e6008a8d2c077b3b617a2019b8bf4ec42bd8f00f4af15b950e47",
+          "textSha256": "99e1195f789466ff"
+        },
+        "female": {
+          "path": "en/female/zone_final.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 44205,
+          "sha256": "1027b99e59fecb300303813a121f23b697a1f91b24a877619fb353eb81aab44b",
+          "textSha256": "99e1195f789466ff"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/zone_final.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 63405,
+          "sha256": "9373e608368167342d4ca6e11644fe90b839ad4e2ca4d25ddf92ae15cc0f5007",
+          "textSha256": "1cf8fcf041a78174"
+        },
+        "female": {
+          "path": "zh/female/zone_final.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 58029,
+          "sha256": "c4d739712d6888bd5c07ff1f937ec5480274dbd472607dd75018da26d2aab463",
+          "textSha256": "1cf8fcf041a78174"
+        }
+      }
+    },
+    "player_captured": {
+      "fr": {
+        "male": {
+          "path": "fr/male/player_captured.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 58413,
+          "sha256": "dc3afa16a2ea713d2566aca4753996ae002d13d412d7b89816a1225ce452ea6f",
+          "textSha256": "5dbce5468b7f6124"
+        },
+        "female": {
+          "path": "fr/female/player_captured.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 58029,
+          "sha256": "cb414910071b9b777702407244a6cde3038d3de2942ed563f7379d67f6d6887a",
+          "textSha256": "5dbce5468b7f6124"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/player_captured.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 49197,
+          "sha256": "2883a9dbe72689d5d0656c00d97be5b4d9371d63a5d81745ad66fb70bc2b13af",
+          "textSha256": "e1158a358b81d94c"
+        },
+        "female": {
+          "path": "en/female/player_captured.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 49197,
+          "sha256": "cc1258dbdc0dae3ba7376e8b1266040e304652d63ff215fab93b9c7bd39e9535",
+          "textSha256": "e1158a358b81d94c"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/player_captured.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 54957,
+          "sha256": "805b06069b4f7cb6572acf7b78375f364b68d99801ddb6a3df3e22ee92dd3612",
+          "textSha256": "ce4f071a0dcc3050"
+        },
+        "female": {
+          "path": "zh/female/player_captured.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 53805,
+          "sha256": "3d4e446278173109e9e8749eb2081add7aafe2f96df781fcba7729a8f10ee475",
+          "textSha256": "ce4f071a0dcc3050"
+        }
+      }
+    },
+    "player_revived": {
+      "fr": {
+        "male": {
+          "path": "fr/male/player_revived.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 54189,
+          "sha256": "c7aab6d0da73dcddfe4f90bdf6e8e5f3186fa2f8f6bbe7266e0c2a7c5896875f",
+          "textSha256": "2ed3c9c8d5a48260"
+        },
+        "female": {
+          "path": "fr/female/player_revived.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 49197,
+          "sha256": "9fd9b73f4c463116f01c2069c8b6ce564d8f705617b75e62b70b3a1342e4503f",
+          "textSha256": "2ed3c9c8d5a48260"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/player_revived.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 54957,
+          "sha256": "fd1e492d8f8b08b760a77ebcf6f362c7c485bdff992dd16fd9ec980cec499a9c",
+          "textSha256": "e7f33dc470169ff8"
+        },
+        "female": {
+          "path": "en/female/player_revived.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 60717,
+          "sha256": "09f3c36fe794217a20dc64060c255e835d9dbdf5ebb3f457c19152e06ed18d24",
+          "textSha256": "e7f33dc470169ff8"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/player_revived.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 52653,
+          "sha256": "5de62d681c1e12558e0e27c3e9c36cbb4a6517e1f98b5a18e6f80968537cecf6",
+          "textSha256": "2c0d8f5ffe320451"
+        },
+        "female": {
+          "path": "zh/female/player_revived.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 52269,
+          "sha256": "85980907e9f0b2d707e093c315e8c52949301fcbb3496ba03fe49a8efb0e8566",
+          "textSha256": "2c0d8f5ffe320451"
+        }
+      }
+    },
+    "boost_ghost": {
+      "fr": {
+        "male": {
+          "path": "fr/male/boost_ghost.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 71853,
+          "sha256": "b19e374847ec9bc302cc4db173a3661a9249e7c4a65baae43c2a4dd5d87dd488",
+          "textSha256": "de3f7873584882b8"
+        },
+        "female": {
+          "path": "fr/female/boost_ghost.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 68013,
+          "sha256": "e19125470d1755d64eb76e02b3561dc278c7c75c0e925bc038deb86ad428b1a4",
+          "textSha256": "de3f7873584882b8"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/boost_ghost.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 63021,
+          "sha256": "e3ecab62ca05351ed609fdfc88610dd709a4477d2142468c7d72c22acc11c8c1",
+          "textSha256": "361f3c7193a583b2"
+        },
+        "female": {
+          "path": "en/female/boost_ghost.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 68397,
+          "sha256": "c49f68b2123ad6ed4d7fb4722869fdb28700e775feaf5a63e0e9c374bb0e3a31",
+          "textSha256": "361f3c7193a583b2"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/boost_ghost.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 73773,
+          "sha256": "334f9b508f2d6c96dd1079c66df82d4132642ee6e25f7744f44c51100fda4591",
+          "textSha256": "19e1ca4bb66f9d6b"
+        },
+        "female": {
+          "path": "zh/female/boost_ghost.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 68397,
+          "sha256": "38189846feb9cd2fd7858cac31b33cfe3021ec119cee2e92564688b480f21305",
+          "textSha256": "19e1ca4bb66f9d6b"
+        }
+      }
+    },
+    "boost_shield": {
+      "fr": {
+        "male": {
+          "path": "fr/male/boost_shield.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 60333,
+          "sha256": "c42005a9d43b3fbe2cd5f69f7c808eb9848df86704563d6dfff3a72ea9d3c003",
+          "textSha256": "35ad0ba92f593192"
+        },
+        "female": {
+          "path": "fr/female/boost_shield.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 53421,
+          "sha256": "d66df8661d60eb8be9fee49e2335225d6f0a880bc052a602c6ce71f289ffc72a",
+          "textSha256": "35ad0ba92f593192"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/boost_shield.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 60333,
+          "sha256": "4fb3fbf74e50c11c422c6dd8247537c9d8080c1c35f1a151a307f31f5bbd197a",
+          "textSha256": "d379241acccbbaf9"
+        },
+        "female": {
+          "path": "en/female/boost_shield.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 60333,
+          "sha256": "0a98a08874e184d123d8ff86c306a00b4551493e6c53a6736485ec89578bda41",
+          "textSha256": "d379241acccbbaf9"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/boost_shield.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 59949,
+          "sha256": "364b733e2a5ecffe0dc5ab5f24042cf7fc6e3f5d38a4a3858887c205c8d6062c",
+          "textSha256": "4d360dbb2004ebe1"
+        },
+        "female": {
+          "path": "zh/female/boost_shield.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 52653,
+          "sha256": "c4971f65cdde2fb13e7faee94ed5c4dbd3db9b9c56d72e4155293d2f0090185b",
+          "textSha256": "4d360dbb2004ebe1"
+        }
+      }
+    },
+    "boost_shield_break": {
+      "fr": {
+        "male": {
+          "path": "fr/male/boost_shield_break.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 71469,
+          "sha256": "fb1815c74d1856e63e29f38a2236ed5c62415467e6c14ea7a0153b2b0c413fb9",
+          "textSha256": "bde4aefeab833145"
+        },
+        "female": {
+          "path": "fr/female/boost_shield_break.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 68397,
+          "sha256": "9b0e4c7e239eb56b05683ce78780d7475a147caf8668f718da88ed11afe90369",
+          "textSha256": "bde4aefeab833145"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/boost_shield_break.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 71085,
+          "sha256": "f5dd154006b9056e90f17dbaad8d4ce0ec87f5fd04082457c0b27b968db9a6bb",
+          "textSha256": "f3cb2d214935c956"
+        },
+        "female": {
+          "path": "en/female/boost_shield_break.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 77229,
+          "sha256": "1fd192c0069439affb672ff2a69aaa925e1af079ca1990078f1923e77ca6b62b",
+          "textSha256": "f3cb2d214935c956"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/boost_shield_break.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 76845,
+          "sha256": "62cf8a1c3ef58b923c5c7b1145e86000b478d4d3498052c75f25f47c66564845",
+          "textSha256": "052d94f03082ac14"
+        },
+        "female": {
+          "path": "zh/female/boost_shield_break.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 71469,
+          "sha256": "e89e98e80add3bc7fc9a1395fe2273ac04f3a9197b690cacce2c57afc58ad8d9",
+          "textSha256": "052d94f03082ac14"
+        }
+      }
+    },
+    "boost_decoy": {
+      "fr": {
+        "male": {
+          "path": "fr/male/boost_decoy.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 56109,
+          "sha256": "6bb39f544c634d98a4b1cb4416d0fee5f68e449299d4671a5505c63af14c0b20",
+          "textSha256": "8b3794f4af2f436d"
+        },
+        "female": {
+          "path": "fr/female/boost_decoy.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 52653,
+          "sha256": "5dde97f87ae3d552aedabb43f3f8afd87037787b3692eea21b526de14582e8a9",
+          "textSha256": "8b3794f4af2f436d"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/boost_decoy.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 54957,
+          "sha256": "d00e5362106e1f5920dfdad7a3b2e59601c4ceae1e6d190529142ac7b9b7d575",
+          "textSha256": "8060bafc0c182622"
+        },
+        "female": {
+          "path": "en/female/boost_decoy.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 57645,
+          "sha256": "9f8d426484db8222eacbe0122b1b8272f0c8705d3e5ce3cd1f0bf7eeb792aea7",
+          "textSha256": "8060bafc0c182622"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/boost_decoy.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 60717,
+          "sha256": "192f6443ae3218bf143ab0728c7219b552095814b9b24e4a71f1ff50bee5e709",
+          "textSha256": "0b1d7fdb322e4acb"
+        },
+        "female": {
+          "path": "zh/female/boost_decoy.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 53805,
+          "sha256": "9db94ed01a8c5b932f74bea449280b7e36d7ee56985fc2a390dee0a2eeabb9a1",
+          "textSha256": "0b1d7fdb322e4acb"
+        }
+      }
+    },
+    "boost_tracker": {
+      "fr": {
+        "male": {
+          "path": "fr/male/boost_tracker.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 68013,
+          "sha256": "fa3397f91341b2309998bfbec2b461b08dcd0eb7d660d2a231715734bdb7ed4c",
+          "textSha256": "ef822b0034671a39"
+        },
+        "female": {
+          "path": "fr/female/boost_tracker.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 58413,
+          "sha256": "22d584b52f8699db4dcaa7536cf77eeb918f3384d0ed57297f8bf83819cd6b21",
+          "textSha256": "ef822b0034671a39"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/boost_tracker.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 54957,
+          "sha256": "ea9100917a741edfbb5b8aba224471e4b8064df466726fe6a807014a1e2016c2",
+          "textSha256": "2675b054028e54de"
+        },
+        "female": {
+          "path": "en/female/boost_tracker.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 52269,
+          "sha256": "a5cc3773f5ee980071e06c866647224aa8da3c799b149216a757ca27421ee3c1",
+          "textSha256": "2675b054028e54de"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/boost_tracker.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 59949,
+          "sha256": "2612ce8a8fb8a3d23c09da244a1a601a55e6f263cf4960e42ee440f0e0dfa72c",
+          "textSha256": "138ccc9e059304c9"
+        },
+        "female": {
+          "path": "zh/female/boost_tracker.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 59565,
+          "sha256": "7acdeea443b7f84acdea2e911c9ea6b4e1ae220fde18e225139bb64b084bbcb0",
+          "textSha256": "138ccc9e059304c9"
+        }
+      }
+    },
+    "boost_sonar": {
+      "fr": {
+        "male": {
+          "path": "fr/male/boost_sonar.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 56877,
+          "sha256": "180e1d54ac65a1d6ef320351345cd4618a3230216fd9889db1617c269a80ae8e",
+          "textSha256": "d3bf90a9bdf5278c"
+        },
+        "female": {
+          "path": "fr/female/boost_sonar.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 54573,
+          "sha256": "d8630704b04be9463ac3ab222c288409ecf0feeaa9733268caa9167bfd987e59",
+          "textSha256": "d3bf90a9bdf5278c"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/boost_sonar.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 57261,
+          "sha256": "7cba7d450971812c2805feed11dff54a533efae280847e580ac5b89e60f5c40e",
+          "textSha256": "6da6ff0b2ef789eb"
+        },
+        "female": {
+          "path": "en/female/boost_sonar.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 63789,
+          "sha256": "c31b570aeecc4e1615e33b4e57026266569a1ffe505d755539d7bb5d9efc21fa",
+          "textSha256": "6da6ff0b2ef789eb"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/boost_sonar.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 66477,
+          "sha256": "5a28dc772077358864d397e287b228ef883ad0dcf202cc953d0c13a1e506fd94",
+          "textSha256": "ba3fe57a55121079"
+        },
+        "female": {
+          "path": "zh/female/boost_sonar.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 58029,
+          "sha256": "d35a11e8d26ecebb1cdc5d3d7489fd86fabd6c9c5cb99d7d64a9b120875e12b1",
+          "textSha256": "ba3fe57a55121079"
+        }
+      }
+    },
+    "boost_jammer": {
+      "fr": {
+        "male": {
+          "path": "fr/male/boost_jammer.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 68013,
+          "sha256": "d3b9bca7d913962cb2b11c95c6f073fbea93642867dd64f30f4952820c54f098",
+          "textSha256": "eb893d382ab7b8ac"
+        },
+        "female": {
+          "path": "fr/female/boost_jammer.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 64173,
+          "sha256": "6cffe973eb889bc428856c21176ddf00363e500740926785dd5d0836ac163141",
+          "textSha256": "eb893d382ab7b8ac"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/boost_jammer.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 60333,
+          "sha256": "363749fccd865c5058efc72072a4b7f416a39e752a8af8b6c1b123a1f6346167",
+          "textSha256": "68a3eb3559b94d28"
+        },
+        "female": {
+          "path": "en/female/boost_jammer.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 60333,
+          "sha256": "26be824f701cdd9725945eab52c98c646d039b4b80a61127a28cba3d95c1ab2e",
+          "textSha256": "68a3eb3559b94d28"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/boost_jammer.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 58029,
+          "sha256": "dc41197e4c5170f1b7a268df6b329f5317af40fc6a109ec49c85155cea840dc0",
+          "textSha256": "f09ec10b016a742b"
+        },
+        "female": {
+          "path": "zh/female/boost_jammer.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 55341,
+          "sha256": "946dac4364efe3947599ce6faa7b984fec61a7d399812be94d19d86d94bbb8b3",
+          "textSha256": "f09ec10b016a742b"
+        }
+      }
+    },
+    "boost_smoke": {
+      "fr": {
+        "male": {
+          "path": "fr/male/boost_smoke.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 62253,
+          "sha256": "0ac3cd3435a1de52b0fcf0aee2fb192fcf2df075294fe4458e43180961962e61",
+          "textSha256": "97b8073a844c793d"
+        },
+        "female": {
+          "path": "fr/female/boost_smoke.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 55725,
+          "sha256": "0dcc2d48faf5935aca6c51ae0d6d7f03d99004c51d12b33b816f023b016e3149",
+          "textSha256": "97b8073a844c793d"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/boost_smoke.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 49197,
+          "sha256": "1bce3d5a18ce032dc333afc99d24562dd6cf67a5f5778caba0aef18e1520ec60",
+          "textSha256": "7fb232dbd6a6c0f6"
+        },
+        "female": {
+          "path": "en/female/boost_smoke.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 63789,
+          "sha256": "7259f798ea003bbe90f975624260bf61503ac45b1766c51c56aa619ba50e1b5b",
+          "textSha256": "7fb232dbd6a6c0f6"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/boost_smoke.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 63021,
+          "sha256": "c812ca6093c187880bd9acf86bf4d0dee8f2d859fdce7e364619b9472f81c126",
+          "textSha256": "c029ad4b5a02d9b3"
+        },
+        "female": {
+          "path": "zh/female/boost_smoke.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 57645,
+          "sha256": "491f15da9a1dd77b41d1bc571f9534d874b63f0c4d0a11d5e5fe5926e8c1aee9",
+          "textSha256": "c029ad4b5a02d9b3"
+        }
+      }
+    },
+    "boost_surge": {
+      "fr": {
+        "male": {
+          "path": "fr/male/boost_surge.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 49965,
+          "sha256": "d02af648b2a4e4d819a82067d199cecea296e8feb44f475988ec57029cd865c0",
+          "textSha256": "b6ad24577b988db7"
+        },
+        "female": {
+          "path": "fr/female/boost_surge.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 48045,
+          "sha256": "0c2c53ee21e6320515c9aa788b5624044ab50824e56defc6edacd5b59735c57d",
+          "textSha256": "b6ad24577b988db7"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/boost_surge.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 60333,
+          "sha256": "dbc250940c4b072da256550e348849b56feab678accfc68e513c094c4a618e9d",
+          "textSha256": "0b7a4e322a475323"
+        },
+        "female": {
+          "path": "en/female/boost_surge.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 60333,
+          "sha256": "f506777d6d638e533b87d305b1e116ba07a2f8fdb095ffe5cacd201d2e7cf5d6",
+          "textSha256": "0b7a4e322a475323"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/boost_surge.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 61101,
+          "sha256": "2d6b41d019afaa444dae2b29d2323d2f0ef17123f41984e647551a4a6c665bec",
+          "textSha256": "1e7bdf77aca4eea2"
+        },
+        "female": {
+          "path": "zh/female/boost_surge.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 52653,
+          "sha256": "5720a483d66641e00a40f49fc0c7b6910e2cd9481ac528bdac71c778a9bd497b",
+          "textSha256": "1e7bdf77aca4eea2"
+        }
+      }
+    },
+    "chest_spawn": {
+      "fr": {
+        "male": {
+          "path": "fr/male/chest_spawn.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 50349,
+          "sha256": "4a8e461383599c07fa699209f831fa11564c6d384cfab4528dea10b4e3062205",
+          "textSha256": "739f50bab87ddc8f"
+        },
+        "female": {
+          "path": "fr/female/chest_spawn.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 51885,
+          "sha256": "2c66b3ae323f1b26fb7fd86d960dec30cf4a75d9bc80b1f50df668f22f79f2aa",
+          "textSha256": "739f50bab87ddc8f"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/chest_spawn.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 43821,
+          "sha256": "01f40de69bce682f6cbd806c7bcff591d63852c122063ac4852387aca60cf5f3",
+          "textSha256": "bdca416000404ce1"
+        },
+        "female": {
+          "path": "en/female/chest_spawn.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 46893,
+          "sha256": "c7fe31c33ce50e6896907369161492e204953eb561a0850f701a432da2507fd0",
+          "textSha256": "bdca416000404ce1"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/chest_spawn.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 46509,
+          "sha256": "cfb06dd075db80f8de5d93b2978262cb3ca8b02077ed196c3febfa32458f4848",
+          "textSha256": "9aa6a9017bf17c86"
+        },
+        "female": {
+          "path": "zh/female/chest_spawn.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 40365,
+          "sha256": "3aa62f2747908d8a8cb7e925f91135e7b261359f5c0e5916db65fc85e4ea3fd5",
+          "textSha256": "9aa6a9017bf17c86"
+        }
+      }
+    },
+    "chest_opened": {
+      "fr": {
+        "male": {
+          "path": "fr/male/chest_opened.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 45357,
+          "sha256": "8f84349c33383b1945f9ce7b5b5c8e0e31bfe0cf8ce9b5a3203769881fc10234",
+          "textSha256": "c324b1854535071a"
+        },
+        "female": {
+          "path": "fr/female/chest_opened.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 41133,
+          "sha256": "9ec3add8a2a403f47d39222b220247415b6612694110ffcdb5fa2586c35fe2c1",
+          "textSha256": "c324b1854535071a"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/chest_opened.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 43821,
+          "sha256": "437edb90a9748be72f1ae1fb7df399ea3c9dde25073519c148999a967febc09d",
+          "textSha256": "d8611bd92c859f9e"
+        },
+        "female": {
+          "path": "en/female/chest_opened.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 49581,
+          "sha256": "dc4aec3491ffb0f024ac8699b3db647ebf29375053d2f096bf5ba00869b93bf0",
+          "textSha256": "d8611bd92c859f9e"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/chest_opened.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 63789,
+          "sha256": "2ab746572eb34226dc421ef5dcd7b9de897aa69731c3ca08f612bd0faff77adc",
+          "textSha256": "1e38c20c36dcacee"
+        },
+        "female": {
+          "path": "zh/female/chest_opened.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 63405,
+          "sha256": "e9f43e1043bb1f63d1e5724f0f6b2825d8ac517b2021bea4fd6f8b60054b4ee6",
+          "textSha256": "1e38c20c36dcacee"
+        }
+      }
+    },
+    "squad_separation_warning": {
+      "fr": {
+        "male": {
+          "path": "fr/male/squad_separation_warning.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 69549,
+          "sha256": "390792b206f0650940fc9a01786d3686c0d24621cdeffd0a5de62e98631222a9",
+          "textSha256": "6152669e04ba016e"
+        },
+        "female": {
+          "path": "fr/female/squad_separation_warning.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 65325,
+          "sha256": "dcce4460e2120a8aa9cdd9bcb9ffd14d97e5a962ec0e456ae82ae11ace8d7c1d",
+          "textSha256": "6152669e04ba016e"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/squad_separation_warning.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 68397,
+          "sha256": "3c54ebf5fbf3ecd95670adc9f409f2ad4a627dc6be4ccac517f22d113ce0ac89",
+          "textSha256": "9437f51eb1566f86"
+        },
+        "female": {
+          "path": "en/female/squad_separation_warning.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 71853,
+          "sha256": "685c3f6426b53153b6e024d7a93642f766e342b2723d4010d318cc232906a837",
+          "textSha256": "9437f51eb1566f86"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/squad_separation_warning.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 66477,
+          "sha256": "e82374f50208324badf7512ffd1fdebe2d3be3381fa4248a110c73650186f214",
+          "textSha256": "7a1febdd4eb3a6c0"
+        },
+        "female": {
+          "path": "zh/female/squad_separation_warning.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 55341,
+          "sha256": "d9b8022becc9dff073f9186f9d3fe34caa6d058c2146f7d5e5398a9971a6f63c",
+          "textSha256": "7a1febdd4eb3a6c0"
+        }
+      }
+    },
+    "squad_separation_penalty": {
+      "fr": {
+        "male": {
+          "path": "fr/male/squad_separation_penalty.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 63021,
+          "sha256": "4d41323131e681e70a6109fa5483a9c6d4d0564c5ea213c98f48d3ad569f50ce",
+          "textSha256": "d192f0b8581a3d96"
+        },
+        "female": {
+          "path": "fr/female/squad_separation_penalty.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 63405,
+          "sha256": "aa6a45acec868eb8c780d08d8ee9186fdf00814ad6f10ca0c3a4d3c886775121",
+          "textSha256": "d192f0b8581a3d96"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/squad_separation_penalty.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 65709,
+          "sha256": "1e919f789aff74d8302eb93a45d8e4975a1bce57475b2cdae934177e0442d1fd",
+          "textSha256": "98d7e4cc350cd212"
+        },
+        "female": {
+          "path": "en/female/squad_separation_penalty.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 65709,
+          "sha256": "cdefb01ab28a049bc5e192eca696d1da16a8148393847760b4c978b49a7f2c10",
+          "textSha256": "98d7e4cc350cd212"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/squad_separation_penalty.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 68013,
+          "sha256": "011cdb29951068f5cb00c491661d964e1fb68269b1aee676e5c6d1c43ef5157c",
+          "textSha256": "05f6915b6f7842fb"
+        },
+        "female": {
+          "path": "zh/female/squad_separation_penalty.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 63021,
+          "sha256": "f849a8f809c61366823e6b9b9c78b824819b1336f6af15b1bf8f05ee3fd88986",
+          "textSha256": "05f6915b6f7842fb"
+        }
+      }
+    },
+    "squad_reunited": {
+      "fr": {
+        "male": {
+          "path": "fr/male/squad_reunited.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 46893,
+          "sha256": "a1c85588dff2f3004685fb3848d7548aee06343542643026cfbd5fd107b295dd",
+          "textSha256": "8f4b357b27daf7cf"
+        },
+        "female": {
+          "path": "fr/female/squad_reunited.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 43821,
+          "sha256": "ce3feef64118fd1e4d0d9760a8e401ec044f762b6749cefcb59f41938bbf0f0f",
+          "textSha256": "8f4b357b27daf7cf"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/squad_reunited.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 43821,
+          "sha256": "ac00f59470e19651199054760286de74a8d0c4ebab2ac3efbd2a80670d8d9b3f",
+          "textSha256": "938fd533ebba7d51"
+        },
+        "female": {
+          "path": "en/female/squad_reunited.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 44205,
+          "sha256": "90d2b450d9d8e49c651e8554145a812599a638b35601ae5fb967a4e071d18151",
+          "textSha256": "938fd533ebba7d51"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/squad_reunited.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 55341,
+          "sha256": "d80c35dbeb408339939592422283eedeff10c0d830d58b414a4b5b010865b761",
+          "textSha256": "fb18b83c4ded7827"
+        },
+        "female": {
+          "path": "zh/female/squad_reunited.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 52269,
+          "sha256": "df2600acc3dd9637f17c2b85a8f65d69d4a8b1eb1ea7793864a6bb439ead57dc",
+          "textSha256": "fb18b83c4ded7827"
+        }
+      }
+    },
+    "danger_alert": {
+      "fr": {
+        "male": {
+          "path": "fr/male/danger_alert.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 76077,
+          "sha256": "b7bbc54e8fb5d81eb0fc680494e69d84824099a56de8a717a154e044acd69a6c",
+          "textSha256": "fefbdb9a6c2bd827"
+        },
+        "female": {
+          "path": "fr/female/danger_alert.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 74157,
+          "sha256": "bc96f737b81d7b017b22d40246c3102301c4801eccdff056965870caf8fdb004",
+          "textSha256": "fefbdb9a6c2bd827"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/danger_alert.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 76845,
+          "sha256": "ba4dbef4a21206a32895ece9a292a333cbe205958cacdb51bf39f58d70b1364e",
+          "textSha256": "04bfcba61cc64bc6"
+        },
+        "female": {
+          "path": "en/female/danger_alert.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 71085,
+          "sha256": "2531208f18678baeb14a36c42558a3468239d7298f39c6f51ad01e988b2df770",
+          "textSha256": "04bfcba61cc64bc6"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/danger_alert.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 76845,
+          "sha256": "ce8f79c5d94173a2fc17b9d0f54025745a6444f2ebf50c6f004c41d789428fc0",
+          "textSha256": "c5f7935c2c11e52e"
+        },
+        "female": {
+          "path": "zh/female/danger_alert.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 71085,
+          "sha256": "0b758a2b2cacb8ceee33c249a0e2b4478068e96b5da6f84f027bb6029359f0fe",
+          "textSha256": "c5f7935c2c11e52e"
+        }
+      }
+    },
+    "game_paused": {
+      "fr": {
+        "male": {
+          "path": "fr/male/game_paused.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 69549,
+          "sha256": "479775db5e6fbd32e02af1fc35f6674ff04690761b656a6241e9a5147d5ca2c3",
+          "textSha256": "41cf046ca29b9c39"
+        },
+        "female": {
+          "path": "fr/female/game_paused.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 67245,
+          "sha256": "79d61991c862b531d5e5009437b2315f814f890fc0b222f626109b8d53b264be",
+          "textSha256": "41cf046ca29b9c39"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/game_paused.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 59949,
+          "sha256": "1d04cb20957c5c7d27c4a56c85bb5bfadde088ab5d94c0515cb618f7d32c875a",
+          "textSha256": "f38d306a862b4f9b"
+        },
+        "female": {
+          "path": "en/female/game_paused.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 63021,
+          "sha256": "0b5f5a5b0002a37d2535e8ab83e79096bc4f20da7873ed87380e31f4702f20e6",
+          "textSha256": "f38d306a862b4f9b"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/game_paused.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 51885,
+          "sha256": "5af0e4273bd6d5e6457fcc3bccf8f2bef7db1e6faade4bdb87798ad32b91f3b6",
+          "textSha256": "1b73e32483a45f61"
+        },
+        "female": {
+          "path": "zh/female/game_paused.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 47277,
+          "sha256": "c2667a38e9f96a6be833028587ecd1aeeedf56472f9c938feaa4b1e8d1fad024",
+          "textSha256": "1b73e32483a45f61"
+        }
+      }
+    },
+    "game_resumed": {
+      "fr": {
+        "male": {
+          "path": "fr/male/game_resumed.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 41133,
+          "sha256": "3cd43899307bf20af2a7796d87092153b6bf5a01e6a433730aed33416fec6f44",
+          "textSha256": "951b542714f08067"
+        },
+        "female": {
+          "path": "fr/female/game_resumed.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 40365,
+          "sha256": "df6dea07efb0e5660618db986af9fbe876847f6accd82859bd13d55f2e54c7e0",
+          "textSha256": "951b542714f08067"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/game_resumed.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 41133,
+          "sha256": "59d7f914fb60b1570037293971206fcb505e9f800bcc56a9eddd8e40f5f53dea",
+          "textSha256": "2eb1bb79446b9e8e"
+        },
+        "female": {
+          "path": "en/female/game_resumed.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 41133,
+          "sha256": "bf3c998f414e4c525324d746c74c7a00228570bb93ea02325530646624331bde",
+          "textSha256": "2eb1bb79446b9e8e"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/game_resumed.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 49581,
+          "sha256": "662dbbd938771933ba7f193e2a4ce3cbd71cf30e7e844b2675c1f60c9fa940ca",
+          "textSha256": "5ee1d5b886a19045"
+        },
+        "female": {
+          "path": "zh/female/game_resumed.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 51885,
+          "sha256": "b00cde669e669261163280e92eabcefc870d79882775b52031d59ecc567f5faf",
+          "textSha256": "5ee1d5b886a19045"
+        }
+      }
+    },
+    "victory_seekers": {
+      "fr": {
+        "male": {
+          "path": "fr/male/victory_seekers.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 63405,
+          "sha256": "53ec44b180062b9b1b87850d979408cefd43fb59a4f890d5310cb6bc08203693",
+          "textSha256": "7b99f84c479c5a76"
+        },
+        "female": {
+          "path": "fr/female/victory_seekers.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 60333,
+          "sha256": "48744086165e5bc9e81fcf31d39a68ae108e9dcf2bb2c6f8d689dfd376c44d9f",
+          "textSha256": "7b99f84c479c5a76"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/victory_seekers.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 54573,
+          "sha256": "f5bfff5344b0932da33781632d7d6b2726a84d390307fc454592b667407efb60",
+          "textSha256": "df17f3c4c4123f04"
+        },
+        "female": {
+          "path": "en/female/victory_seekers.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 54957,
+          "sha256": "2529a7e554f857a9c61134aabce9150de4f2b0f3138aef3eb8c3ec1d2e3b9707",
+          "textSha256": "df17f3c4c4123f04"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/victory_seekers.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 63021,
+          "sha256": "ba84122dbd5a291fb316c8c7e2a1d483e3b0ea617e6b06a211d9ba1222a45cf9",
+          "textSha256": "59d1c7687c09e203"
+        },
+        "female": {
+          "path": "zh/female/victory_seekers.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 60333,
+          "sha256": "8f0474f9b20a6e83d78846cf1ecd7108b52c6547a018b6edf50c6b9bc04d9571",
+          "textSha256": "59d1c7687c09e203"
+        }
+      }
+    },
+    "victory_hiders": {
+      "fr": {
+        "male": {
+          "path": "fr/male/victory_hiders.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 67245,
+          "sha256": "20146ba0505e221063d51519cb54727ec8385e4c2eff7c431fdc91e5da862f70",
+          "textSha256": "0a17d7dbe508f4c1"
+        },
+        "female": {
+          "path": "fr/female/victory_hiders.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 66093,
+          "sha256": "9666d8fc77cbde07d0de5e64a9dacf71e649a4d03d60a64b69c8b2b9c557a6eb",
+          "textSha256": "0a17d7dbe508f4c1"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/victory_hiders.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 73773,
+          "sha256": "37d333314a0356f7afd7978ef74ebbf5eaf5ec2a994c1b80f880ce693ee2e953",
+          "textSha256": "15f700c8ec03f127"
+        },
+        "female": {
+          "path": "en/female/victory_hiders.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 74157,
+          "sha256": "5a0976d8ca5aa3ab323a3e671a747a4de472de1cdf8e87683f096a7970c87932",
+          "textSha256": "15f700c8ec03f127"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/victory_hiders.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 68781,
+          "sha256": "8033e166544d5c0024b660a58965604e7b6ee167b60e5bbef0ffee945dd341f0",
+          "textSha256": "1734e9ef1914a454"
+        },
+        "female": {
+          "path": "zh/female/victory_hiders.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 65709,
+          "sha256": "42c0d9bd9c208847747575cbac8277a5698d36d70139b5c7a9a0756b28863fab",
+          "textSha256": "1734e9ef1914a454"
+        }
+      }
+    },
+    "victory_draw": {
+      "fr": {
+        "male": {
+          "path": "fr/male/victory_draw.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 54957,
+          "sha256": "15c6898afb57408775e902743c97221e254fd9e9d43427bbd2ac704f9ffbc546",
+          "textSha256": "40ea9027458c49e0"
+        },
+        "female": {
+          "path": "fr/female/victory_draw.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 43821,
+          "sha256": "b052d5a96ec89ad86229d61e9aeeea68de300b2a5ee294d60ba16c234a736da3",
+          "textSha256": "40ea9027458c49e0"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/victory_draw.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 43821,
+          "sha256": "754b8a36a79e2d19ef591cf89eb64a13d0bb4f4f99285e34c1b002f1a5840ec8",
+          "textSha256": "1024e9b69cc1a942"
+        },
+        "female": {
+          "path": "en/female/victory_draw.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 46509,
+          "sha256": "6ba9f471deb452bae326c5fd354f7247a1a267bbdba619a7160e5fd0b20b1a8d",
+          "textSha256": "1024e9b69cc1a942"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/victory_draw.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 41517,
+          "sha256": "47ae5d517d4e63b00a63fd41faaade9e1f6998fb9d2c1b44a01ab5b870455293",
+          "textSha256": "fc0f1c86892ea022"
+        },
+        "female": {
+          "path": "zh/female/victory_draw.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 38829,
+          "sha256": "c85a459cfeda3de20810823bad93f7bd0ee65ac67ba16ea268d283b58c1cd348",
+          "textSha256": "fc0f1c86892ea022"
+        }
+      }
+    },
+    "gm_custom": {
+      "fr": {
+        "male": {
+          "path": "fr/male/gm_custom.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 29997,
+          "sha256": "39b47977b02789904d0b9cdd5a5f43a65e85cbff68e3abfd00ffe9f7d086c053",
+          "textSha256": "c460bacab743560b"
+        },
+        "female": {
+          "path": "fr/female/gm_custom.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 26541,
+          "sha256": "663fd771c8e53b2a7d387a973c4d7553b0e8e56dfd5926b563f0f8e714d40c27",
+          "textSha256": "c460bacab743560b"
+        }
+      },
+      "en": {
+        "male": {
+          "path": "en/male/gm_custom.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 24621,
+          "sha256": "acce12912e5d0699a9bc02513e2f5b6289423ca51ce84ca9e4f8fb4fecab7ff6",
+          "textSha256": "bc226ee8b7582270"
+        },
+        "female": {
+          "path": "en/female/gm_custom.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 24621,
+          "sha256": "9aa16741768db6f8e38a74e781b6539d64d9d98a7f70f664f90074e836fcbd30",
+          "textSha256": "bc226ee8b7582270"
+        }
+      },
+      "zh": {
+        "male": {
+          "path": "zh/male/gm_custom.mp3",
+          "voiceId": "wyatt_32",
+          "bytes": 32685,
+          "sha256": "8c8c103ab15f72f89cb484caedf1c18fd789d4912f255be777599c8d1a984426",
+          "textSha256": "d3c1929a176dc10d"
+        },
+        "female": {
+          "path": "zh/female/gm_custom.mp3",
+          "voiceId": "geffen_32",
+          "bytes": 32301,
+          "sha256": "47ac3419bcbd549d02efbbba804b99522cf1b5c521d0fdadac75901db27ee8ef",
+          "textSha256": "d3c1929a176dc10d"
+        }
+      }
+    }
+  }
+}

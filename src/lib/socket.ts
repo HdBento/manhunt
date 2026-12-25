@@ -1,5 +1,11 @@
 import { io, type Socket } from 'socket.io-client';
 import { getApiToken, getServerUrl } from './api';
+import {
+  buildSocketAuthMeta,
+  setServerWelcome,
+  setUpgradeRequired,
+  type ServerWelcomePayload,
+} from './protocol';
 
 let socket: Socket | null = null;
 let socketToken: string | null = null;
@@ -17,13 +23,29 @@ export function getSocket(): Socket {
   }
   if (!socket) {
     socket = io(base, {
-      auth: { token },
+      auth: buildSocketAuthMeta(token),
       transports: ['websocket', 'polling'],
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 400,
       reconnectionDelayMax: 3000,
       timeout: 8000,
+    });
+    socket.on('server:welcome', (welcome: ServerWelcomePayload) => {
+      setServerWelcome(welcome);
+      setUpgradeRequired(null);
+    });
+    socket.on('connect_error', (err: any) => {
+      if (err?.data?.code === 'upgrade_required') {
+        setUpgradeRequired({
+          error: err.message || 'Version de l’application trop ancienne. Mets à jour Manhunt.',
+          code: 'upgrade_required',
+          minClientProtocol: err.data.minClientProtocol,
+          minClientVersion: err.data.minClientVersion,
+          serverVersion: err.data.serverVersion,
+          protocolVersion: err.data.protocolVersion,
+        });
+      }
     });
     socketToken = token;
     socketUrl = base;

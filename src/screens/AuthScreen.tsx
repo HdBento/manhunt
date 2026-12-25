@@ -1,9 +1,13 @@
 import { useState } from 'react';
-import { Eye, EyeOff, Lock, LogIn, Server, UserPlus, User as UserIcon, ArrowRight, Radio, Map, Video, ShieldCheck } from 'lucide-react';
-import { Logo, Segmented, Modal } from '../components/ui';
-import { useAuth } from '../store/auth';
+import {
+  ArrowRight, Eye, EyeOff, Lock, LogIn, Map, Moon, Radio, Server, ShieldCheck, Sun, User as UserIcon, UserPlus, Video,
+} from 'lucide-react';
+import { Logo, Modal, Segmented } from '../components/ui';
+import { TacticalRadar } from '../components/TacticalRadar';
 import { clearServerUrl, getServerUrl, isNativeApp, normalizeServerUrl, setServerUrl } from '../lib/api';
 import { resetSocket } from '../lib/socket';
+import { useAuth } from '../store/auth';
+import { usePrefs } from '../store/prefs';
 import { toast } from '../store/toast';
 
 const USERNAME_RE = /^[a-zA-Z0-9_.-]{3,20}$/;
@@ -87,7 +91,7 @@ export function ServerSetupScreen({ onDone }: { onDone: () => void }) {
   return (
     <div className="server-setup">
       <div className="server-card card cut">
-        <Logo />
+        <Logo showVersion />
         <div className="eyebrow accent mt-24">// Première configuration</div>
         <h2>Connecte ton serveur</h2>
         <p className="muted small mt-8">
@@ -132,6 +136,8 @@ export function AuthScreen({ inviteCode }: { inviteCode?: string | null }) {
   const login = useAuth((s) => s.login);
   const register = useAuth((s) => s.register);
   const busy = useAuth((s) => s.busy);
+  const theme = usePrefs((s) => s.theme);
+  const toggleTheme = usePrefs((s) => s.toggleTheme);
   const [mode, setMode] = useState<'login' | 'register'>(inviteCode ? 'register' : 'login');
   const [username, setUsername] = useState('');
   const [displayName, setDisplayName] = useState('');
@@ -163,8 +169,20 @@ export function AuthScreen({ inviteCode }: { inviteCode?: string | null }) {
     <div className="auth-screen">
       <section className="auth-art">
         <div className="auth-art-top">
-          <Logo />
-          <span className="pill ghost mono hide-mobile">v1.0 · Web / APK / iOS</span>
+          <Logo showVersion />
+          <div className="row gap-8">
+            <span className="pill ghost mono hide-mobile">v2.0 · Web / APK / iOS</span>
+            <button
+              type="button"
+              className="icon-btn"
+              onClick={toggleTheme}
+              title={theme === 'light' ? 'Passer en mode sombre' : 'Passer en mode clair'}
+              aria-label={theme === 'light' ? 'Passer en mode sombre' : 'Passer en mode clair'}
+              data-testid="auth-theme-toggle"
+            >
+              {theme === 'light' ? <Moon size={18} /> : <Sun size={18} />}
+            </button>
+          </div>
         </div>
 
         <div className="auth-hero">
@@ -175,46 +193,19 @@ export function AuthScreen({ inviteCode }: { inviteCode?: string | null }) {
             <span className="orange">SURVIS.</span>
           </h1>
           <p className="auth-lead">
-            Le cache-cache grandeur nature, transformé en jeu tactique. Pings calibrés, carte live,
-            preuves vidéo chiffrées, boosts et Game Master — tout est dans la poche de tes amis.
+            Le cache-cache grandeur nature, transformé en jeu tactique. Escouades, boutique de boosts,
+            zone rétrécissante, canaux vocaux privés et annonces vocales — tout est dans ta poche.
           </p>
           <div className="auth-feature-grid">
-            <div className="auth-feature"><Radio size={17} /><span><strong>Pings réglables</strong><em>Précis ou zone, fréquence libre</em></span></div>
-            <div className="auth-feature"><Map size={17} /><span><strong>Carte & zone</strong><em>Périmètre, hub, traces, boosts</em></span></div>
-            <div className="auth-feature"><Video size={17} /><span><strong>Caméra sécurisée</strong><em>Flux GM & preuves chiffrées</em></span></div>
-            <div className="auth-feature"><ShieldCheck size={17} /><span><strong>Règles anti-triche</strong><em>Anti-camping, hauteur, boucles</em></span></div>
+            <div className="auth-feature"><Radio size={17} /><span><strong>Pings & Zone</strong><em>Zone rétrécissante, cœur 4 niveaux</em></span></div>
+            <div className="auth-feature"><Map size={17} /><span><strong>Boutique & Coffres</strong><em>Fantôme, Bouclier, Leurre, Traqueur</em></span></div>
+            <div className="auth-feature"><Video size={17} /><span><strong>Vocal & Caméra</strong><em>Canaux privés, preuves AES-256</em></span></div>
+            <div className="auth-feature"><ShieldCheck size={17} /><span><strong>Escouades & GM</strong><em>Non-séparation, console GM prioritaire</em></span></div>
           </div>
         </div>
 
         <div className="auth-radar" aria-hidden="true">
-          <svg viewBox="0 0 420 420" fill="none">
-            <defs>
-              <radialGradient id="sweep" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="#35e0ff" stopOpacity=".38" />
-                <stop offset="100%" stopColor="#35e0ff" stopOpacity="0" />
-              </radialGradient>
-              <linearGradient id="beam" x1="210" y1="210" x2="390" y2="210" gradientUnits="userSpaceOnUse">
-                <stop offset="0" stopColor="#35e0ff" stopOpacity=".55" />
-                <stop offset="1" stopColor="#35e0ff" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <circle cx="210" cy="210" r="196" stroke="rgba(255,255,255,.09)" />
-            <circle cx="210" cy="210" r="150" stroke="rgba(255,255,255,.08)" strokeDasharray="3 7" />
-            <circle cx="210" cy="210" r="104" stroke="rgba(255,255,255,.08)" />
-            <circle cx="210" cy="210" r="56" stroke="rgba(255,90,31,.35)" strokeWidth="1.5" />
-            <path d="M210 6v72M210 342v72M6 210h72M342 210h72" stroke="rgba(255,255,255,.18)" strokeWidth="1.5" />
-            <g className="radar-sweep">
-              <path d="M210 210 L210 14 A196 196 0 0 1 380 112 Z" fill="url(#sweep)" />
-              <path d="M210 210 L398 210" stroke="url(#beam)" strokeWidth="2" />
-            </g>
-            <g className="radar-blip blip-a"><circle cx="296" cy="128" r="16" fill="#ff5a1f" fillOpacity=".14" /><circle cx="296" cy="128" r="6" fill="#ff5a1f" /><circle cx="296" cy="128" r="6" stroke="#ff5a1f" className="radar-ping" /></g>
-            <g className="radar-blip blip-b"><circle cx="128" cy="272" r="18" fill="#35e0ff" fillOpacity=".12" /><circle cx="128" cy="272" r="5.5" fill="#35e0ff" /><circle cx="128" cy="272" r="5.5" stroke="#35e0ff" className="radar-ping ping-b" /></g>
-            <g className="radar-blip blip-c"><circle cx="302" cy="290" r="14" fill="#b794ff" fillOpacity=".16" /><circle cx="302" cy="290" r="5" fill="#b794ff" /></g>
-            <circle cx="210" cy="210" r="5" fill="#f3f0e8" />
-            <text x="318" y="122" fill="#ff8a5c" fontSize="11" fontFamily="JetBrains Mono, monospace" fontWeight="600">CHASSEUR</text>
-            <text x="58" y="306" fill="#84edff" fontSize="11" fontFamily="JetBrains Mono, monospace" fontWeight="600">CACHEUR</text>
-            <text x="322" y="294" fill="#c9b3ff" fontSize="11" fontFamily="JetBrains Mono, monospace" fontWeight="600">GM</text>
-          </svg>
+          <TacticalRadar variant="ambient" periodSec={6.2} showLabels={false} />
         </div>
 
         <div className="auth-art-foot">
@@ -249,7 +240,6 @@ export function AuthScreen({ inviteCode }: { inviteCode?: string | null }) {
           </div>
 
           {mode === 'login' ? (
-            /* Separate, semantically-correct login form so password managers (Bitwarden, 1Password, Chrome, iCloud Keychain) detect and save credentials. */
             <form key="login" id="login-form" name="login" method="post" action="/api/auth/login" autoComplete="on" onSubmit={submit} className="col gap-12 mt-16" data-testid="login-form">
               <input type="hidden" name="action" value="login" />
               <div className="field">

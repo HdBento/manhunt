@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  BASE_URL, ROOT, apiUser, connectGameSocket, createGameViaApi, expectNoHorizontalOverflow, expectNoPageErrors, openGmTab, openUserPage,
+  BASE_URL, ROOT, apiUser, connectGameSocket, createGameViaApi, expectNoHorizontalOverflow, expectNoPageErrors, openGmTab, openUserPage, waitForMapReady,
 } from './helpers';
 
 const IPHONE_UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -29,6 +29,7 @@ for (const dev of APPLE_DEVICES) {
 
     // 1) Auth page in WebKit.
     const anon = await browser.newContext({ viewport, isMobile: true, hasTouch: true, deviceScaleFactor: 2, userAgent: IPHONE_UA });
+    await anon.addInitScript(() => localStorage.setItem('mh_skip_splash', '1'));
     const auth = await anon.newPage();
     await auth.goto(`${BASE_URL}/`, { waitUntil: 'domcontentloaded' });
     await expect(auth.locator('#auth-username')).toBeVisible({ timeout: 12000 });
@@ -67,17 +68,17 @@ for (const dev of APPLE_DEVICES) {
     await page.locator('[data-testid="start-game"]').scrollIntoViewIfNeeded();
     await page.locator('[data-testid="start-game"]').click();
     await expect(page.locator('[data-testid="action-panel"]')).toBeVisible({ timeout: 12000 });
-    await expect.poll(async () => page.locator('.leaflet-tile-loaded').count(), { timeout: 12000 }).toBeGreaterThan(0);
+    await waitForMapReady(page, 14_000);
     await page.waitForTimeout(1800);
     await expectNoHorizontalOverflow(page, `webkit ${dev.name} active`);
     const box = await page.evaluate(() => {
       const screen = document.querySelector('[data-testid="game-screen"]')!.getBoundingClientRect();
-      const map = document.querySelector('.mobile-map')!.getBoundingClientRect();
-      const panel = document.querySelector('.mobile-panel-content')!.getBoundingClientRect();
+      const map = document.querySelector('.mobile-map-stage')!.getBoundingClientRect();
+      const panel = document.querySelector('.sheet-body')!.getBoundingClientRect();
       return { screenH: screen.height, innerH: window.innerHeight, mapH: map.height, panelH: panel.height };
     });
     expect(box.screenH).toBeLessThanOrEqual(box.innerH + 2);
-    expect(box.mapH).toBeGreaterThanOrEqual(100);
+    expect(box.mapH).toBeGreaterThanOrEqual(240);
     expect(box.panelH).toBeGreaterThan(55);
     await shot(page, `${dev.name}-active`);
 

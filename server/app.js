@@ -10,16 +10,25 @@ import { GameManager } from './gameManager.js';
 import { createAuthMiddleware } from './auth.js';
 import { setupRealtime } from './realtime.js';
 import { createApiRouter } from './routes.js';
+import { createTtsService } from './tts.js';
+import {
+  createProtocolMiddleware, HEADER_SERVER_PROTOCOL, HEADER_MIN_PROTOCOL, HEADER_SERVER_VERSION,
+} from './protocol.js';
 
 export async function createManhuntServer(options = {}) {
   const config = loadConfig(options);
   const db = openDatabase(config.dbPath);
-  const manager = new GameManager({ db, config });
+  const tts = options.tts ?? createTtsService(config, options.ttsOptions || {});
+  const manager = new GameManager({ db, config, tts });
 
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
-  app.use(cors({ origin: true, credentials: false }));
+  app.use(cors({
+    origin: true,
+    credentials: false,
+    exposedHeaders: [HEADER_SERVER_PROTOCOL, HEADER_MIN_PROTOCOL, HEADER_SERVER_VERSION],
+  }));
   app.use(express.json({ limit: '1mb' }));
   app.use((req, res, next) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -28,6 +37,7 @@ export async function createManhuntServer(options = {}) {
     res.setHeader('Permissions-Policy', 'geolocation=(self), camera=(self), microphone=(self)');
     next();
   });
+  app.use(createProtocolMiddleware());
 
   const server = http.createServer(app);
   const io = new SocketServer(server, {
@@ -46,7 +56,7 @@ export async function createManhuntServer(options = {}) {
     io.to(`user:${userId}`).emit(event, payload);
   };
 
-  const api = createApiRouter({ db, manager, config, authRequired, notifyUser });
+  const api = createApiRouter({ db, manager, games: manager, io, config, authRequired, notifyUser, tts });
   app.use('/api', api);
 
   // APK downloads (built native artifacts live in /release).
@@ -74,7 +84,6 @@ export async function createManhuntServer(options = {}) {
         }
       },
     }));
-    // SPA fallback (everything that is not API/socket.io).
     const spaFallback = (req, res, next) => {
       if (req.method !== 'GET' && req.method !== 'HEAD') return next();
       res.setHeader('Cache-Control', 'no-cache');
@@ -119,5 +128,5 @@ export async function createManhuntServer(options = {}) {
     try { db.close(); } catch { /* already closed */ }
   }
 
-  return { app, server, io, manager, config, db, port, close };
+  return { app, server, io, manager, tts, config, db, port, close };
 }

@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import {
-  ArrowRight, Camera, Crosshair, Crown, EyeOff, Gamepad2, Ghost, KeyRound, MapPin, Plus, Radar,
-  Shield, Sparkles, Swords, Users, Video, Volume2, Wifi, Zap,
+  ArrowRight, Crosshair, Crown, Eye, EyeOff, Gamepad2, Ghost, KeyRound, MapPin, Plus, Radar,
+  Shield, Sparkles, Swords, Users, Video, Volume2, Wifi, X, Zap,
 } from 'lucide-react';
 import { Modal, Segmented, Spinner } from '../components/ui';
+import { CustomEmoji } from '../components/CustomEmoji';
+import { TacticalRadar } from '../components/TacticalRadar';
 import { useGeolocation } from '../lib/geo';
 import { api } from '../lib/api';
+import { buildSettingsForPreset, DEFAULT_UI_PRESET_ID, GAME_PRESETS } from '../lib/presets';
 import { socketAck } from '../lib/socket';
-import { DEFAULT_SETTINGS, type GameState, type GeoFix, type Role } from '../lib/types';
+import { DEFAULT_SETTINGS, type GameInvite, type GameState, type GeoFix, type PlayableRole, type PresetId, type Role } from '../lib/types';
 import { toast } from '../store/toast';
 import { useAuth } from '../store/auth';
 
@@ -15,17 +18,20 @@ interface PlayPanelProps {
   onEnterGame: (gameId: string, state: GameState) => void;
   inviteCode?: string | null;
   onInviteConsumed?: () => void;
+  pendingGroupInvite?: GameInvite | null;
+  onAcceptGroupInvite?: (invite: GameInvite) => Promise<void>;
+  onDismissGroupInvite?: () => void;
 }
 
 const FEATURES = [
-  { icon: <Radar size={18} />, title: 'Pings sur mesure', text: 'Précis ou zone, fréquence et rayon réglables. Photo et note attachées.' },
-  { icon: <MapPin size={18} />, title: 'Carte & périmètre', text: 'Zone de jeu, hub de départ, point de rassemblement et tracés complets.' },
-  { icon: <Video size={18} />, title: 'Vidéo sécurisée', text: 'Flux live vers le GM, caméra d’urgence et preuves chiffrées AES-256.' },
-  { icon: <Swords size={18} />, title: 'Tags & contestation', text: 'Un touché = un nouveau chasseur. Contestation arbitrée par le GM.' },
-  { icon: <Sparkles size={18} />, title: 'Boosts & taunts', text: 'Radar, Verrou, Fantôme, Leurre : des boosts apparaissent dans la zone.' },
-  { icon: <Shield size={18} />, title: 'Règles anti-triche', text: 'Anti-camping, ping qui se rétrécit en boucle, limite de hauteur.' },
-  { icon: <Users size={18} />, title: 'Amis, groupes & vocal', text: 'Liste d’amis, groupes avec chat, et salon voice chat intégré.' },
-  { icon: <Wifi size={18} />, title: 'Pensée hors-ligne', text: 'Application installable, carte en cache et dernier état consultable.' },
+  { icon: <Sparkles size={18} />, title: 'Boutique & Coffres', text: 'Gagne des pièces en survivant ou en ouvrant des coffres pour acheter Fantôme, Bouclier, Leurre ou Traqueur.' },
+  { icon: <Radar size={18} />, title: 'Zone qui rétrécit', text: 'Périmètre dynamique par paliers avec cercle cible, grâce hors-zone et cœur 4 niveaux.' },
+  { icon: <Users size={18} />, title: 'Escouades & Non-séparation', text: 'Groupes de 2, 3, 4+ joueurs assignables en un clic avec règle anti-séparation configurable.' },
+  { icon: <Volume2 size={18} />, title: 'Vocal privé & Voix Speechify', text: 'Salons texte et audio privés Cacheurs / Chasseurs / Escouade + annonces vocales dramatiques.' },
+  { icon: <Crown size={18} />, title: 'Console GM prioritaire', text: 'Pause, chronos ±1m, réanimation, dons de pièces/boosts, contrôle de zone et alertes vocales.' },
+  { icon: <Video size={18} />, title: 'Vidéo sécurisée AES-256', text: 'Flux live vers le GM, caméra d’urgence et preuves vidéo chiffrées sur ton serveur.' },
+  { icon: <Swords size={18} />, title: 'Tags & contestations', text: 'Un touché convertit ou élimine. Contestation arbitrée par le GM avec protection Bouclier.' },
+  { icon: <Wifi size={18} />, title: 'Carte Google + Hors-ligne', text: 'Google Clair, Nuit tactique et Satellite avec bascule Esri automatique et cache hors-ligne.' },
 ];
 
 function useCreateLocation(open: boolean) {
@@ -44,11 +50,20 @@ function useCreateLocation(open: boolean) {
   return { geo, chosen, setChosen: (f: GeoFix | null) => { chosenRef.current = f; setChosen(f); } };
 }
 
-export function PlayPanel({ onEnterGame, inviteCode, onInviteConsumed }: PlayPanelProps) {
+export function PlayPanel({
+  onEnterGame,
+  inviteCode,
+  onInviteConsumed,
+  pendingGroupInvite,
+  onAcceptGroupInvite,
+  onDismissGroupInvite,
+}: PlayPanelProps) {
   const user = useAuth((s) => s.user);
   const [createOpen, setCreateOpen] = useState(false);
+  const [createPreset, setCreatePreset] = useState<PresetId>(DEFAULT_UI_PRESET_ID);
   const [joinOpen, setJoinOpen] = useState(false);
   const [prefillCode, setPrefillCode] = useState('');
+  const [inviteJoining, setInviteJoining] = useState(false);
 
   useEffect(() => {
     if (inviteCode) {
@@ -58,20 +73,62 @@ export function PlayPanel({ onEnterGame, inviteCode, onInviteConsumed }: PlayPan
     }
   }, [inviteCode, onInviteConsumed]);
 
+  function openCreateWithPreset(presetId: PresetId) {
+    setCreatePreset(presetId);
+    setCreateOpen(true);
+  }
+
+  async function acceptInvite() {
+    if (!pendingGroupInvite || !onAcceptGroupInvite || inviteJoining) return;
+    setInviteJoining(true);
+    try {
+      await onAcceptGroupInvite(pendingGroupInvite);
+    } finally {
+      setInviteJoining(false);
+    }
+  }
+
   return (
     <div className="play-panel">
+      {pendingGroupInvite && (
+        <section className="card tight invite-banner" data-testid="group-invite-banner">
+          <div className="row between gap-12 wrap">
+            <div className="row gap-10 grow" style={{ minWidth: 0 }}>
+              <CustomEmoji code=":squad:" size={26} />
+              <div className="grow" style={{ minWidth: 0 }}>
+                <div className="eyebrow cyan">// Invitation d’escouade</div>
+                <strong className="small truncate" style={{ display: 'block' }}>
+                  {pendingGroupInvite.fromName} invite « {pendingGroupInvite.groupName} » dans {pendingGroupInvite.gameName}
+                </strong>
+                <div className="tiny muted mono">Code : {pendingGroupInvite.code}</div>
+              </div>
+            </div>
+            <div className="row gap-6">
+              <button type="button" className="btn btn-sm btn-primary btn-cut" onClick={acceptInvite} disabled={inviteJoining} data-testid="accept-group-invite">
+                {inviteJoining ? <span className="spinner light" /> : <ArrowRight size={14} />} Rejoindre
+              </button>
+              {onDismissGroupInvite && (
+                <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} onClick={onDismissGroupInvite} aria-label="Ignorer l'invitation">
+                  <X size={15} />
+                </button>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="hero">
         <div className="hero-copy">
-          <span className="eyebrow accent">// Manhunt · traque urbaine</span>
+          <span className="eyebrow accent">// Manhunt v2 · traque urbaine</span>
           <h1 className="hero-title">
             Prêt à<br /><span className="orange">disparaître&nbsp;?</span>
           </h1>
           <p className="hero-lead">
-            Transforme ton quartier en terrain de jeu. Les cacheurs se dispersent, les chasseurs les traquent au ping,
-            et le Game Master garde tout le monde à l’œil.
+            Transforme ton quartier en terrain de jeu tactique. Escouades, boutique de boosts,
+            coffres au sol, zone qui rétrécit et canaux privés pour cacheurs et chasseurs.
           </p>
           <div className="hero-actions">
-            <button type="button" className="btn btn-primary btn-lg btn-cut" onClick={() => setCreateOpen(true)} data-testid="open-create-game">
+            <button type="button" className="btn btn-primary btn-lg btn-cut" onClick={() => openCreateWithPreset(DEFAULT_UI_PRESET_ID)} data-testid="open-create-game">
               <Plus size={19} /> Créer une partie
             </button>
             <button type="button" className="btn btn-surface btn-lg" onClick={() => { setPrefillCode(''); setJoinOpen(true); }} data-testid="open-join-game">
@@ -81,7 +138,7 @@ export function PlayPanel({ onEnterGame, inviteCode, onInviteConsumed }: PlayPan
           <div className="hero-trust">
             <span><span className="dot online" /> {user ? `Agent ${user.displayName}` : 'Agent'} prêt</span>
             <span className="faint">·</span>
-            <span>1 GM max</span>
+            <span>Escouades 2–6+</span>
             <span className="faint">·</span>
             <span>Jusqu’à 32 joueurs</span>
           </div>
@@ -90,37 +147,67 @@ export function PlayPanel({ onEnterGame, inviteCode, onInviteConsumed }: PlayPan
         <div className="hero-visual" aria-hidden="true">
           <div className="radar-card card cut">
             <div className="radar-card-head">
-              <span className="eyebrow cyan">// Live ops</span>
+              <span className="eyebrow cyan">// Live ops · PPI</span>
               <span className="pill danger live">En chasse</span>
             </div>
-            <div className="radar-stage">
-              <div className="radar-ring r1" /><div className="radar-ring r2" /><div className="radar-ring r3" />
-              <div className="radar-cross h" /><div className="radar-cross v" />
-              <div className="radar-sweep-css" />
-              <span className="radar-dot seeker" style={{ top: '26%', left: '68%' }}><i />Chasseur</span>
-              <span className="radar-dot hider" style={{ top: '66%', left: '24%' }}><i />Cacheur</span>
-              <span className="radar-dot gm" style={{ top: '72%', left: '69%' }}><i />GM</span>
-              <span className="radar-self" />
+            <div className="radar-stage radar-stage-square">
+              <TacticalRadar variant="hero" periodSec={4.8} showLabels />
             </div>
             <div className="radar-readout">
               <div><span className="mono faint">PING</span><strong>45 s</strong></div>
               <div><span className="mono faint">ZONE</span><strong>750 m</strong></div>
-              <div><span className="mono faint">BOOSTS</span><strong>02 actifs</strong></div>
+              <div><span className="mono faint">COFFRES</span><strong className="amber">06 actifs</strong></div>
               <div><span className="mono faint">GM</span><strong className="violet">En ligne</strong></div>
             </div>
             <div className="radar-ticker mono"><span>48.8566° N</span><span>2.3522° E</span><span className="orange">SIGNAL OK</span></div>
           </div>
           <div className="hero-sticker">
             <span className="sticker-icon"><Zap size={16} /></span>
-            <div><strong>+12 fonctionnalités</strong><span>pensées pour jouer sans arbitre</span></div>
+            <div><strong>Manhunt v2</strong><span>Boutique · Zone · Escouades</span></div>
           </div>
+        </div>
+      </section>
+
+      <section className="play-presets">
+        <div className="section-head">
+          <div>
+            <span className="eyebrow cyan">// Modes rapides</span>
+            <h2>Lance une partie en un clic.</h2>
+          </div>
+          <p className="muted small section-head-note">Choisis un préréglage tactique — chaque règle reste entièrement personnalisable dans le salon.</p>
+        </div>
+        <div className="preset-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 12 }}>
+          {GAME_PRESETS.map((preset) => (
+            <button
+              key={preset.id}
+              type="button"
+              className={`card tight preset-card preset-${preset.accent}`}
+              style={{ textAlign: 'left', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 10 }}
+              onClick={() => openCreateWithPreset(preset.id)}
+              data-testid={`quick-preset-${preset.id}`}
+            >
+              <div className="row between gap-8">
+                <div className="row gap-8">
+                  <CustomEmoji code={preset.emoji} size={26} />
+                  <strong className="small">{preset.label}</strong>
+                </div>
+                {preset.id === DEFAULT_UI_PRESET_ID && <span className="pill amber" style={{ padding: '2px 7px' }}>Recommandé</span>}
+              </div>
+              <p className="tiny muted" style={{ lineHeight: 1.45 }}>{preset.subtitle}</p>
+              <div className="row gap-6 wrap mt-auto">
+                {preset.chips.map((chip) => (
+                  <span key={chip} className="pill" style={{ padding: '2px 7px', fontSize: '0.68rem' }}>{chip}</span>
+                ))}
+              </div>
+            </button>
+          ))}
         </div>
       </section>
 
       <section className="play-features">
         <div className="section-head">
           <div>
-            <span className="eyebrow accent">// Pack complet</span>
+            <span className="eyebrow accent">// Pack complet v2</span>
             <h2>Tout ce qu’une app payante promet.</h2>
           </div>
           <p className="muted small section-head-note">Sans abonnement, sans limite de parties. Tes règles, ta zone, ton terrain.</p>
@@ -136,21 +223,38 @@ export function PlayPanel({ onEnterGame, inviteCode, onInviteConsumed }: PlayPan
         </div>
       </section>
 
-      <CreateGameModal open={createOpen} onClose={() => setCreateOpen(false)} onEnterGame={onEnterGame} />
+      <CreateGameModal open={createOpen} initialPreset={createPreset} onClose={() => setCreateOpen(false)} onEnterGame={onEnterGame} />
       <JoinGameModal open={joinOpen} onClose={() => setJoinOpen(false)} onEnterGame={onEnterGame} initialCode={prefillCode} />
     </div>
   );
 }
 
-function CreateGameModal({ open, onClose, onEnterGame }: { open: boolean; onClose: () => void; onEnterGame: PlayPanelProps['onEnterGame'] }) {
+function CreateGameModal({
+  open,
+  initialPreset = DEFAULT_UI_PRESET_ID,
+  onClose,
+  onEnterGame,
+}: {
+  open: boolean;
+  initialPreset?: PresetId;
+  onClose: () => void;
+  onEnterGame: PlayPanelProps['onEnterGame'];
+}) {
   const user = useAuth((s) => s.user);
   const [name, setName] = useState('');
   const [role, setRole] = useState<Role>('gm');
+  const [presetId, setPresetId] = useState<PresetId>(initialPreset);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { geo, chosen } = useCreateLocation(open);
 
-  useEffect(() => { if (open) { setError(null); setName(''); } }, [open]);
+  useEffect(() => {
+    if (open) {
+      setError(null);
+      setName('');
+      setPresetId(initialPreset);
+    }
+  }, [open, initialPreset]);
 
   const center = chosen || geo.fix;
 
@@ -159,11 +263,20 @@ function CreateGameModal({ open, onClose, onEnterGame }: { open: boolean; onClos
     try {
       const lat = center?.lat ?? DEFAULT_SETTINGS.playArea.centerLat;
       const lng = center?.lng ?? DEFAULT_SETTINGS.playArea.centerLng;
-      const settings = {
+      const baseWithCenter = {
+        ...DEFAULT_SETTINGS,
+        playArea: { centerLat: lat, centerLng: lng, radiusMeters: DEFAULT_SETTINGS.playArea.radiusMeters },
         hub: { lat, lng, label: 'Hub de départ' },
         meetingPoint: { lat, lng, label: 'Point de rassemblement' },
-        playArea: { centerLat: lat, centerLng: lng, radiusMeters: 750 },
         referenceAltitudeMeters: center?.altitude != null ? Math.round(center.altitude) : 0,
+      };
+      const presetDelta = buildSettingsForPreset(presetId, baseWithCenter);
+      const settings = {
+        ...presetDelta,
+        hub: baseWithCenter.hub,
+        meetingPoint: baseWithCenter.meetingPoint,
+        playArea: presetDelta.playArea || baseWithCenter.playArea,
+        referenceAltitudeMeters: baseWithCenter.referenceAltitudeMeters,
       };
       const data = await api<{ gameId: string; code: string }>('/api/games', {
         method: 'POST',
@@ -200,12 +313,39 @@ function CreateGameModal({ open, onClose, onEnterGame }: { open: boolean; onClos
         </div>
 
         <div className="field">
+          <label>Mode de jeu (préréglage)</label>
+          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }} role="radiogroup" aria-label="Préréglage de partie">
+            {GAME_PRESETS.map((p) => {
+              const active = presetId === p.id;
+              return (
+                <button
+                  key={p.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  className={`role-pick ${active ? 'active' : ''}`}
+                  style={{ padding: '9px 10px', gap: 8 }}
+                  onClick={() => setPresetId(p.id)}
+                  data-testid={`create-preset-${p.id}`}
+                >
+                  <CustomEmoji code={p.emoji} size={22} />
+                  <span className="role-pick-text">
+                    <strong style={{ fontSize: '0.8rem' }}>{p.label}</strong>
+                    <em style={{ fontSize: '0.68rem' }}>{p.chips.slice(0, 2).join(' · ')}</em>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="field">
           <label>Ton rôle pour commencer</label>
           <div className="role-pick-grid" role="radiogroup" aria-label="Choix du rôle">
             {([
-              { value: 'gm' as Role, icon: <Crown size={19} />, title: 'Game Master', text: 'Tu organises, vois tout, arbitres et lances la partie.' },
-              { value: 'hider' as Role, icon: <EyeOff size={19} />, title: 'Cacheur', text: 'Tu te planques, tu envoies des pings, tu survis aux chasseurs.' },
-              { value: 'seeker' as Role, icon: <Crosshair size={19} />, title: 'Chasseur', text: 'Tu traques les cacheurs et les convertis au contact.' },
+              { value: 'gm' as Role, icon: <Crown size={19} />, title: 'Game Master', text: 'Tu organises, vois tout, arbitres et contrôles la partie.' },
+              { value: 'hider' as Role, icon: <EyeOff size={19} />, title: 'Cacheur', text: 'Tu te planques, tu ouvres des coffres et tu survis aux chasseurs.' },
+              { value: 'seeker' as Role, icon: <Crosshair size={19} />, title: 'Chasseur', text: 'Tu traques les cacheurs au radar et tu les captures au contact.' },
             ]).map((r) => (
               <button key={r.value} type="button" role="radio" aria-checked={role === r.value} className={`role-pick ${role === r.value ? 'active' : ''} role-${r.value}`} onClick={() => setRole(r.value)}>
                 <span className="role-pick-icon">{r.icon}</span>
@@ -213,7 +353,7 @@ function CreateGameModal({ open, onClose, onEnterGame }: { open: boolean; onClos
               </button>
             ))}
           </div>
-          {role !== 'gm' && <span className="field-hint">Sans GM, l’hôte gère la partie. Un cacheur pourra devenir GM si l’option est activée (1 seul GM).</span>}
+          {role !== 'gm' && <span className="field-hint">Sans GM, l’hôte dispose de tous les contrôles de partie (sans tricher sur les positions GPS ennemies).</span>}
         </div>
 
         <div className="field">
@@ -233,7 +373,6 @@ function CreateGameModal({ open, onClose, onEnterGame }: { open: boolean; onClos
               <div><strong>En attente du GPS…</strong><span>Tu pourras régler la zone dans le salon.</span></div>
             )}
           </div>
-          <span className="field-hint">Le hub, le point de rassemblement et la zone de 750 m sont modifiables dans le salon (carte, rayon, réglages avancés).</span>
         </div>
 
         {error && <div className="form-error" role="alert">{error}</div>}
@@ -244,7 +383,7 @@ function CreateGameModal({ open, onClose, onEnterGame }: { open: boolean; onClos
 
 function JoinGameModal({ open, onClose, onEnterGame, initialCode = '' }: { open: boolean; onClose: () => void; onEnterGame: PlayPanelProps['onEnterGame']; initialCode?: string }) {
   const [code, setCode] = useState(initialCode.toUpperCase());
-  const [role, setRole] = useState<'hider' | 'seeker'>('hider');
+  const [role, setRole] = useState<PlayableRole>('hider');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -306,13 +445,14 @@ function JoinGameModal({ open, onClose, onEnterGame, initialCode = '' }: { open:
             options={[
               { value: 'hider', label: 'Cacheur', icon: <Ghost size={15} /> },
               { value: 'seeker', label: 'Chasseur', icon: <Crosshair size={15} /> },
+              { value: 'spectator', label: 'Spec', icon: <Eye size={15} /> },
             ]}
             value={role}
             onChange={setRole}
-            tone={role === 'hider' ? 'cyan' : 'orange'}
+            tone={role === 'hider' ? 'cyan' : role === 'seeker' ? 'orange' : ''}
             ariaLabel="Rôle à rejoindre"
           />
-          <span className="field-hint">Tu pourras changer de rôle dans le salon tant que la partie n’a pas commencé.</span>
+          <span className="field-hint">Tu pourras changer de rôle ou rejoindre une escouade dans le salon avant le départ.</span>
         </div>
         {error && <div className="form-error" role="alert">{error}</div>}
       </form>

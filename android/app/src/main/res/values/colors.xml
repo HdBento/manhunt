@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Palette Manhunt -->
-    <color name="colorPrimary">#090b0f</color>
-    <color name="colorPrimaryDark">#090b0f</color>
+    <!-- Palette Manhunt v2 (alignée avec base.css / StartupSplash / iOS LaunchScreen) -->
+    <color name="colorPrimary">#080b10</color>
+    <color name="colorPrimaryDark">#080b10</color>
     <color name="colorAccent">#ff5a1f</color>
-    <color name="manhunt_bg">#090b0f</color>
+    <color name="manhunt_bg">#080b10</color>
     <color name="manhunt_orange">#ff5a1f</color>
     <color name="manhunt_cyan">#35e0ff</color>
-    <color name="manhunt_ink">#f4f6f9</color>
+    <color name="manhunt_ink">#f4f6fa</color>
 </resources>
