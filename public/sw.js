@@ -19,7 +19,8 @@ self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const keys = await caches.keys();
     const keep = new Set([SHELL_CACHE, TILE_CACHE, TTS_CACHE]);
-    await Promise.all(keys.filter((k) => !keep.has(k)).map((k) => caches.delete(k)));
+    // Preserve the companion field kit's own cache prefix (/field-kit/ has a dedicated service worker).
+    await Promise.all(keys.filter((k) => !keep.has(k) && !k.startsWith('manhunt-kit-')).map((k) => caches.delete(k)));
     await self.clients.claim();
   })());
 });
@@ -108,6 +109,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  // The companion field kit at /field-kit/ ships its own service worker & cache: never intercept it here.
+  if (url.pathname === '/field-kit' || url.pathname.startsWith('/field-kit/')) return;
   if (isTtsCueRequest(url)) { event.respondWith(handleTtsCue(request)); return; }
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/socket.io')) return;
   if (url.pathname.startsWith('/downloads/')) return; // Large APK downloads stay network-only.

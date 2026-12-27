@@ -74,6 +74,18 @@ export async function createManhuntServer(options = {}) {
   }
 
   if (config.serveWeb && fs.existsSync(path.join(config.distDir, 'index.html'))) {
+    // Companion field kit (/field-kit/): static offline PWA (POV HUD recorder + edit timeline) with its own service worker.
+    const fieldKitDir = path.join(config.distDir, 'field-kit');
+    if (fs.existsSync(path.join(fieldKitDir, 'index.html'))) {
+      app.use('/field-kit', express.static(fieldKitDir, {
+        index: 'index.html',
+        setHeaders(res, filePath) {
+          if (filePath.endsWith('index.html') || filePath.endsWith('sw.js') || filePath.endsWith('manifest.webmanifest')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          }
+        },
+      }));
+    }
     app.use(express.static(config.distDir, {
       index: false,
       setHeaders(res, filePath) {

@@ -47,7 +47,8 @@ Every architectural rule, visual invariant, permission boundary, protocol contra
 | `src/lib/` | Client infrastructure: `types.ts`, `protocol.ts`, `api.ts`, `socket.ts`, `mapTiles.ts`, `offlineMap.ts`, `ttsClient.ts`, `haptics.ts`, `sound.ts`, `geo.ts`, `camera.ts`, `emojis.ts`, `presets.ts`, `avatar.ts`, `format.ts`, `useAssetUrl.ts` |
 | `src/store/` | Zustand stores: `auth.ts`, `prefs.ts` (persisted `mh-prefs` v2 + native theme sync), `toast.ts` |
 | `src/styles/` | Design system & layout CSS: `base.css`, `home.css`, `game.css`, `game-panels.css` |
-| `public/sw.js`, `public/manifest.webmanifest` | PWA offline shell, `manhunt-v2.1.0-tiles` map cache, `manhunt-v2.1.0-tts` cue cache |
+| `public/sw.js`, `public/manifest.webmanifest` | PWA offline shell, `manhunt-v2.1.0-tiles` map cache, `manhunt-v2.1.0-tts` cue cache (never intercepts `/field-kit/`; activation preserves `manhunt-kit-*` caches) |
+| `public/field-kit/` | Companion offline PWA served at `/field-kit/` (POV HUD recorder, round clock, secret team draw, edit timeline); own service worker + `manhunt-kit-*` caches, no account/backend, installable on Android & iPhone; covered by `server/tests/field-kit.test.js` |
 | `scripts/` | `generate-icons.mjs`, `generate-tts-pack.mjs`, `sync-speechify-key.sh`, `build-android.sh`, `package-ios-unsigned.sh` |
 | `android/`, `ios/`, `capacitor.config.ts` | Capacitor 9 Android (Gradle 9.8 / AGP 9.4 / R8) and iOS (SwiftUI + SPM) projects |
 | `tests/e2e/` | Playwright specs (`01-auth-social` through `07-v2-features-ios-webkit`, including 14-resolution `04-visual-matrix.spec.ts`) |
